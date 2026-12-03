@@ -273,7 +273,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 ### The 26-letter block
 - **Structure:** one grid, 1 px hairlines shared between cells, no gaps, no outer frame beyond the top and left rules. The last row is short.
 - **Letter:** serif, 700, 21–29 px, centred, with a micro mono sublabel below (the answer, pattern, or nothing).
-- **States:** empty on paper; selected filled indigo with white letter; solved on the green wash; hinted on the amber wash; revealed or timed out on the red wash; skipped on the second paper impression in muted ink. Every state also changes the letter's colour, so hue is never the only signal.
+- **States:** empty on paper; selected filled indigo with white letter; solved on the green wash; hinted on the amber wash; revealed or timed out on the red wash; skipped on the second paper impression in muted ink. Every state also changes the letter's colour, so hue is never the only signal. A pressed tile takes the indigo-soft wash, so the block responds before the answer does.
 - **Free skip:** an indigo corner fold plus a tiny bordered `skip` chip in the tile's bottom-right. The chip is a real button and keeps its own focus ring. A free-skip tile offers no clues, so its console shows `Skip free` only.
 - **Bonus:** a 2 px gold inset ring. A deep-cut answer floats a 1 px ink-boxed `deep cut` label over the tile; it never changes the tile colour, the cost or the share grid.
 - **Motion:** a 0.3 s pop on a correct answer, collapsed under `prefers-reduced-motion`.
@@ -341,6 +341,7 @@ Four movements: the 0.5 s board entrance (rises 10 px and fades in once, on load
 - Focus is a 2 px indigo outline with a 2 px offset, never removed.
 - The skip chip, tiles, links and dialog actions keep at least a 24 px hit area.
 - The answer line's label and the inspector's letter update the input's `aria-label`; feedback is announced politely.
+- Text selection is the indigo wash with paper type, the caret is indigo, and the scrollbar is drawn in the hairline — the same pen, everywhere the era natively draws one.
 - Body text sits at or above 4.5:1 on paper and on night paper; no label is set below 9 px, and small labels carry tracking and weight for legibility.
 
 ## Do's and Don'ts

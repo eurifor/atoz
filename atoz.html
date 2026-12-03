@@ -75,8 +75,15 @@ button { color: inherit; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-/* width: 100% matters: as a flex item of body the sheet would otherwise shrink
-   to its content instead of filling the viewport up to its max-width. */
+/* The states a printed page still owes the reader: the pen shows where you are
+   typing, a selection is the indigo wash, a tile answers a press, and the
+   scrollbar is drawn in the page's own hairline. */
+::selection { background: var(--accent); color: var(--paper); }
+input { caret-color: var(--accent); }
+.tile:active { background: var(--accent-soft); color: var(--ink); }
+html { scrollbar-color: var(--line) var(--paper); }
+/* The sheet sets its own width: as a flex item of body, `margin: 0 auto` alone
+   would shrink it to its content instead of filling the viewport to max-width. */
 .shell { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 30px); }
 
 /* ============================================================
@@ -668,7 +675,7 @@ main {
 @keyframes pop {
   0% { transform: scale(.9); }
   55% { transform: scale(1.04); }
-  100% { transform: scale(1); }
+  to { transform: scale(1); }
 }
 @keyframes shake {
   10%, 90% { transform: translateX(-2px); }
