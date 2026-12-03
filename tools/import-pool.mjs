@@ -129,15 +129,30 @@ if (APPLY) {
   const end = html.indexOf("freeSkipLetters", lettersAt);
   if (lettersAt < 0 || end < 0) throw new Error("letters block not found");
   const block = html.slice(lettersAt, end);
-  const patched = block.replace(/^(\s*)([A-Z]): \{ accepted: \[(.*?)\],/gm, (line, indent, L, list) => {
-    const current = JSON.parse(`[${list}]`);
-    const have = new Set(current.map(normalize));
+  const quote = (list) => JSON.stringify(list).replace(/","/g, '", "');
+  // A cell with no accepted answers is a free-skip letter: it has no clues, and
+  // filling it would silently break that rule. Leave it alone.
+  const mergedList = (current, L, have) => {
+    if (!current.length) return null;
     const next = (pool[L] || []).filter((w) => !have.has(normalize(w)));
-    if (!next.length) return line;
-    added += next.length;
-    const merged = [...current, ...next];
-    return `${indent}${L}: { accepted: ${JSON.stringify(merged).replace(/","/g, '", "')},`;
-  });
+    return next.length ? [...current, ...next] : null;
+  };
+  // Two shapes live in the file: { accepted: [...] } and entry([...], "clue").
+  const patched = block
+    .replace(/^(\s*)([A-Z]): \{ accepted: \[(.*?)\],/gm, (line, indent, L, list) => {
+      const current = JSON.parse(`[${list}]`);
+      const merged = mergedList(current, L, new Set(current.map(normalize)));
+      if (!merged) return line;
+      added += merged.length - current.length;
+      return `${indent}${L}: { accepted: ${quote(merged)},`;
+    })
+    .replace(/^(\s*)([A-Z]): entry\(\[(.*?)\], ("(?:[^"\\]|\\.)*")\)/gm, (line, indent, L, list, clue) => {
+      const current = JSON.parse(`[${list}]`);
+      const merged = mergedList(current, L, new Set(current.map(normalize)));
+      if (!merged) return line;
+      added += merged.length - current.length;
+      return `${indent}${L}: entry(${quote(merged)}, ${clue})`;
+    });
   writeFileSync(join(ROOT, "atoz.html"), html.slice(0, lettersAt) + patched + html.slice(end));
 }
 

@@ -1,5 +1,5 @@
 {
-  "probes_sha256": "bebd560822b23fe61082221aff0dfaa8d4001e212fd9754b1d949bec1c3aee2a",
+  "probes_sha256": "cfba7028cf552ee30bb8f1d780fb992da2363c262b1c7df9388c8c8411ee6c90",
   "goals": [
     {
       "id": "F1",
@@ -129,7 +129,15 @@
       "op": "<=",
       "threshold": 1228800
     },
-        { "id": "Q3", "title": "DOMContentLoaded in headless chromium", "kind": "browser", "metric": "ms", "op": "<=", "threshold": 800, "noise": 0.15 },
+    {
+      "id": "Q3",
+      "title": "DOMContentLoaded in headless chromium",
+      "kind": "browser",
+      "metric": "ms",
+      "op": "<=",
+      "threshold": 800,
+      "noise": 0.15
+    },
     {
       "id": "Q4",
       "title": "No network with judging off",
@@ -137,6 +145,16 @@
       "metric": "requests during a full run",
       "op": "<=",
       "threshold": 0
+    }
+  ],
+  "probe_changes": [
+    {
+      "date": "2026-12-03",
+      "file": "tests/probes.test.json",
+      "change": "animals/D negative \"drum\" replaced with \"drizzle\"",
+      "reason": "a drum is a fish (Sciaenidae), so the negative was a valid animal and C3 scored a correct acceptance as a false accept",
+      "probes_before": "bebd560822b23fe61082221aff0dfaa8d4001e212fd9754b1d949bec1c3aee2a",
+      "probes_after": "cfba7028cf552ee30bb8f1d780fb992da2363c262b1c7df9388c8c8411ee6c90"
     }
   ]
 }
