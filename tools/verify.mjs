@@ -391,11 +391,24 @@ if (browser) {
     else {
       try {
         const { context, page } = await open({ seenIntro: true });
+        // Keyboard-only completion: real keystrokes, no pointer events anywhere.
+        const today = api.dailyInfo(new Date()).prompt;
+        const answer = api.LETTERS.map((L) => today.letters?.[L]?.accepted?.[0]).find(Boolean);
+        if (!answer) throw new Error("today's prompt has no answer to type");
+        await page.keyboard.type(answer);
+        await page.keyboard.press("Enter");
+        await page.waitForTimeout(200);
+        const kb = await page.evaluate((L) => {
+          const tile = document.querySelector(`.tile[data-letter="${L}"]`);
+          return { solved: !!tile && tile.dataset.state === "solved", taps: window.__atoz ? window.__atoz.interactions : -1 };
+        }, answer[0].toUpperCase());
+        const keyboardOnly = kb.solved && kb.taps === 0;
         if (!axe.source) throw new Error("axe-core exposed no source to inject");
         await page.addScriptTag({ content: axe.source });
         const res = await page.evaluate(async () => await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa"] }));
         const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-        record(goal, bad.length, `${bad.length} serious/critical`, bad.map((v) => v.id).join(", ") || "axe clean");
+        record(goal, bad.length + (keyboardOnly ? 0 : 1), `${bad.length} serious/critical · keyboard ${keyboardOnly ? "ok" : "failed"}`,
+          `${bad.map((v) => v.id).join(", ") || "axe clean"} · typed "${answer}" with ${kb.taps} taps, tile ${kb.solved ? "solved" : "not solved"}`);
         await context.close();
       } catch (err) {
         unverified(goal, `axe run failed: ${String(err.message).split("\n")[0]}`);
