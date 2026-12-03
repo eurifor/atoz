@@ -70,21 +70,22 @@ All of them accept `--dry-run` (deterministic mock, no key, no network) and `--o
 npm test
 ```
 
-Runs five sections over `atoz.html` and exits 1 if any fails:
+Runs four sections over `atoz.html` and exits 1 if any fails:
 
 1. **parse** — the inline script still compiles and the CORE block still loads.
 2. **self-tests** — the page's own suite (`runAllSelfTests()`), sync and async.
+   Letters, reveals, missing hints, duplicates, free skips and rare membership
+   are all asserted there, so the gate does not repeat them.
 3. **data** — the two gaps the suite leaves: a `hint` that spells out its own
    reveal, and an answer that also fits another letter of the same category
-   once the game's lenient matching is applied. Letters, reveals, missing
-   hints, exact duplicates and free skips are already the suite's job.
-4. **rare** — `tools/rare.mjs` (deep cuts stay a subset of accepted answers).
-5. **spelling** — every accepted and `rare` word exists in the bundled
+   once the game's lenient matching is applied.
+4. **spelling** — every accepted and `rare` word exists in the bundled
    [dictionary](data/README.md) or the reviewed [allowlist](data/allowlist.txt).
 
 It is read-only, needs no key and no network. `--verbose` prints every problem
 instead of the first ten per section; `--file=copy.html` checks a copy, the same
 flag `judge-entries.mjs` takes, so a proposed edit can be gated before it lands.
+`rare.mjs` and `audit.mjs` stay standalone tools for focused work.
 
 The repo's `.git/hooks/pre-commit` runs `node tools/check.mjs`, so a content edit
 cannot be committed unless the gate passes (`git commit --no-verify` still can —

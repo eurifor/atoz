@@ -6,20 +6,17 @@
  *   node tools/check.mjs --verbose
  *   node tools/check.mjs --file=copy.html   # check a copy before applying it
  *
- * Five sections, any failure exits 1:
+ * Four sections, any failure exits 1:
  *   parse      atoz.html still compiles and its CORE block still loads
- *   self-tests the page's own suite, which already checks letters, reveals,
- *              hints present, duplicates within a category, free skips and
- *              rare membership
+ *   self-tests the page's own suite: letters, reveals, hints present,
+ *              duplicates, free skips and rare membership are all its job
  *   data       the two things the suite cannot see: a hint that spells out its
  *              own reveal, and an answer that also counts for another letter
  *              once the game's lenient matching is applied
- *   rare       tools/rare.mjs, the deep-cut gate
  *   spelling   tools/spell.mjs, every curated word against a real word list
  *
  * It reads atoz.html (or --file) and nothing else; it never writes.
  */
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import vm from "node:vm";
@@ -44,13 +41,14 @@ try {
 }
 let prompts = [];
 let isAccepted = () => false;
+let normalize = (value) => String(value ?? "");
 
 /* 1. parse ---------------------------------------------------------------- */
 try {
   const script = html.match(/<script>([\s\S]*)<\/script>/);
   if (!script) throw new Error("<script> block not found");
   new Function(script[1]); // throws on a syntax error anywhere in the page
-  ({ prompts, isAccepted } = loadGameText(html));
+  ({ prompts, isAccepted, normalize } = loadGameText(html));
   pass("parse", `${prompts.length} prompts, script compiles`);
 } catch (err) {
   fail("parse", [err.message], "atoz.html does not load");
@@ -80,8 +78,6 @@ if (prompts.length) {
 /* 3. prompt data ---------------------------------------------------------- */
 if (prompts.length) {
   const problems = [];
-  const normalize = (value) =>
-    String(value ?? "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   const spellsOut = (hint, reveal) =>
     reveal.length >= 3 && new RegExp(`(^|\\s)${reveal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`).test(hint);
 
@@ -107,20 +103,7 @@ if (prompts.length) {
   else pass("data", "no hint gives itself away, no answer fits two letters");
 }
 
-/* 4. rare ----------------------------------------------------------------- */
-const rare = spawnSync(process.execPath, [join(ROOT, "tools", "rare.mjs"), ...(targetArg ? [`--file=${targetArg}`] : [])], {
-  cwd: ROOT,
-  encoding: "utf8"
-});
-const rareOut = `${rare.stdout || ""}${rare.stderr || ""}`;
-if (rare.status === 0) {
-  pass("rare", (rareOut.match(/(\d+ rare answers across [^\n]+)/) || [])[1] || "rare entries valid");
-} else {
-  const lines = rareOut.split("\n").map((line) => line.trim()).filter((line) => line.startsWith("- ")).map((line) => line.slice(2));
-  fail("rare", lines.length ? lines : [rare.error?.message || rareOut.trim() || "tools/rare.mjs failed"], "rare entries are not valid");
-}
-
-/* 5. spelling ------------------------------------------------------------- */
+/* 4. spelling ------------------------------------------------------------- */
 if (prompts.length) {
   try {
     const dict = loadDictionary();

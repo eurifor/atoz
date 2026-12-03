@@ -9,17 +9,15 @@
  *
  *   node tools/rare.mjs          # human report, exits 1 on problems
  *   node tools/rare.mjs --json   # dump the current rare map
- *   node tools/rare.mjs --file=copy.html  # check a copy (tools/check.mjs uses this)
  *   node tools/rare.mjs --dry-run  # accepted for parity with the Phase 4 tools
  */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { parseArgs } from "./prompts.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const file = resolve(here, "..", parseArgs().value("file") || "atoz.html");
+const file = resolve(here, "..", "atoz.html");
 const html = readFileSync(file, "utf8");
 const start = html.indexOf("/* == CORE:START == */");
 const end = html.indexOf("/* == CORE:END == */");

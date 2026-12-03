@@ -14,8 +14,8 @@ export function loadGameText(html) {
   const end = html.indexOf("/* == CORE:END == */");
   if (start < 0 || end < 0) throw new Error("atoz.html: CORE markers not found");
   const sandbox = { console: { log() {}, info() {}, error() {} } };
-  vm.runInNewContext(`${html.slice(start, end)}\nglobalThis.__P = PROMPTS; globalThis.__ok = isAccepted;`, sandbox);
-  return { prompts: sandbox.__P, isAccepted: sandbox.__ok };
+  vm.runInNewContext(`${html.slice(start, end)}\nglobalThis.__P = PROMPTS; globalThis.__ok = isAccepted; globalThis.__n = normalize;`, sandbox);
+  return { prompts: sandbox.__P, isAccepted: sandbox.__ok, normalize: sandbox.__n };
 }
 
 export function loadGame(filePath = resolve(ROOT, "atoz.html")) {

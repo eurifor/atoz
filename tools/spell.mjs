@@ -10,8 +10,9 @@
  * in the dictionary, in the reviewed allowlist, a name capitalised in the source
  * answer ("Azerbaijan", "MRI"), or a number ("451" in "Fahrenheit 451").
  *
- * A word the dictionary lacks goes in the allowlist, never a stem rule: the
- * allowlist says why the word is there, and it cannot quietly excuse a typo.
+ * A word the dictionary lacks goes in the allowlist, never a stem rule. Each
+ * line there was checked against the entry that uses it; a misspelling belongs
+ * in atoz.html, not in the allowlist (the header states the review rule).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

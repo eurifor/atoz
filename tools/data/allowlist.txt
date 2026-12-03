@@ -6,7 +6,8 @@
 #
 # Add a token only after checking the entry that uses it: a real name, place,
 # title, dish, instrument, species or product. Never add a typo to make the gate
-# green — fix the list in atoz.html instead.
+# green — fix the list in atoz.html instead. If the word is not obviously one of
+# those, say what it is after a "#" on its line.
 #
 # Format: one lowercase token per line, "#" starts a comment from anywhere.
 # `node tools/spell.mjs --missing` prints what is currently missing.
