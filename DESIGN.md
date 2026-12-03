@@ -195,6 +195,8 @@ Dark mode keeps every hue role on warm near-black stock (`{colors.night-paper}`)
 ### Named Rules
 **The One Pen Rule.** Indigo marks selection, current context, focus, and the free-skip corner. It never fills a section, a header, or a decorative shape.
 
+**The Paper On Indigo Rule.** Type sitting on an indigo fill is the paper colour, never white. The night accent is a light indigo, so a hard white would be near-invisible there; paper reads on both editions.
+
 **The Pencil Rule.** Green, amber, red and gold are annotations of run state. They may tint a tile or colour a line of feedback, and nothing else.
 
 ## Typography
@@ -267,6 +269,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 
 ### Masthead
 - **Structure:** wordmark, mono day + category crumb, then readouts and two text actions, all on one 52 px line (two lines under 430 px).
+- **Tab icon:** the page in miniature — a 32 px paper square with a serif `A` in ink, inline as an SVG data URI so the game stays a single self-contained file.
 - **Readouts:** label above value, separated by 1 px vertical hairlines; the value is 14 px mono, the label 7.5 px uppercase.
 - **Actions:** `Help` and `Practice` are 9 px mono text links with a leading hairline, not buttons. Hover underlines them.
 
@@ -333,7 +336,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 
 ## Motion
 
-Four movements: the 0.5 s board entrance (rises 10 px and fades in once, on load only — the tiles are redrawn on every answer and must never replay it), the 0.3 s tile pop, the 0.34 s answer shake, and the 0.9 s bonus / deep-cut float. Dialogs fade/scale in 0.16 s. Hover and state changes are 0.1–0.12 s background and colour transitions. All of it collapses under `prefers-reduced-motion: reduce`.
+Four movements: the 0.5 s board entrance (rises 10 px and fades in once, on load only — the tiles are redrawn on every answer and must never replay it), the 0.3 s tile pop, the 0.34 s answer shake, and the 0.9 s bonus / deep-cut float. Dialogs fade/scale in 0.16 s. Hover and state changes are 0.1–0.12 s background and colour transitions. Under `prefers-reduced-motion: reduce` movement stops but colour does not: the 0.1 s background and colour transitions stay, so a solved tile still changes state legibly instead of the page cutting from one frame to another.
 
 ## Accessibility
 
