@@ -2,6 +2,12 @@
   "name": "atoz",
   "private": true,
   "scripts": {
-    "test": "node tools/check.mjs"
+    "test": "node tools/check.mjs",
+    "verify": "node tools/verify.mjs",
+    "verify:fast": "node tools/verify.mjs --fast"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "playwright": "^1.49.1"
   }
 }

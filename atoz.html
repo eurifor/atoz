@@ -4740,6 +4740,30 @@ window.runSelfTests = runSelfTests;
 window.runAllSelfTests = runAllSelfTests;
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
+
+/* Debug hook for the goal-loop harness. With ?debug=1 the page counts taps on
+   controls and the modals it opens; without the flag this returns before it
+   touches the DOM, so a normal player carries nothing. */
+(function debugHook() {
+  if (!/[?&]debug=1(?:&|$)/.test(location.search)) return;
+  const stats = { interactions: 0, modalsOpened: 0, lastAction: "load" };
+  window.__atoz = stats;
+  addEventListener("pointerdown", (event) => {
+    const control = event.target && event.target.closest && event.target.closest("button, a, [role='button']");
+    if (!control) return;
+    stats.interactions += 1;
+    stats.lastAction = String(control.id || control.getAttribute("aria-label") || control.textContent || "control").trim().slice(0, 40);
+  }, true);
+  const seen = new WeakSet();
+  new MutationObserver(() => {
+    for (const modal of document.querySelectorAll("dialog[open], [role='dialog']")) {
+      if (seen.has(modal) || modal.hidden) continue;
+      seen.add(modal);
+      stats.modalsOpened += 1;
+      stats.lastAction = "modal";
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["open", "hidden"] });
+})();
 </script>
 </body>
 </html>

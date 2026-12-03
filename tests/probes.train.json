@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "note": "Train probes only. Written from general knowledge of the category, before reading any accepted list. Never used to satisfy C1/C2, only to expand lists.",
+  "positives": {
+    "animals": {
+      "A": ["aardvark", "alligator", "antelope", "armadillo", "albatross"],
+      "B": ["baboon", "badger", "barnacle", "beaver", "buffalo"],
+      "C": ["camel", "capybara", "caribou", "chipmunk", "cobra"],
+      "D": ["deer", "dingo", "dolphin", "donkey", "dragonfly"],
+      "E": ["eagle", "eel", "egret", "elephant", "emu"]
+    }
+  },
+  "negatives": [
+    { "category": "animals", "letter": "A", "text": "zebra" },
+    { "category": "animals", "letter": "B", "text": "lion" },
+    { "category": "animals", "letter": "C", "text": "walrus" },
+    { "category": "animals", "letter": "D", "text": "otter" },
+    { "category": "animals", "letter": "E", "text": "panda" }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "probes_sha256": "bebd560822b23fe61082221aff0dfaa8d4001e212fd9754b1d949bec1c3aee2a",
+  "goals": [
+    {
+      "id": "F1",
+      "title": "Results slip to first answer typed in the next game",
+      "kind": "browser",
+      "metric": "interactions (modals must be 0)",
+      "op": "<=",
+      "threshold": 2
+    },
+    {
+      "id": "F2",
+      "title": "Returning visitor page load to first answer submitted",
+      "kind": "browser",
+      "metric": "interactions before typing (modals must be 0)",
+      "op": "<=",
+      "threshold": 1
+    },
+    {
+      "id": "F3",
+      "title": "Full 26-answer run",
+      "kind": "browser",
+      "metric": "non-typing interactions (26 answers max)",
+      "op": "<=",
+      "threshold": 2
+    },
+    {
+      "id": "F4",
+      "title": "Input focused after submit and visible above a 300px keyboard",
+      "kind": "browser",
+      "metric": "checks passed of 2",
+      "op": "==",
+      "threshold": 2
+    },
+    {
+      "id": "F5",
+      "title": "Top-level screens reachable from any other in one tap",
+      "kind": "browser",
+      "metric": "max taps between screens",
+      "op": "<=",
+      "threshold": 1
+    },
+    {
+      "id": "F6",
+      "title": "Accessibility: axe serious/critical and keyboard-only run",
+      "kind": "browser",
+      "metric": "serious+critical violations (keyboard run must also pass)",
+      "op": "<=",
+      "threshold": 0
+    },
+    {
+      "id": "C1",
+      "title": "Held-out recall",
+      "kind": "data",
+      "metric": "test recall %",
+      "op": ">=",
+      "threshold": 95
+    },
+    {
+      "id": "C2",
+      "title": "No weak category-letter cell",
+      "kind": "data",
+      "metric": "worst cell recall % (cells with >=5 test probes)",
+      "op": ">=",
+      "threshold": 85
+    },
+    {
+      "id": "C3",
+      "title": "False-accept rate on negatives",
+      "kind": "data",
+      "metric": "false accepts %",
+      "op": "<=",
+      "threshold": 1
+    },
+    {
+      "id": "C4",
+      "title": "Every non-free letter has enough accepted answers",
+      "kind": "data",
+      "metric": "minimum accepted answers on a non-free letter",
+      "op": ">=",
+      "threshold": 25
+    },
+    {
+      "id": "C5",
+      "title": "Clue and letter data integrity",
+      "kind": "data",
+      "metric": "violations",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "B1",
+      "title": "Profile medians sit in their bands",
+      "kind": "sim",
+      "metric": "profiles in band of 3",
+      "op": "==",
+      "threshold": 3
+    },
+    {
+      "id": "B2",
+      "title": "Every rank tier is reachable",
+      "kind": "sim",
+      "metric": "tiers reached by >=5% of runs (of 5)",
+      "op": "==",
+      "threshold": 5
+    },
+    {
+      "id": "B3",
+      "title": "No dominant fixed strategy",
+      "kind": "sim",
+      "metric": "strategies that are cheapest for every profile",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "Q1",
+      "title": "Self-tests and date determinism 2024-2034 including DST",
+      "kind": "logic",
+      "metric": "failures",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "Q2",
+      "title": "Shipped file size",
+      "kind": "logic",
+      "metric": "bytes of atoz.html",
+      "op": "<=",
+      "threshold": 1228800
+    },
+        { "id": "Q3", "title": "DOMContentLoaded in headless chromium", "kind": "browser", "metric": "ms", "op": "<=", "threshold": 800, "noise": 0.15 },
+    {
+      "id": "Q4",
+      "title": "No network with judging off",
+      "kind": "browser",
+      "metric": "requests during a full run",
+      "op": "<=",
+      "threshold": 0
+    }
+  ]
+}

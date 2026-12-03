@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "note": "Held-out probes. Authored from general knowledge of the category, never by reading the game's accepted lists. Only this file counts toward C1/C2/C3.",
+  "positives": {
+    "animals": {
+      "A": ["alpaca", "anteater", "ant", "ape", "axolotl"],
+      "B": ["bat", "bear", "bee", "beetle", "bison"],
+      "C": ["cat", "cheetah", "chicken", "coyote", "caterpillar"],
+      "D": ["dog", "dove", "duck", "dodo", "dromedary"],
+      "E": ["earthworm", "echidna", "elk", "ermine", "ewe"]
+    }
+  },
+  "negatives": [
+    { "category": "animals", "letter": "A", "text": "zebra" },
+    { "category": "animals", "letter": "A", "text": "bear" },
+    { "category": "animals", "letter": "B", "text": "cat" },
+    { "category": "animals", "letter": "B", "text": "otter" },
+    { "category": "animals", "letter": "C", "text": "dog" },
+    { "category": "animals", "letter": "C", "text": "horse" },
+    { "category": "animals", "letter": "D", "text": "frog" },
+    { "category": "animals", "letter": "D", "text": "seal" },
+    { "category": "animals", "letter": "E", "text": "wolf" },
+    { "category": "animals", "letter": "E", "text": "mouse" },
+    { "category": "animals", "letter": "A", "text": "tractor" },
+    { "category": "animals", "letter": "A", "text": "airplane" },
+    { "category": "animals", "letter": "B", "text": "bicycle" },
+    { "category": "animals", "letter": "B", "text": "brass" },
+    { "category": "animals", "letter": "C", "text": "cactus" },
+    { "category": "animals", "letter": "C", "text": "calculator" },
+    { "category": "animals", "letter": "D", "text": "diesel" },
+    { "category": "animals", "letter": "D", "text": "drum" },
+    { "category": "animals", "letter": "E", "text": "engine" },
+    { "category": "animals", "letter": "E", "text": "eraser" },
+    { "category": "animals", "letter": "A", "text": "florbnak" },
+    { "category": "animals", "letter": "A", "text": "azuquill" },
+    { "category": "animals", "letter": "B", "text": "blorptang" },
+    { "category": "animals", "letter": "B", "text": "bezzen" },
+    { "category": "animals", "letter": "C", "text": "crintabop" },
+    { "category": "animals", "letter": "C", "text": "chvorr" },
+    { "category": "animals", "letter": "D", "text": "dremlax" },
+    { "category": "animals", "letter": "D", "text": "dunwibble" },
+    { "category": "animals", "letter": "E", "text": "elvatrix" },
+    { "category": "animals", "letter": "E", "text": "exquil" }
+  ]
+}
