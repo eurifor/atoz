@@ -84,7 +84,17 @@ Runs five sections over `atoz.html` and exits 1 if any fails:
 
 It is read-only, needs no key and no network. `--verbose` prints every problem
 instead of the first ten per section; `--file=copy.html` checks a copy, the same
-flag `judge-entries.mjs` takes, so a proposed edit can be gated before it lands. `tools/audit.mjs` stays a separate,
+flag `judge-entries.mjs` takes, so a proposed edit can be gated before it lands.
+
+The repo's `.git/hooks/pre-commit` runs `node tools/check.mjs`, so a content edit
+cannot be committed unless the gate passes (`git commit --no-verify` still can —
+that is the escape hatch, not the workflow). Hooks are not tracked by git; to
+recreate it after a fresh clone:
+
+```
+printf '#!/bin/sh\nexec node tools/check.mjs\n' > .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit
+``` `tools/audit.mjs` stays a separate,
 optional pass: it asks Jev, so it needs a key to mean anything.
 
 ## Adding entries with AI judgement
