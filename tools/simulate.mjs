@@ -6,13 +6,22 @@
  *   node tools/simulate.mjs --json   # what tools/verify.mjs reads
  *
  * Model, stated plainly because the numbers are only as good as it is:
- *   - A player knows a prefix of each cell's accepted list, because the lists
- *     are ordered commonest-first. Expert 100%, average 60%, weak 25%.
- *   - Cost per non-free letter: 0 unaided, 0.5 if nudged then answered, 1.0 if
- *     revealed or left unsolved. Free-skip letters cost 0.
- *   - Strategies are the three fixed ones B3 names: never help, always nudge,
- *     always reveal. "Always nudge" charges 0.5 even on a letter the player
- *     would have had anyway; that is what the strategy says, not a bug here.
+ *   - A player knows a cell with probability share (expert 100%, average 60%,
+ *     weak 25%); knowing one accepted answer is what fills the cell.
+ *   - Cost per cell mirrors letterCost() in atoz.html: 0 if answered unaided,
+ *     nudgeCost (0.5) if a nudge is what got the player there, revealCost (1.0)
+ *     if revealed, and 1.0 for a letter bailed without an answer. Free-skip
+ *     letters cost 0.
+ *   - A nudge shows the length pattern. On a cell the player is stuck on that
+ *     pattern recalls the word with probability recall(share): 0.55 at weak,
+ *     0.76 average, 0.90 expert. A nudge that does not rescue the cell leaves
+ *     it bailed at 1.0, so the nudge price is only paid when it pays off.
+ *   - Policies: neverHelp, nudgeWhenStuck (nudge only cells you do not know),
+ *     alwaysNudge (nudge every cell, including ones you already know: it pays
+ *     0.5 for nothing, which is why it loses for strong players), alwaysReveal.
+ *   - B1 and B2 score best play across all four policies. B3 asks its own
+ *     question — is any *fixed* policy cheapest everywhere — so it compares the
+ *     three fixed ones (neverHelp, alwaysNudge, alwaysReveal) on the same runs.
  *   - Runs pick a prompt uniformly with a seeded LCG, so a seed reproduces.
  */
 import { readFileSync } from "node:fs";
@@ -39,24 +48,25 @@ const SEED = 20261203;
 const rng = (() => { let s = SEED >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })();
 
 const PROFILES = { expert: 1, average: 0.6, weak: 0.25 };
-const STRATEGIES = ["neverHelp", "alwaysNudge", "alwaysReveal"];
+const POLICIES = ["neverHelp", "nudgeWhenStuck", "alwaysNudge", "alwaysReveal"];
+const FIXED = ["neverHelp", "alwaysNudge", "alwaysReveal"];
+
+// What a length pattern is worth to a player of this strength.
+const recall = (share) => 0.55 + 0.35 * share;
 
 const cellsOf = (prompt) =>
   LETTERS.filter((L) => !(prompt.freeSkipLetters || []).includes(L))
     .map((L) => ({ L, data: prompt.letters?.[L] }))
     .filter((c) => c.data && (c.data.accepted || []).length);
 
-// A player either has an answer for a letter or does not; the profile is the
-// chance per cell. Knowing one answer is what fills a letter, so a prefix model
-// collapses every cell to "known" and measures nothing.
-function runCost(prompt, share, strategy) {
+function runCost(prompt, share, policy, rescue = recall(share)) {
   let cost = 0;
-  for (const { data } of cellsOf(prompt)) {
-    if ((data.accepted || []).length === 0) continue;
+  for (const _ of cellsOf(prompt)) {
     const knows = rng() < share;
-    if (strategy === "alwaysReveal") cost += 1;
-    else if (strategy === "alwaysNudge") cost += knows ? 0.5 : 1;
-    else cost += knows ? 0 : 1;
+    if (policy === "alwaysReveal") cost += 1;
+    else if (policy === "neverHelp") cost += knows ? 0 : 1;
+    else if (policy === "nudgeWhenStuck") cost += knows ? 0 : rng() < rescue ? 0.5 : 1;
+    else cost += knows ? 0.5 : rng() < rescue ? 0.5 : 1; // alwaysNudge
   }
   return cost;
 }
@@ -69,17 +79,17 @@ const median = (list) => {
 
 const results = {};
 for (const [name, share] of Object.entries(PROFILES)) {
-  const perStrategy = {};
-  for (const strategy of STRATEGIES) {
+  const perPolicy = {};
+  for (const policy of POLICIES) {
     const costs = [];
     for (let i = 0; i < RUNS; i += 1) {
       const prompt = PROMPTS[Math.floor(rng() * PROMPTS.length)];
-      costs.push(runCost(prompt, share, strategy));
+      costs.push(runCost(prompt, share, policy));
     }
-    perStrategy[strategy] = median(costs);
+    perPolicy[policy] = median(costs);
   }
-  const best = STRATEGIES.reduce((a, b) => (perStrategy[a] <= perStrategy[b] ? a : b));
-  results[name] = { share, medians: perStrategy, best, bestMedian: perStrategy[best] };
+  const best = POLICIES.reduce((a, b) => (perPolicy[a] <= perPolicy[b] ? a : b));
+  results[name] = { share, medians: perPolicy, best, bestMedian: perPolicy[best] };
 }
 
 // B1: best-played median per profile sits in its band (expert <=0.5, average 3-7, weak >=9)
@@ -97,6 +107,13 @@ const sensitivity = [0.5, 0.6, 0.7, 0.8, 0.9].map((p) => {
   return `p=${p} -> ${median(costs)}`;
 });
 b1.sensitivity = sensitivity.join(", ");
+// And the same for what a length pattern buys an average player: the band must
+// not depend on one lucky guess.
+b1.nudgeSensitivity = [0.5, 0.6, 0.7, 0.8, 0.9].map((rescue) => {
+  const costs = [];
+  for (let i = 0; i < 500; i += 1) costs.push(runCost(PROMPTS[Math.floor(rng() * PROMPTS.length)], PROFILES.average, "nudgeWhenStuck", rescue));
+  return `rescue=${rescue} -> ${median(costs)}`;
+}).join(", ");
 
 // B2: rank tiers reached by >=5% of runs from at least one profile
 const tierShares = {};
@@ -116,19 +133,22 @@ const b2 = {
   share: Object.entries(tierShares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
 };
 
-// B3: a fixed strategy that is cheapest for every profile
-const dominant = STRATEGIES.filter((strategy) =>
+// B3: a fixed policy that is cheapest for every profile
+const dominant = FIXED.filter((policy) =>
   Object.keys(PROFILES).every((name) => {
     const medians = results[name].medians;
-    const min = Math.min(...STRATEGIES.map((s) => medians[s]));
-    return medians[strategy] === min;
+    const min = Math.min(...FIXED.map((s) => medians[s]));
+    return medians[policy] === min;
   })
 );
 const b3 = {
   dominant,
   detail: dominant.length
     ? `${dominant.join(", ")} is cheapest for every profile — no reason to vary play`
-    : `per profile: ${Object.entries(results).map(([n, r]) => `${n} -> ${r.best}`).join(", ")}`,
+    : `fixed policies per profile: ${Object.entries(results).map(([n, r]) => {
+        const min = Math.min(...FIXED.map((s) => r.medians[s]));
+        return `${n} -> ${FIXED.filter((s) => r.medians[s] === min).join("/")} @ ${min}`;
+      }).join(", ")}`,
 };
 
 if (process.argv.includes("--json")) {
@@ -136,9 +156,9 @@ if (process.argv.includes("--json")) {
 } else {
   console.log(`Balance sim — ${RUNS} seeded runs per profile (seed ${SEED})\n`);
   for (const [name, r] of Object.entries(results)) {
-    console.log(`${name.padEnd(8)} knows ${(r.share * 100).toFixed(0)}%  medians: ${STRATEGIES.map((s) => `${s} ${r.medians[s]}`).join(" · ")}`);
+    console.log(`${name.padEnd(8)} knows ${(r.share * 100).toFixed(0)}%  medians: ${POLICIES.map((s) => `${s} ${r.medians[s]}`).join(" · ")}`);
   }
   console.log(`\nB1 profiles in band: ${b1.inBand}/3 — ${b1.medians}`);
   console.log(`B2 tiers reached by >=5%: ${b2.reached}/5 — ${b2.share}`);
-  console.log(`B3 dominant strategies: ${b3.dominant.length} — ${b3.detail}`);
+  console.log(`B3 dominant fixed policies: ${b3.dominant.length} — ${b3.detail}`);
 }
