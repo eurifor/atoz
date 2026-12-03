@@ -1,0 +1,15 @@
+{
+  // Deploy: cd tools && npx wrangler deploy
+  // Key:    cd tools && npx wrangler secret put TYPESAFE_API_KEY
+  // Change the name if atoz-judge is already taken on your workers.dev subdomain.
+  "name": "atoz-judge",
+  "main": "worker.js",
+  "compatibility_date": "2025-04-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // "*" is deliberate: the game can be opened as a local file, whose Origin is
+    // "null". Set a site origin here if you host the page and want to refuse others.
+    "ALLOW_ORIGIN": "*"
+  }
+}

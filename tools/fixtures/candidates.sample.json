@@ -1,0 +1,7 @@
+[
+  { "promptId": "foods", "letter": "G", "answer": "gouda" },
+  { "promptId": "foods", "letter": "Z", "answer": "zucchini" },
+  { "promptId": "animals", "letter": "Q", "answer": "quokka" },
+  { "promptId": "animals", "letter": "Q", "answer": "spider" },
+  { "promptId": "not-a-category", "letter": "A", "answer": "apple" }
+]

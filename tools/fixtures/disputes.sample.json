@@ -1,0 +1,7 @@
+[
+  { "promptId": "animals", "promptTitle": "Animals", "mode": "daily", "dateKey": "2026-11-30", "letter": "N", "answer": "nudibranch", "reason": "unknown" },
+  { "promptId": "animals", "promptTitle": "Animals", "mode": "daily", "dateKey": "2026-11-30", "letter": "X", "answer": "xerus", "reason": "unknown" },
+  { "promptId": "plants", "promptTitle": "Plants and flowers", "mode": "practice", "dateKey": null, "letter": "U", "answer": "umbrella plant", "reason": "unknown" },
+  { "promptId": "instruments", "promptTitle": "Instruments", "mode": "practice", "dateKey": null, "letter": "I", "answer": "igil", "reason": "unknown" },
+  { "promptId": "not-a-category", "promptTitle": "?", "mode": "practice", "dateKey": null, "letter": "A", "answer": "apple", "reason": "unknown" }
+]

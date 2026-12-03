@@ -1,0 +1,13 @@
+# Agent tooling state — installed skills, hook config, generated design docs.
+# Not project source; `.freebuff/` ignores its own project-id via a nested file.
+.agents/
+.codex/
+.impeccable/
+
+# Environment
+node_modules/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

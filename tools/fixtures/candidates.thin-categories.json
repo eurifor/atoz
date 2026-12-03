@@ -1,0 +1,47 @@
+{
+  "subjects": {
+    "A": ["acting", "agriculture"],
+    "B": ["band"],
+    "C": ["carpentry", "ceramics", "cooking"],
+    "D": ["debate", "drafting", "driver education"],
+    "E": ["earth science", "electronics", "environmental science"],
+    "F": ["fashion design"],
+    "G": ["grammar", "graphic design", "gymnastics"],
+    "H": ["hospitality", "horticulture"],
+    "L": ["library skills", "life science"],
+    "M": ["marketing", "metalwork"],
+    "O": ["orchestra"],
+    "P": ["photography", "physiology", "poetry"],
+    "R": ["robotics"],
+    "S": ["sewing", "singing", "swimming"],
+    "T": ["textiles"],
+    "U": ["us government"],
+    "V": ["video production"],
+    "W": ["web development", "world religions"]
+  },
+  "beach": {
+    "B": ["bodyboard", "boogie board"],
+    "C": ["coast", "cove", "current"],
+    "S": ["seaweed", "starfish", "seagull", "sunburn"],
+    "T": ["tide pool"],
+    "Z": ["zinc oxide"]
+  },
+  "desserts": {
+    "B": ["banoffee pie", "biscuit"],
+    "D": ["devils food cake"],
+    "G": ["gumdrop", "gulab jamun"],
+    "S": ["sticky toffee pudding"],
+    "T": ["tres leches"]
+  },
+  "space": {
+    "A": ["aurora"],
+    "B": ["brown dwarf"],
+    "C": ["cosmic ray"],
+    "L": ["lagrange point"],
+    "M": ["meteorite"],
+    "N": ["new moon"],
+    "P": ["parallax"],
+    "R": ["red giant"],
+    "S": ["solar wind"]
+  }
+}
