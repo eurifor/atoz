@@ -65,13 +65,13 @@ typography:
     lineHeight: 1.55
   label:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "9px"
+    fontSize: "9.5px"
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: "0.14em"
   micro:
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-    fontSize: "7.5px"
+    fontSize: "9px"
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: "0.1em"
@@ -214,8 +214,13 @@ Dark mode keeps every hue role on warm near-black stock (`{colors.night-paper}`)
 - **Score** (700, `clamp(26px, 8vw, 42px)` serif, tabular): cost, unaided count and time on the result slip.
 - **Body** (400, 15 px sans, 1.45): answer input, instructions.
 - **Compact body** (400, 12 px sans, 1.55): inspector copy, status lines.
-- **Label** (500, 9 px mono, 0.14 em, uppercase): readouts, buttons, navigation.
-- **Micro** (500, 7.5 px mono, 0.1 em, uppercase): tile sublabels, cost tags, table heads.
+- **Label** (500, 9.5 px mono, 0.14 em, uppercase): readouts, buttons, navigation.
+- **Micro** (500, 9 px mono, 0.1 em, uppercase): tile sublabels, cost tags, table heads.
+
+**The Readable Small Type Rule.** Nothing on the page is set below 9 px. The
+smallest type is the tile sublabel at 9 px mono; every label above it is 9.5 px.
+Small type earns its size from tracking and weight, never from shrinking, because
+a printed page a player has to lean into is a page that reads as unfinished.
 - **Mono** (400, `clamp(17px, 6.5vw, 23px)` mono, 1.32): the emoji result grid.
 
 ### Named Rules
@@ -227,9 +232,11 @@ Dark mode keeps every hue role on warm near-black stock (`{colors.night-paper}`)
 
 A centred 900 px column with `clamp(14px, 4vw, 30px)` side padding. The sticky masthead is 52 px tall, closed by a 1 px ink rule with a second 1 px rule 3 px below it.
 
+The sheet is one screen tall. `body` is a column flex container and `main` grows to fill it, with the folio closing the foot of the viewport, so spare paper reads as the page's bottom margin instead of a hole under the board. The sheet needs `width: 100%`: as a flex item, `margin: 0 auto` alone would shrink it to its content.
+
 The hero is centred: an eyebrow, the category at display size, an italic subtitle, the free-skip line, then a 3 px double rule. The board begins 24 px below it.
 
-The block is a single grid: 6 columns below 420 px, 7 from 420 px, 9 from 600 px, capped at 576 px and centred. Cells share 1 px hairlines (no gaps), so 26 letters end in a short last row — the ragged edge is part of the page, not a bug. Below 880 px the answer console follows the block, separated by a 1 px rule; from 880 px it becomes a 292 px column to the right of the block, separated by a vertical hairline and pinned 76 px from the top.
+The block is a single grid: 6 columns below 420 px, 7 from 420 px, 9 from 600 px, capped at 576 px and centred. From 880 px it takes the whole board column instead of floating in it at 576 px, and its cells are set slightly taller than square (`1 : 1.08`) so the block carries the page. Cells share 1 px hairlines (no gaps), so 26 letters end in a short last row — the ragged edge is part of the page, not a bug. Below 880 px the answer console follows the block, separated by a 1 px rule; from 880 px it becomes a 292 px column to the right of the block, separated by a vertical hairline and pinned 76 px from the top.
 
 Result slips cap at 600 px and are centred; dialogs at 512 px. Internal rhythm is 6, 9, 14, 22 and 28 px.
 
@@ -326,7 +333,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 
 ## Motion
 
-Three movements only: the 0.3 s tile pop, the 0.34 s answer shake, and the 0.9 s bonus / deep-cut float. Dialogs fade/scale in 0.16 s. Hover and state changes are 0.1–0.12 s background and colour transitions. All of it collapses under `prefers-reduced-motion: reduce`.
+Four movements: the 0.5 s board entrance (rises 10 px and fades in once, on load only — the tiles are redrawn on every answer and must never replay it), the 0.3 s tile pop, the 0.34 s answer shake, and the 0.9 s bonus / deep-cut float. Dialogs fade/scale in 0.16 s. Hover and state changes are 0.1–0.12 s background and colour transitions. All of it collapses under `prefers-reduced-motion: reduce`.
 
 ## Accessibility
 
@@ -334,7 +341,7 @@ Three movements only: the 0.3 s tile pop, the 0.34 s answer shake, and the 0.9 s
 - Focus is a 2 px indigo outline with a 2 px offset, never removed.
 - The skip chip, tiles, links and dialog actions keep at least a 24 px hit area.
 - The answer line's label and the inspector's letter update the input's `aria-label`; feedback is announced politely.
-- Body text sits at or above 4.5:1 on paper and on night paper; micro labels stay at or above 11 px effective size with tracking for legibility.
+- Body text sits at or above 4.5:1 on paper and on night paper; no label is set below 9 px, and small labels carry tracking and weight for legibility.
 
 ## Do's and Don'ts
 

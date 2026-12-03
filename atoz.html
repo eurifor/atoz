@@ -57,7 +57,8 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  min-height: 100vh;
+  display: flex; flex-direction: column;
+  min-height: 100dvh;
   background-color: var(--paper);
   background-image:
     repeating-linear-gradient(0deg, rgba(21, 19, 15, .022) 0 1px, transparent 1px 3px),
@@ -74,7 +75,9 @@ button { color: inherit; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
-.shell { max-width: 900px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 30px); }
+/* width: 100% matters: as a flex item of body the sheet would otherwise shrink
+   to its content instead of filling the viewport up to its max-width. */
+.shell { width: 100%; max-width: 900px; margin: 0 auto; padding: 0 clamp(14px, 4vw, 30px); }
 
 /* ============================================================
    Masthead bar
@@ -114,7 +117,7 @@ button { color: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .pill .label {
-  font-family: var(--sans); font-size: 7.5px; text-transform: uppercase;
+  font-family: var(--sans); font-size: 9.5px; text-transform: uppercase;
   letter-spacing: .2em; color: var(--muted); font-weight: 700; line-height: 1;
 }
 .pill strong { font-family: var(--mono); font-size: 14px; font-weight: 500; line-height: 1.15; }
@@ -143,7 +146,7 @@ button { color: inherit; }
   letter-spacing: .05em; color: var(--ink);
 }
 .banner-label {
-  font-size: 7.5px; font-weight: 600; letter-spacing: .2em;
+  font-size: 9.5px; font-weight: 600; letter-spacing: .2em;
   text-transform: uppercase; color: var(--accent);
 }
 .banner-text { flex: 1 1 180px; }
@@ -152,13 +155,19 @@ button { color: inherit; }
 /* ============================================================
    Centred masthead
    ============================================================ */
-main { padding-top: 26px; padding-bottom: 44px; }
+/* The sheet is one printed page: the game block sits in the middle of the
+   viewport and the folio closes it at the foot, so spare paper reads as margin
+   rather than as a hole under the board. */
+main {
+  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;
+  padding-top: 26px; padding-bottom: 34px;
+}
 .prompt {
   text-align: center; padding: 0 0 20px; margin-bottom: 24px;
   border-bottom: 3px double var(--rule);
 }
 .eyebrow {
-  font-family: var(--mono); font-size: 8.5px; font-weight: 500;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 500;
   text-transform: uppercase; letter-spacing: .34em; color: var(--muted);
 }
 .prompt h1 {
@@ -207,10 +216,10 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .rail-line strong { color: var(--ink); font-weight: 600; }
 .rail-keys { margin: 0; display: grid; gap: 4px; }
 .rail-keys div { display: flex; justify-content: space-between; gap: 10px; }
-.rail-keys dt { font-family: var(--mono); font-size: 8.5px; letter-spacing: .08em; color: var(--ink); }
-.rail-keys dd { margin: 0; font-family: var(--mono); font-size: 8.5px; color: var(--muted); text-align: right; }
+.rail-keys dt { font-family: var(--mono); font-size: 9.5px; letter-spacing: .08em; color: var(--ink); }
+.rail-keys dd { margin: 0; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-align: right; }
 .rail-states { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.rail-states li { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .06em; color: var(--muted); }
+.rail-states li { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; color: var(--muted); }
 .rail-states .sw { width: 9px; height: 9px; border: 1px solid var(--line); display: block; }
 .rail-states .sw.solved { background: var(--green-bg); }
 .rail-states .sw.hinted { background: var(--amber-bg); }
@@ -220,7 +229,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .folio {
   display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
   margin-top: 28px; padding-top: 9px; border-top: 1px solid var(--line);
-  font-family: var(--mono); font-size: 8px; letter-spacing: .12em;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .12em;
   text-transform: uppercase; color: var(--muted);
 }
 .grid-wrap { padding: 0; width: 100%; align-self: start; }
@@ -230,6 +239,13 @@ main { padding-top: 26px; padding-bottom: 44px; }
   background: transparent;
   border-top: 1px solid var(--line); border-left: 1px solid var(--line);
   width: 100%; max-width: 576px; margin: 0 auto;
+  animation: gridIn .5s cubic-bezier(.22, .7, .3, 1) both;
+}
+/* On the two-column sheet the 26 letters take the whole column instead of
+   floating in it at a fixed 576 px. */
+@media (min-width: 880px) {
+  .grid { max-width: none; }
+  .grid .tile { aspect-ratio: 1 / 1.08; font-size: clamp(26px, 2.2vw, 33px); }
 }
 @media (min-width: 420px) { .grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 @media (min-width: 600px) { .grid { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
@@ -246,14 +262,14 @@ main { padding-top: 26px; padding-bottom: 44px; }
   transition: background .1s ease, color .1s ease;
 }
 .tile .sub {
-  font-family: var(--mono); font-size: 6.5px; font-weight: 500;
+  font-family: var(--mono); font-size: 9px; font-weight: 500;
   letter-spacing: .1em; text-transform: uppercase;
   color: var(--muted); max-width: 100%; padding-top: 2px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .tile .costtag {
   position: absolute; top: 1px; right: 2px;
-  font-family: var(--mono); font-size: 6.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
   color: var(--amber); background: transparent;
   border: 0; border-radius: 0; padding: 0; line-height: 1.4;
 }
@@ -281,7 +297,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
   position: absolute; bottom: 3px; right: 3px; z-index: 2;
   border: 1px solid var(--line); background: var(--paper);
   color: var(--muted); border-radius: 0;
-  font-family: var(--mono); font-size: 6.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase;
   padding: 1px 3px; min-height: 15px; min-width: 22px; cursor: pointer;
 }
@@ -305,7 +321,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .btn-primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-ghost { border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
 .btn .cost {
-  font-family: var(--mono); font-size: 8.5px; font-weight: 500;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 500;
   opacity: .55; letter-spacing: 0;
 }
 .hud .btn-small {
@@ -343,7 +359,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 }
 .inspector .clue { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink); }
 .inspector .clue b {
-  font-family: var(--mono); font-size: 7.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
   letter-spacing: .14em; text-transform: uppercase; color: var(--amber);
   margin-right: 5px;
 }
@@ -367,7 +383,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .answer button[type="submit"] {
   border: 0; border-bottom: 1px solid var(--ink); border-radius: 0;
   background: transparent; color: var(--ink);
-  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
   letter-spacing: .16em; text-transform: uppercase;
   padding: 1px 0; min-height: 0; cursor: pointer;
 }
@@ -377,7 +393,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .actions .btn {
   border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
   background: transparent; padding: 4px 0; margin-right: 15px; min-height: 0;
-  font-size: 8.5px; letter-spacing: .12em; color: var(--muted);
+  font-size: 9.5px; letter-spacing: .12em; color: var(--muted);
 }
 .actions .btn:hover:not(:disabled) { background: transparent; color: var(--ink); border-bottom-color: var(--ink); }
 .actions .finish {
@@ -397,7 +413,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .feedback .dispute {
   border: 0; border-bottom: 1px solid currentColor; background: transparent;
   border-radius: 0; color: var(--muted);
-  font-family: var(--mono); font-size: 8px; font-weight: 600;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
   letter-spacing: .12em; text-transform: uppercase;
   padding: 0; cursor: pointer;
 }
@@ -419,13 +435,13 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .clean-badge {
   display: inline-block; border: 0; background: transparent; border-radius: 0;
   padding: 0; color: var(--gold);
-  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
   letter-spacing: .18em; text-transform: uppercase;
 }
 .rank-tag {
   display: inline-block; padding: 0 0 1px; color: var(--ink);
   border-bottom: 1.5px solid var(--ink);
-  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
   letter-spacing: .18em; text-transform: uppercase;
 }
 .result-note {
@@ -472,7 +488,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
 .score { border: 0; background: transparent; border-radius: 0; padding: 12px 0; display: flex; flex-direction: column; gap: 2px; }
 .score + .score { border-left: 1px solid var(--line); padding-left: 18px; }
 .score span {
-  font-family: var(--mono); font-size: 8px; text-transform: uppercase;
+  font-family: var(--mono); font-size: 9px; text-transform: uppercase;
   letter-spacing: .2em; color: var(--muted); font-weight: 500;
 }
 .score strong {
@@ -495,7 +511,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
   border-bottom: 1px dotted var(--line); padding: 5px 0;
 }
 .result-stats dt {
-  color: var(--muted); font-family: var(--mono); font-size: 8.5px;
+  color: var(--muted); font-family: var(--mono); font-size: 9.5px;
   letter-spacing: .1em; text-transform: uppercase;
 }
 .result-stats dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -514,14 +530,14 @@ main { padding-top: 26px; padding-bottom: 44px; }
   padding: 6px 2px 5px;
 }
 .heat-cell b { font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1; }
-.heat-cell span { font-family: var(--mono); font-size: 7px; letter-spacing: .04em; color: var(--muted); }
+.heat-cell span { font-family: var(--mono); font-size: 9px; letter-spacing: .04em; color: var(--muted); }
 .heat-cell.lv1 { background: rgba(138, 42, 36, .12); }
 .heat-cell.lv2 { background: rgba(138, 42, 36, .22); }
 .heat-cell.lv3 { background: rgba(138, 42, 36, .34); }
 .heat-cell.lv4 { background: rgba(138, 42, 36, .46); }
 .heat-cell.lv4 b, .heat-cell.lv4 span { color: #fdf8ec; }
 .heat-key {
-  margin: 10px 0 14px; font-family: var(--mono); font-size: 8px;
+  margin: 10px 0 14px; font-family: var(--mono); font-size: 9px;
   letter-spacing: .06em; color: var(--muted);
 }
 .share { margin-top: 24px; border-top: 3px double var(--rule); padding-top: 16px; text-align: left; }
@@ -582,7 +598,7 @@ main { padding-top: 26px; padding-bottom: 44px; }
   font-family: var(--serif); font-size: 15px; padding: 6px 0;
 }
 .custom-form input:focus { outline: 0; border-bottom-color: var(--accent); }
-.custom-note { margin: 8px 0 0; font-family: var(--mono); font-size: 8px; letter-spacing: .06em; color: var(--muted); }
+.custom-note { margin: 8px 0 0; font-family: var(--mono); font-size: 9px; letter-spacing: .06em; color: var(--muted); }
 .review-list {
   display: grid; border-top: 1px solid var(--line); margin: 0 0 12px;
   max-height: 34vh; overflow: auto;
@@ -613,11 +629,11 @@ main { padding-top: 26px; padding-bottom: 44px; }
 }
 .prompt-item .pi-meta {
   grid-column: 2; grid-row: 1 / span 2; align-self: center;
-  font-family: var(--mono); font-size: 8.5px; color: var(--muted);
+  font-family: var(--mono); font-size: 9.5px; color: var(--muted);
   letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
 }
 .today-badge {
-  font-family: var(--mono); font-size: 7.5px; font-weight: 600;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
   text-transform: uppercase; letter-spacing: .16em; color: var(--accent);
   border: 0; border-radius: 0; padding: 0; margin-left: 7px;
   border-bottom: 1.5px solid var(--accent);
@@ -645,8 +661,13 @@ main { padding-top: 26px; padding-bottom: 44px; }
   letter-spacing: .2em; text-transform: uppercase; color: var(--gold);
   pointer-events: none; animation: floatUp .9s ease forwards;
 }
+@keyframes gridIn {
+  from { opacity: .01; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @keyframes pop {
-  0% { transform: scale(.94); }
+  0% { transform: scale(.9); }
+  55% { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
 @keyframes shake {
@@ -3921,7 +3942,7 @@ function renderInput() {
   els.answerInput.placeholder = !L
     ? "Select a letter, then type"
     : editable
-      ? `Type a ${state.prompt.title.toLowerCase()} answer…`
+      ? "Type a word…"
       : "This letter is locked";
   if (L && isEditable(L)) els.answerInput.setAttribute("aria-label", `Answer starting with ${L}`);
   else els.answerInput.setAttribute("aria-label", "Your answer");
