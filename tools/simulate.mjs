@@ -27,9 +27,19 @@
  *   - Policies: neverHelp, nudgeWhenStuck (nudge only cells you do not know),
  *     alwaysNudge (nudge every cell, including ones you already know: it pays
  *     0.5 for nothing, which is why it loses for strong players), alwaysReveal.
- *   - B1 and B2 score best play across all four policies. B3 asks its own
- *     question — is any *fixed* policy cheapest everywhere — so it compares the
- *     three fixed ones (neverHelp, alwaysNudge, alwaysReveal) on the same runs.
+ *   - B1 scores best play across all four policies for the three archetypes.
+ *     B3 asks its own question — is any *fixed* policy cheapest everywhere — so
+ *     it compares the three fixed ones (neverHelp, alwaysNudge, alwaysReveal) on
+ *     the same runs.
+ *   - B2 asks whether a player can land on every rank, so its population is a
+ *     skill spectrum (30%-99% recall in 24 steps) instead of the three
+ *     archetypes. A player who knows every cell with probability 1 scores
+ *     exactly 0 on every run, so a three-point population leaves Sharp — the
+ *     0.25-2 band that only exists just below perfect — structurally empty.
+ *     That was a fact about the sample, not about the game. Each spectrum
+ *     player plays its own best policy and their runs are pooled; one spectrum
+ *     point is 1/24 of the runs, so 5% still demands more than one skill at a
+ *     tier's doorstep.
  *   - Runs pick a prompt uniformly with a seeded LCG, so a seed reproduces.
  */
 import { readFileSync } from "node:fs";
@@ -169,22 +179,35 @@ b1.nudgeSensitivity = [0.5, 0.6, 0.7, 0.8, 0.9].map((rescue) => {
   return `rescue=${rescue} -> ${median(costs)}`;
 }).join(", ");
 
-// B2: rank tiers reached by >=5% of runs from at least one profile
+// B2: rank tiers reached by >=5% of runs, pooled over a spectrum of player
+// strengths. See the header: reachability is a property of the population, and
+// a three-point population with a perfect player cannot reach Sharp at all.
+const SPECTRUM = Array.from({ length: 24 }, (_, i) => Number((0.3 + i * 0.03).toFixed(2)));
 const tierShares = {};
-for (const name of Object.keys(PROFILES)) {
-  const { best, share } = results[name];
+const bySkill = [];
+for (const share of SPECTRUM) {
+  const costs = {};
+  for (const policy of POLICIES) {
+    costs[policy] = Array.from({ length: RUNS }, () => runCost(PROMPTS[Math.floor(rng() * PROMPTS.length)], share, policy));
+  }
+  const best = POLICIES.reduce((a, b) => (median(costs[a]) <= median(costs[b]) ? a : b));
   const counts = new Map();
-  for (let i = 0; i < RUNS; i += 1) {
-    const prompt = PROMPTS[Math.floor(rng() * PROMPTS.length)];
-    const tier = rankFor(runCost(prompt, share, best)).label;
+  for (const cost of costs[best]) {
+    const tier = rankFor(cost).label;
     counts.set(tier, (counts.get(tier) || 0) + 1);
   }
-  for (const [tier, n] of counts) tierShares[tier] = Math.max(tierShares[tier] || 0, n / RUNS);
+  for (const [tier, n] of counts) tierShares[tier] = (tierShares[tier] || 0) + n;
+  const modal = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  bySkill.push(`${share.toFixed(2)} ${best} ${median(costs[best])} ${modal[0]} ${((modal[1] / RUNS) * 100).toFixed(0)}%`);
 }
-const reached = Object.values(tierShares).filter((s) => s >= 0.05).length;
+const totalRuns = SPECTRUM.length * RUNS;
+const shares = Object.fromEntries(Object.entries(tierShares).map(([t, n]) => [t, n / totalRuns]));
+const reached = Object.values(shares).filter((s) => s >= 0.05).length;
 const b2 = {
   reached,
-  share: Object.entries(tierShares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
+  share: Object.entries(shares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
+  spectrum: `${SPECTRUM[0]}-${SPECTRUM[SPECTRUM.length - 1]} recall, ${SPECTRUM.length} players, ${totalRuns} runs`,
+  bySkill: bySkill.join("; "),
 };
 
 // B3: a fixed policy that is cheapest for every profile
@@ -218,5 +241,7 @@ if (process.argv.includes("--json")) {
   console.log(`   average at rescue 0.5 vs hint: ${b1.hintSensitivity}`);
   console.log(`   cells: ${PROMPTS.length} prompts, ${cellsSample.total} cells (${cellsSample.noHint} without a hint)`);
   console.log(`B2 tiers reached by >=5%: ${b2.reached}/5 — ${b2.share}`);
+  console.log(`   spectrum: ${b2.spectrum}`);
+  console.log(`   ${b2.bySkill}`);
   console.log(`B3 dominant fixed policies: ${b3.dominant.length} — ${b3.detail}`);
 }
