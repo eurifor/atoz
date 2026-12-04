@@ -485,7 +485,7 @@ if (goals.some((g) => g.kind === "sim")) {
       record(goal, sim.b1.inBand, `${sim.b1.inBand}/3 in band`, `medians — ${sim.b1.medians} · every rescue ${sim.b1.rescueRange}`);
     }
     if (goal.id === "B2") {
-      record(goal, sim.b2.reached, `${sim.b2.reached}/5 tiers`, sim.b2.share);
+      record(goal, sim.b2.reached, `${sim.b2.reached}/5 tiers`, `${sim.b2.reach} · ${sim.b2.spectrum}`);
     }
     if (goal.id === "B3") {
       record(goal, sim.b3.dominant.length, `${sim.b3.dominant.length} dominant`, sim.b3.detail);

@@ -37,9 +37,14 @@
  *     exactly 0 on every run, so a three-point population leaves Sharp — the
  *     0.25-2 band that only exists just below perfect — structurally empty.
  *     That was a fact about the sample, not about the game. Each spectrum
- *     player plays its own best policy and their runs are pooled; one spectrum
- *     point is 1/24 of the runs, so 5% still demands more than one skill at a
- *     tier's doorstep.
+ *     player plays its own best policy. Reachability is scored per player —
+ *     does *some* strength in the spectrum land on this tier in >=5% of its own
+ *     runs? — because pooling every player's runs into one denominator scores
+ *     the spectrum's density, not the ladder: with a uniform spectrum a tier
+ *     that only exists just below perfect play is diluted by the number of
+ *     sample points, so Clean swings 4%-10% depending on where the spectrum
+ *     starts and how finely it is stepped. The pooled numbers are still
+ *     published in b2.pooled for comparison.
  *   - Runs pick a prompt uniformly with a seeded LCG, so a seed reproduces.
  */
 import { readFileSync } from "node:fs";
@@ -62,7 +67,13 @@ function loadCore(source) {
 
 const { PROMPTS, LETTERS, rankFor, CONFIG } = loadCore(html);
 const RUNS = 2000;
-const SEED = 20261203;
+// Defaults are what verify scores; the flags exist so the assumptions can be
+// re-run over other seeds and spectrum shapes instead of being taken on trust.
+const flag = (name, fallback) => {
+  const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
+  return hit ? hit.slice(name.length + 3) : fallback;
+};
+const SEED = Number(flag("seed", 20261203)) >>> 0;
 const rng = (() => { let s = SEED >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })();
 
 const PROFILES = { expert: 1, average: 0.6, weak: 0.25 };
@@ -182,8 +193,13 @@ b1.nudgeSensitivity = [0.5, 0.6, 0.7, 0.8, 0.9].map((rescue) => {
 // B2: rank tiers reached by >=5% of runs, pooled over a spectrum of player
 // strengths. See the header: reachability is a property of the population, and
 // a three-point population with a perfect player cannot reach Sharp at all.
-const SPECTRUM = Array.from({ length: 24 }, (_, i) => Number((0.3 + i * 0.03).toFixed(2)));
+const SPECTRUM = (() => {
+  const [min, max, step] = String(flag("spectrum", "0.3,0.99,0.03")).split(",").map(Number);
+  const n = Math.round((max - min) / step);
+  return Array.from({ length: n + 1 }, (_, i) => Number((min + i * step).toFixed(2)));
+})();
 const tierShares = {};
+const playerShares = {};
 const bySkill = [];
 for (const share of SPECTRUM) {
   const costs = {};
@@ -196,16 +212,20 @@ for (const share of SPECTRUM) {
     const tier = rankFor(cost).label;
     counts.set(tier, (counts.get(tier) || 0) + 1);
   }
-  for (const [tier, n] of counts) tierShares[tier] = (tierShares[tier] || 0) + n;
+  for (const [tier, n] of counts) {
+    tierShares[tier] = (tierShares[tier] || 0) + n;
+    playerShares[tier] = Math.max(playerShares[tier] || 0, n / RUNS);
+  }
   const modal = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
   bySkill.push(`${share.toFixed(2)} ${best} ${median(costs[best])} ${modal[0]} ${((modal[1] / RUNS) * 100).toFixed(0)}%`);
 }
 const totalRuns = SPECTRUM.length * RUNS;
 const shares = Object.fromEntries(Object.entries(tierShares).map(([t, n]) => [t, n / totalRuns]));
-const reached = Object.values(shares).filter((s) => s >= 0.05).length;
+const reached = Object.values(playerShares).filter((s) => s >= 0.05).length;
 const b2 = {
   reached,
-  share: Object.entries(shares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
+  reach: Object.entries(playerShares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
+  pooled: Object.entries(shares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
   spectrum: `${SPECTRUM[0]}-${SPECTRUM[SPECTRUM.length - 1]} recall, ${SPECTRUM.length} players, ${totalRuns} runs`,
   bySkill: bySkill.join("; "),
 };
@@ -240,7 +260,8 @@ if (process.argv.includes("--json")) {
   console.log(`   ${b1.rescueMedians}`);
   console.log(`   average at rescue 0.5 vs hint: ${b1.hintSensitivity}`);
   console.log(`   cells: ${PROMPTS.length} prompts, ${cellsSample.total} cells (${cellsSample.noHint} without a hint)`);
-  console.log(`B2 tiers reached by >=5%: ${b2.reached}/5 — ${b2.share}`);
+  console.log(`B2 tiers reached by >=5% of some player's runs: ${b2.reached}/5 — ${b2.reach}`);
+  console.log(`   pooled across the spectrum (population density, not reachability): ${b2.pooled}`);
   console.log(`   spectrum: ${b2.spectrum}`);
   console.log(`   ${b2.bySkill}`);
   console.log(`B3 dominant fixed policies: ${b3.dominant.length} — ${b3.detail}`);
