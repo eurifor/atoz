@@ -482,7 +482,7 @@ if (goals.some((g) => g.kind === "sim")) {
   for (const goal of goals.filter((g) => g.kind === "sim")) {
     if (!sim) { unverified(goal, why); continue; }
     if (goal.id === "B1") {
-      record(goal, sim.b1.inBand, `${sim.b1.inBand}/3 in band`, `medians — ${sim.b1.medians}`);
+      record(goal, sim.b1.inBand, `${sim.b1.inBand}/3 in band`, `medians — ${sim.b1.medians} · every rescue ${sim.b1.rescueRange}`);
     }
     if (goal.id === "B2") {
       record(goal, sim.b2.reached, `${sim.b2.reached}/5 tiers`, sim.b2.share);

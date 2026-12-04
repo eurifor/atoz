@@ -12,10 +12,18 @@
  *     nudgeCost (0.5) if a nudge is what got the player there, revealCost (1.0)
  *     if revealed, and 1.0 for a letter bailed without an answer. Free-skip
  *     letters cost 0.
- *   - A nudge shows the length pattern. On a cell the player is stuck on that
- *     pattern recalls the word with probability recall(share): 0.55 at weak,
- *     0.76 average, 0.90 expert. A nudge that does not rescue the cell leaves
- *     it bailed at 1.0, so the nudge price is only paid when it pays off.
+ *   - A nudge shows the letter plus the length (nudgePattern in atoz.html).
+ *     On a cell the player is stuck on, that pattern recalls the word with
+ *     probability recall(share): 0.6375 at weak, 0.76 average, 1.0 expert.
+ *     When it does not land the player escalates to the category hint, which
+ *     is a definition of the nudge word — with the length in hand it names the
+ *     answer — and CONFIG caps the tier at hintCost (0.75) instead of charging
+ *     nudge + hint. Only a cell shipped without a hint falls back to reveal at
+ *     1.0. All three prices are read from CONFIG, not copied here.
+ *   - What a length pattern is worth is the one input this model cannot
+ *     measure, so B1 is not allowed to rest on it: best play is re-run for every
+ *     profile at each rescue value from 0.5 to 0.9 and the goal needs the band
+ *     at the worst of them.
  *   - Policies: neverHelp, nudgeWhenStuck (nudge only cells you do not know),
  *     alwaysNudge (nudge every cell, including ones you already know: it pays
  *     0.5 for nothing, which is why it loses for strong players), alwaysReveal.
@@ -38,16 +46,21 @@ function loadCore(source) {
   const mute = Object.fromEntries(["log", "info", "warn", "error", "group", "groupCollapsed", "groupEnd"].map((m) => [m, () => {}]));
   const sandbox = { console: mute, setTimeout, clearTimeout };
   vm.createContext(sandbox);
-  vm.runInContext(`${source.slice(start, end)}\nglobalThis.__api = { PROMPTS, LETTERS, rankFor };`, sandbox);
+  vm.runInContext(`${source.slice(start, end)}\nglobalThis.__api = { PROMPTS, LETTERS, rankFor, CONFIG };`, sandbox);
   return sandbox.__api;
 }
 
-const { PROMPTS, LETTERS, rankFor } = loadCore(html);
+const { PROMPTS, LETTERS, rankFor, CONFIG } = loadCore(html);
 const RUNS = 2000;
 const SEED = 20261203;
 const rng = (() => { let s = SEED >>> 0; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })();
 
 const PROFILES = { expert: 1, average: 0.6, weak: 0.25 };
+const COSTS = {
+  nudge: Number(CONFIG && CONFIG.nudgeCost) || 0.5,
+  hint: Number(CONFIG && CONFIG.hintCost) || 0.75,
+  reveal: Number(CONFIG && CONFIG.revealCost) || 1,
+};
 const POLICIES = ["neverHelp", "nudgeWhenStuck", "alwaysNudge", "alwaysReveal"];
 const FIXED = ["neverHelp", "alwaysNudge", "alwaysReveal"];
 
@@ -57,16 +70,21 @@ const recall = (share) => 0.55 + 0.35 * share;
 const cellsOf = (prompt) =>
   LETTERS.filter((L) => !(prompt.freeSkipLetters || []).includes(L))
     .map((L) => ({ L, data: prompt.letters?.[L] }))
-    .filter((c) => c.data && (c.data.accepted || []).length);
+    .filter((c) => c.data && (c.data.accepted || []).length)
+    .map((c) => ({ ...c, hint: Boolean(c.data.hint) }));
 
-function runCost(prompt, share, policy, rescue = recall(share)) {
+function runCost(prompt, share, policy, rescue = recall(share), hint = 1) {
   let cost = 0;
-  for (const _ of cellsOf(prompt)) {
+  for (const cell of cellsOf(prompt)) {
     const knows = rng() < share;
-    if (policy === "alwaysReveal") cost += 1;
-    else if (policy === "neverHelp") cost += knows ? 0 : 1;
-    else if (policy === "nudgeWhenStuck") cost += knows ? 0 : rng() < rescue ? 0.5 : 1;
-    else cost += knows ? 0.5 : rng() < rescue ? 0.5 : 1; // alwaysNudge
+    if (policy === "alwaysReveal") cost += COSTS.reveal;
+    else if (policy === "neverHelp") cost += knows ? 0 : COSTS.reveal;
+    else if (policy === "nudgeWhenStuck") {
+      if (knows) cost += 0;
+      else if (rng() < rescue) cost += COSTS.nudge;
+      else if (!cell.hint) cost += COSTS.reveal;
+      else cost += rng() < hint ? COSTS.hint : COSTS.reveal;
+    } else cost += knows ? COSTS.nudge : rng() < rescue ? COSTS.nudge : COSTS.reveal; // alwaysNudge
   }
   return cost;
 }
@@ -76,6 +94,11 @@ const median = (list) => {
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
+
+const cellsSample = (() => {
+  const all = PROMPTS.flatMap(cellsOf);
+  return { total: all.length, noHint: all.filter((c) => !c.hint).length };
+})();
 
 const results = {};
 for (const [name, share] of Object.entries(PROFILES)) {
@@ -94,10 +117,41 @@ for (const [name, share] of Object.entries(PROFILES)) {
 
 // B1: best-played median per profile sits in its band (expert <=0.5, average 3-7, weak >=9)
 const BANDS = { expert: [0, 0.5], average: [3, 7], weak: [9, Infinity] };
-const inBand = Object.entries(BANDS).filter(([name, [lo, hi]]) => results[name].bestMedian >= lo && results[name].bestMedian <= hi);
+const bandCount = (entry) => entry[1][0] <= entry[2] && entry[2] <= entry[1][1];
+const b1Medians = Object.entries(results).map(([n, r]) => `${n} ${r.bestMedian} (${r.best})`);
+
+// B1 across the whole plausible value of a length pattern (0.5-0.9): best play
+// per profile at each rescue, band counted at the worst point.
+const RESCUE_RANGE = [0.5, 0.6, 0.7, 0.8, 0.9];
+const bandByRescue = RESCUE_RANGE.map((rescue) => {
+  const medians = {};
+  let inBand = 0;
+  for (const [name, share] of Object.entries(PROFILES)) {
+    const best = Math.min(...POLICIES.map((policy) => {
+      const costs = [];
+      for (let i = 0; i < RUNS; i += 1) costs.push(runCost(PROMPTS[Math.floor(rng() * PROMPTS.length)], share, policy, rescue));
+      return median(costs);
+    }));
+    medians[name] = best;
+    if (bandCount([name, BANDS[name], best])) inBand += 1;
+  }
+  return { rescue, inBand, medians };
+});
 const b1 = {
-  inBand: inBand.length,
-  medians: Object.entries(results).map(([n, r]) => `${n} ${r.bestMedian} (${r.best})`).join(", "),
+  inBand: Math.min(...bandByRescue.map((r) => r.inBand)),
+  medians: b1Medians.join(", "),
+  rescueRange: `${RESCUE_RANGE[0]}-${RESCUE_RANGE[RESCUE_RANGE.length - 1]}: in band ${bandByRescue.map((r) => r.inBand).join("/")}`,
+  rescueMedians: bandByRescue
+    .map((r) => `${r.rescue} -> expert ${r.medians.expert}, average ${r.medians.average}, weak ${r.medians.weak}`)
+    .join("; "),
+  // Escalation moves the guess from the nudge to the hint, so measure that too:
+  // average profile, nudge rescue at its worst (0.5), varying how often the
+  // category hint resolves the cell.
+  hintSensitivity: [0.4, 0.6, 0.8, 1].map((hint) => {
+    const costs = [];
+    for (let i = 0; i < RUNS; i += 1) costs.push(runCost(PROMPTS[Math.floor(rng() * PROMPTS.length)], PROFILES.average, "nudgeWhenStuck", 0.5, hint));
+    return `hint=${hint} -> ${median(costs)}`;
+  }).join(", "),
 };
 // The average band (3-7) is a statement about how often a player knows a cell,
 // so publish the curve instead of hiding the assumption inside one number.
@@ -159,6 +213,10 @@ if (process.argv.includes("--json")) {
     console.log(`${name.padEnd(8)} knows ${(r.share * 100).toFixed(0)}%  medians: ${POLICIES.map((s) => `${s} ${r.medians[s]}`).join(" · ")}`);
   }
   console.log(`\nB1 profiles in band: ${b1.inBand}/3 — ${b1.medians}`);
+  console.log(`   at every rescue ${b1.rescueRange}`);
+  console.log(`   ${b1.rescueMedians}`);
+  console.log(`   average at rescue 0.5 vs hint: ${b1.hintSensitivity}`);
+  console.log(`   cells: ${PROMPTS.length} prompts, ${cellsSample.total} cells (${cellsSample.noHint} without a hint)`);
   console.log(`B2 tiers reached by >=5%: ${b2.reached}/5 — ${b2.share}`);
   console.log(`B3 dominant fixed policies: ${b3.dominant.length} — ${b3.detail}`);
 }
