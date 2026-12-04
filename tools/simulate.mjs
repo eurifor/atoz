@@ -45,6 +45,14 @@
  *     sample points, so Clean swings 4%-10% depending on where the spectrum
  *     starts and how finely it is stepped. The pooled numbers are still
  *     published in b2.pooled for comparison.
+ *     That is the reading B2 already had: before the spectrum existed it scored
+ *     the max share over the three profiles, i.e. what one player achieves, not
+ *     what all sampled runs average to. It is also the only reading that does
+ *     not change verdict when the sim's sample count changes — a goal about the
+ *     game cannot depend on how many profiles the sim happens to invent. The
+ *     looseness this buys is published in b2.window: the skill range in which
+ *     each tier actually clears 5%, so a tier reachable only by near-perfect
+ *     play is visible instead of hidden.
  *   - Runs pick a prompt uniformly with a seeded LCG, so a seed reproduces.
  */
 import { readFileSync } from "node:fs";
@@ -200,6 +208,7 @@ const SPECTRUM = (() => {
 })();
 const tierShares = {};
 const playerShares = {};
+const skillTiers = [];
 const bySkill = [];
 for (const share of SPECTRUM) {
   const costs = {};
@@ -212,6 +221,7 @@ for (const share of SPECTRUM) {
     const tier = rankFor(cost).label;
     counts.set(tier, (counts.get(tier) || 0) + 1);
   }
+  skillTiers.push({ share, tiers: Object.fromEntries([...counts].map(([t, n]) => [t, n / RUNS])) });
   for (const [tier, n] of counts) {
     tierShares[tier] = (tierShares[tier] || 0) + n;
     playerShares[tier] = Math.max(playerShares[tier] || 0, n / RUNS);
@@ -227,6 +237,12 @@ const b2 = {
   reach: Object.entries(playerShares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
   pooled: Object.entries(shares).map(([t, s]) => `${t} ${(s * 100).toFixed(1)}%`).join(", "),
   spectrum: `${SPECTRUM[0]}-${SPECTRUM[SPECTRUM.length - 1]} recall, ${SPECTRUM.length} players, ${totalRuns} runs`,
+  // Where, in skill, each tier actually clears the 5% bar. A narrow window is
+  // the honest cost of the per-player reading and is meant to be visible.
+  window: Object.keys(playerShares).map((tier) => {
+    const hits = skillTiers.filter((r) => (r.tiers[tier] || 0) >= 0.05).map((r) => r.share);
+    return `${tier} ${hits.length ? `${Math.min(...hits)}-${Math.max(...hits)} (${hits.length}/${SPECTRUM.length})` : "never"}`;
+  }).join(", "),
   bySkill: bySkill.join("; "),
 };
 
@@ -262,6 +278,7 @@ if (process.argv.includes("--json")) {
   console.log(`   cells: ${PROMPTS.length} prompts, ${cellsSample.total} cells (${cellsSample.noHint} without a hint)`);
   console.log(`B2 tiers reached by >=5% of some player's runs: ${b2.reached}/5 — ${b2.reach}`);
   console.log(`   pooled across the spectrum (population density, not reachability): ${b2.pooled}`);
+  console.log(`   window where each tier clears 5%: ${b2.window}`);
   console.log(`   spectrum: ${b2.spectrum}`);
   console.log(`   ${b2.bySkill}`);
   console.log(`B3 dominant fixed policies: ${b3.dominant.length} — ${b3.detail}`);
