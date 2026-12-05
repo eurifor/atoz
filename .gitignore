@@ -13,3 +13,7 @@ verify-history.jsonl
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Downloaded dumps (475 MB) and generated lexicon builds.
+data/conceptnet/
+out/

@@ -80,7 +80,11 @@
       "metric": "share of non-free cells with enough answers (>=3, or its whole real set on a one-country letter), %",
       "op": ">=",
       "threshold": 95,
-      "exempt": ["countries/O", "countries/Q", "countries/Y"]
+      "exempt": [
+        "countries/O",
+        "countries/Q",
+        "countries/Y"
+      ]
     },
     {
       "id": "C5",
@@ -156,6 +160,69 @@
       "reason": "a drum is a fish (Sciaenidae), so the negative was a valid animal and C3 scored a correct acceptance as a false accept",
       "probes_before": "bebd560822b23fe61082221aff0dfaa8d4001e212fd9754b1d949bec1c3aee2a",
       "probes_after": "cfba7028cf552ee30bb8f1d780fb992da2363c262b1c7df9388c8c8411ee6c90"
+    }
+  ],
+  "lexiconProbesSha256": "2e3687c83d0599d295b339b9e0b259a4935c020f844e2c0f2ffe514a937e65a8",
+  "lexiconHeadN": 250000,
+  "lexiconShardKB": 300,
+  "lexiconDailyKB": 1536,
+  "lexiconTotalMB": 150,
+  "lexiconGoals": [
+    {
+      "id": "L1",
+      "title": "Head items reach >=5 categories",
+      "metric": "share of top-N items with >=5 game categories, %",
+      "op": ">=",
+      "threshold": 90
+    },
+    {
+      "id": "L2",
+      "title": "Valid answers accepted (held-out)",
+      "metric": "share of held-out valid probes accepted, %",
+      "op": ">=",
+      "threshold": 95
+    },
+    {
+      "id": "L3",
+      "title": "False accepts on distant items",
+      "metric": "share of distant-category items wrongly accepted, %",
+      "op": "<=",
+      "threshold": 1
+    },
+    {
+      "id": "L4",
+      "title": "Assignment precision (self-judged)",
+      "metric": "share of hand-reviewed assignments correct, %",
+      "op": ">=",
+      "threshold": 90
+    },
+    {
+      "id": "L5",
+      "title": "Size and lookup budgets",
+      "metric": "shard/category/total gz bytes and lookup ms within limits",
+      "op": "<=",
+      "threshold": 1
+    },
+    {
+      "id": "L6",
+      "title": "Reproducible and provenance-complete",
+      "metric": "identical rebuild hashes and provenance on every assignment",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "id": "L7",
+      "title": "Game unchanged with lexicon off",
+      "metric": "gate passes and CONFIG.lexicon.enabled defaults false",
+      "op": "==",
+      "threshold": 1
+    },
+    {
+      "id": "L8",
+      "title": "Attribution lists every source",
+      "metric": "sources missing from ATTRIBUTION.md",
+      "op": "==",
+      "threshold": 0
     }
   ]
 }

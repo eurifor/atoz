@@ -993,6 +993,16 @@ const CONFIG = Object.freeze({
   ],
   // A rejected answer this close to an accepted one is flagged as a near miss.
   nearMissDistance: 2,
+  // Optional recognition lexicon: sharded JSON built by tools/build-lexicon.mjs.
+  // Off by default — with enabled:false the game validates from the curated
+  // lists exactly as before and makes no network requests at all. version is
+  // pinned: the daily must not change under a player when a new build ships.
+  lexicon: {
+    enabled: false,
+    baseUrl: "lexicon",       // folder holding <version>/<category>/<LETTER>.json
+    version: "",              // e.g. "v1-4093c4f671ee"; never "latest"
+    timeoutMs: 1200,
+  },
   // Optional judging (custom categories, dispute review). Off by default: the
   // daily and practice games never touch the network unless this is enabled.
   jev: {
@@ -2091,6 +2101,7 @@ function normalize(value) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
+    .replace(/[’']s\b/g, "")
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
@@ -2166,6 +2177,18 @@ function wordVariants(value) {
       if (form.startsWith(article) && form.length > article.length + 1) out.add(form.slice(article.length));
     }
     for (const variant of generalisedForms(form)) out.add(variant);
+    // One word written as two, or two written as one: "icecream" for ice cream.
+    if (form.includes(" ")) {
+      const joined = form.replace(/[- ]/g, "");
+      if (joined.length >= 6) out.add(joined);
+    }
+    // A street abbreviation and its full word are the same answer: St Lucia.
+    const expanded = form
+      .replace(/^st /, "saint ")
+      .replace(/^ste /, "sainte ")
+      .replace(/^mt /, "mount ")
+      .replace(/^ft /, "fort ");
+    if (expanded !== form) out.add(expanded);
     for (const group of CLIPPED_GROUPS) {
       if (group.includes(form)) for (const member of group) out.add(member);
     }
@@ -2329,14 +2352,21 @@ function startsWithLetter(value, letter) {
   return wordVariants(value).some((form) => form[0] === first);
 }
 
-function validateAnswer(prompt, letter, value) {
+function validateAnswer(prompt, letter, value, extraKeys) {
   const L = String(letter || "").toUpperCase();
   const normalized = normalize(value);
   if (!normalized) return { ok: false, reason: "empty", normalized };
   if (!prompt || !prompt.letters || !prompt.letters[L]) return { ok: false, reason: "unknown", normalized };
   if (!startsWithLetter(value, L)) return { ok: false, reason: "start", normalized };
-  if (!isAccepted(prompt.letters[L], normalized)) return { ok: false, reason: "unknown", normalized };
-  return { ok: true, reason: null, normalized };
+  if (isAccepted(prompt.letters[L], normalized)) return { ok: true, reason: null, normalized };
+  // A lexicon shard widens the category; it never narrows it. Purely optional:
+  // a missing or unloaded shard falls straight through to the curated verdict.
+  if (extraKeys && typeof extraKeys.has === "function") {
+    if (wordVariants(value).some((key) => extraKeys.has(key))) {
+      return { ok: true, reason: null, normalized, via: "lexicon" };
+    }
+  }
+  return { ok: false, reason: "unknown", normalized };
 }
 
 // Levenshtein distance between two normalized strings.
@@ -2844,6 +2874,11 @@ function runSelfTests() {
   check("validation: plurals, articles and 'and' are optional", () => {
     eq(isAccepted({ accepted: ["grapes"] }, "grape"), true, "singular for a plural answer");
     eq(isAccepted({ accepted: ["grape"] }, "grapes"), true, "plural for a singular answer");
+    eq(isAccepted({ accepted: ["chef"] }, "chef's"), true, "possessive of an answer");
+    eq(isAccepted({ accepted: ["ice cream"] }, "icecream"), true, "two words typed as one");
+    eq(isAccepted({ accepted: ["saint lucia"] }, "st lucia"), true, "street abbreviation of a name");
+    eq(isAccepted({ accepted: ["st lucia"] }, "saint lucia"), true, "full word for an abbreviated answer");
+    eq(isAccepted({ accepted: ["ice cream"] }, "ice"), false, "a fragment is still rejected");
     eq(isAccepted({ accepted: ["apple pie"] }, "an apple pie"), true, "leading article ignored");
     eq(isAccepted({ accepted: ["mac and cheese"] }, "mac cheese"), true, "and dropped");
     eq(isAccepted({ accepted: ["mac and cheese"] }, "mac & cheese"), true, "ampersand dropped");
@@ -3581,6 +3616,52 @@ function shakeInput() {
 /* ============================================================================
    RUN LIFECYCLE
    ========================================================================== */
+/* Recognition lexicon: shard loading, optionally on. Declarations hoist, so the
+   loader can sit here while resetRun and the answer handler call it. */
+const lexiconState = { shards: new Map(), pending: new Map() };
+function lexiconEnabled() {
+  const cfg = CONFIG.lexicon || {};
+  return !!(cfg.enabled && cfg.baseUrl && cfg.version);
+}
+function lexiconUrl(category, letter) {
+  const base = String(CONFIG.lexicon.baseUrl).replace(/\/$/, "");
+  return `${base}/${CONFIG.lexicon.version}/${category}/${letter}.json`;
+}
+async function lexiconShard(category, letter) {
+  const id = `${category}/${letter}`;
+  if (lexiconState.shards.has(id)) return lexiconState.shards.get(id);
+  if (!lexiconState.pending.has(id)) {
+    lexiconState.pending.set(id, (async () => {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? window.setTimeout(() => controller.abort(), Number(CONFIG.lexicon.timeoutMs) || 1200) : null;
+      try {
+        const response = await fetch(lexiconUrl(category, letter), {
+          signal: controller ? controller.signal : undefined,
+          cache: "force-cache",
+        });
+        if (!response.ok) return null;
+        const data = await response.json();
+        if (!data || !Array.isArray(data.keys)) return null;
+        const keys = new Set(data.keys);
+        lexiconState.shards.set(id, keys);
+        return keys;
+      } catch (err) {
+        return null;               // offline, timed out, bad shard: curated wins
+      } finally {
+        if (timer) window.clearTimeout(timer);
+      }
+    })());
+  }
+  return lexiconState.pending.get(id);
+}
+function lexiconKeysNow(category, letter) {
+  return lexiconState.shards.get(`${String(category)}/${String(letter)}`) || null;
+}
+function lexiconPrefetch(prompt) {
+  if (!lexiconEnabled() || !prompt || !prompt.id || !prompt.letters) return;
+  for (const L of LETTERS) void lexiconShard(prompt.id, L);
+}
+
 function resetRun({ mode, info, prompt }) {
   state.mode = mode;
   state.info = info;
@@ -3593,6 +3674,7 @@ function resetRun({ mode, info, prompt }) {
   state.lastRejected = null;
   state.shareText = "";
   state.judging = null;
+  lexiconPrefetch(prompt);
   els.feedback.textContent = "";
   els.feedback.className = "feedback";
   els.answerInput.value = "";
@@ -3669,6 +3751,7 @@ function recordDailyResult(result) {
     deepCuts: Number(result.deepCuts) || 0,
     outcomes: result.outcomes || encodeOutcomes(state.letters),
     clean: result.clean,
+    lexiconVersion: lexiconEnabled() ? CONFIG.lexicon.version : null,
     finishedAt: Date.now()
   };
   const nextHistory = (Array.isArray(history) ? history : []).concat(entry).slice(-CONFIG.historyLimit);
@@ -4207,7 +4290,7 @@ function submitAnswer() {
     return;
   }
   const raw = els.answerInput.value;
-  const res = validateAnswer(state.prompt, L, raw);
+  const res = validateAnswer(state.prompt, L, raw, lexiconKeysNow(state.prompt.id, L));
   if (res.ok) {
     acceptAnswer(L, raw);
     return;

@@ -1,0 +1,1426 @@
+{
+  "$comment": "YAML 1.2 document written in its JSON subset so it parses with JSON.parse and diffs cleanly. Rules are the only way an item enters a category; every assignment carries provenance. status: pilot (hand-checked), needs-review (drafted, excluded from shards until approved), existing (a shipped daily category, filled in from atoz.html by the builder).",
+  "version": 1,
+  "families": {
+    "type": "Taxonomic: what kind of thing it is.",
+    "theme": "Thematic: where it is found, what it is used in.",
+    "place": "Geographic and cultural.",
+    "attribute": "Attribute and role: what it is like or what it does."
+  },
+  "categories": [
+    {
+      "id": "animals",
+      "title": "Animals",
+      "subtitle": "Any living creature — pets, wildlife, sea life.",
+      "family": "type",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "animals"
+        },
+        {
+          "type": "wordnet",
+          "root": "animal",
+          "depth": 12
+        }
+      ]
+    },
+    {
+      "id": "mammals",
+      "title": "Mammals",
+      "subtitle": "Warm-blooded animals that feed their young milk.",
+      "family": "type",
+      "parents": [
+        "animals"
+      ],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "wordnet",
+          "root": "mammal",
+          "depth": 12
+        }
+      ]
+    },
+    {
+      "id": "birds",
+      "title": "Birds",
+      "subtitle": "Feathered animals, from sparrows to ostriches.",
+      "family": "type",
+      "parents": [
+        "animals"
+      ],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "birds"
+        },
+        {
+          "type": "wordnet",
+          "root": "bird",
+          "depth": 12
+        }
+      ]
+    },
+    {
+      "id": "sealife",
+      "title": "Sea life",
+      "subtitle": "Creatures of the ocean, shore and reef.",
+      "family": "type",
+      "parents": [
+        "animals"
+      ],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "sealife"
+        },
+        {
+          "type": "wordnet",
+          "root": "fish",
+          "depth": 12
+        },
+        {
+          "type": "wordnet",
+          "root": "mollusk",
+          "depth": 12
+        }
+      ]
+    },
+    {
+      "id": "insects",
+      "title": "Insects",
+      "subtitle": "Six-legged creatures, from ants to butterflies.",
+      "family": "type",
+      "parents": [
+        "animals"
+      ],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "insects"
+        },
+        {
+          "type": "wordnet",
+          "root": "insect",
+          "depth": 12
+        }
+      ]
+    },
+    {
+      "id": "plants",
+      "title": "Plants and flowers",
+      "subtitle": "Anything green and growing — trees, flowers, herbs.",
+      "family": "type",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "plants"
+        },
+        {
+          "type": "wordnet",
+          "root": "plant",
+          "depth": 12
+        }
+      ]
+    },
+    {
+      "id": "foods",
+      "title": "Foods",
+      "subtitle": "Anything you eat or drink, from snacks to suppers.",
+      "family": "type",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "foods"
+        },
+        {
+          "type": "wordnet",
+          "root": "food",
+          "depth": 12
+        },
+        {
+          "type": "wordnet",
+          "root": "dish",
+          "depth": 10
+        },
+        {
+          "type": "wordnet",
+          "root": "nutriment",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "fruits",
+      "title": "Fruits",
+      "subtitle": "Sweet produce with seeds, from apples to ziziphus.",
+      "family": "type",
+      "parents": [
+        "foods",
+        "plants"
+      ],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "wordnet",
+          "root": "edible fruit",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "vegetables",
+      "title": "Vegetables",
+      "subtitle": "Savory produce, roots, leaves and all.",
+      "family": "type",
+      "parents": [
+        "foods",
+        "plants"
+      ],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "wordnet",
+          "root": "vegetable",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "desserts",
+      "title": "Desserts",
+      "subtitle": "Sweet things to end a meal.",
+      "family": "type",
+      "parents": [
+        "foods"
+      ],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "desserts"
+        }
+      ]
+    },
+    {
+      "id": "drinks",
+      "title": "Drinks",
+      "subtitle": "Anything you drink, hot or cold.",
+      "family": "type",
+      "parents": [
+        "foods"
+      ],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "drinks"
+        },
+        {
+          "type": "wordnet",
+          "root": "beverage",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "instruments",
+      "title": "Musical instruments",
+      "subtitle": "Orchestral, folk, electric and homemade instruments.",
+      "family": "type",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "instruments"
+        },
+        {
+          "type": "wordnet",
+          "root": "musical instrument",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools",
+      "subtitle": "Things you hold to get a job done.",
+      "family": "type",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "tools"
+        },
+        {
+          "type": "wordnet",
+          "root": "tool",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "vehicles",
+      "title": "Vehicles",
+      "subtitle": "Anything that carries you from here to there.",
+      "family": "type",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "vehicles"
+        },
+        {
+          "type": "wordnet",
+          "root": "vehicle",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "clothing",
+      "title": "Clothing",
+      "subtitle": "What you wear, from hats to shoes.",
+      "family": "type",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "clothing"
+        },
+        {
+          "type": "wordnet",
+          "root": "clothing",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "title": "Things in a kitchen",
+      "subtitle": "Utensils, appliances, food and fittings.",
+      "family": "theme",
+      "parents": [
+        "things-in-a-house"
+      ],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "kitchen"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/kitchen",
+          "direction": "target"
+        },
+        {
+          "type": "wordnet",
+          "root": "kitchen utensil",
+          "depth": 10
+        },
+        {
+          "type": "wordnet",
+          "root": "cooking utensil",
+          "depth": 10
+        },
+        {
+          "type": "wordnet",
+          "root": "appliance",
+          "depth": 8
+        },
+        {
+          "type": "wordnet",
+          "root": "tableware",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "city",
+      "title": "Things you find in a city",
+      "subtitle": "Street furniture, buildings, vehicles and city life.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "city"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/city",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "beach",
+      "title": "Things at the beach",
+      "subtitle": "Sand, surf and everything on it.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "beach"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/beach",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "classroom",
+      "title": "Things in a classroom",
+      "subtitle": "Desks, stationery and school kit.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "classroom"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/classroom",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "farm",
+      "title": "Things on a farm",
+      "subtitle": "Fields, animals, buildings and machinery.",
+      "family": "theme",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/farm",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "hospital",
+      "title": "Things in a hospital",
+      "subtitle": "Wards, staff, equipment and treatment.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "hospital"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/hospital",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "Things in an office",
+      "subtitle": "Desks, paper, meetings and coffee.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "office"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/office",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "zoo",
+      "title": "Things in a zoo",
+      "subtitle": "Animals, enclosures and visitors.",
+      "family": "theme",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/zoo",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "title": "Things in a garden",
+      "subtitle": "Plants, tools, furniture and wildlife.",
+      "family": "theme",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/garden",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-in-a-house",
+      "title": "Things in a house",
+      "subtitle": "Rooms, furniture, fittings and household objects.",
+      "family": "theme",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/house",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "title": "Things at a party",
+      "subtitle": "Music, decorations, food and guests.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "party"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/party",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "space",
+      "title": "Space",
+      "subtitle": "Planets, stars, missions and the things in them.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "space"
+        },
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/outer space",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "title": "Parts of the body",
+      "subtitle": "Head to toe, inside and out.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "body"
+        },
+        {
+          "type": "wordnet",
+          "root": "body part",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "title": "Weather",
+      "subtitle": "Sky, storms, seasons and the words for them.",
+      "family": "theme",
+      "parents": [],
+      "status": "existing",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "weather"
+        }
+      ]
+    },
+    {
+      "id": "countries",
+      "title": "Countries",
+      "subtitle": "Sovereign states and widely recognised nations.",
+      "family": "place",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "countries"
+        },
+        {
+          "type": "wordnet",
+          "root": "country",
+          "depth": 6
+        }
+      ]
+    },
+    {
+      "id": "european-countries",
+      "title": "European countries",
+      "subtitle": "Sovereign states of Europe.",
+      "family": "place",
+      "parents": [
+        "countries"
+      ],
+      "status": "needs-review",
+      "rules": []
+    },
+    {
+      "id": "asian-countries",
+      "title": "Asian countries",
+      "subtitle": "Sovereign states of Asia.",
+      "family": "place",
+      "parents": [
+        "countries"
+      ],
+      "status": "needs-review",
+      "rules": []
+    },
+    {
+      "id": "african-countries",
+      "title": "African countries",
+      "subtitle": "Sovereign states of Africa.",
+      "family": "place",
+      "parents": [
+        "countries"
+      ],
+      "status": "needs-review",
+      "rules": []
+    },
+    {
+      "id": "capital-cities",
+      "title": "Capital cities",
+      "subtitle": "Seats of government around the world.",
+      "family": "place",
+      "parents": [],
+      "status": "needs-review",
+      "rules": []
+    },
+    {
+      "id": "jobs",
+      "title": "Jobs",
+      "subtitle": "Occupations, trades and professions.",
+      "family": "attribute",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "curated",
+          "prompt": "jobs"
+        },
+        {
+          "type": "wordnet",
+          "root": "occupation",
+          "depth": 6
+        },
+        {
+          "type": "wordnet",
+          "root": "occupation",
+          "depth": 12
+        },
+        {
+          "type": "wordnet",
+          "root": "professional",
+          "depth": 8
+        },
+        {
+          "type": "wordnet",
+          "root": "worker",
+          "depth": 8
+        }
+      ]
+    },
+    {
+      "id": "pets",
+      "title": "Pets",
+      "subtitle": "Animals people keep at home.",
+      "family": "attribute",
+      "parents": [
+        "animals"
+      ],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "IsA",
+          "node": "/c/en/pet",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-with-wheels",
+      "title": "Things with wheels",
+      "subtitle": "Anything that rolls.",
+      "family": "attribute",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasA",
+          "node": "/c/en/wheel",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "flying-things",
+      "title": "Things that fly",
+      "subtitle": "Wings, rotors and lift.",
+      "family": "attribute",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "CapableOf",
+          "node": "/c/en/fly",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-that-bite",
+      "title": "Things that bite",
+      "subtitle": "Teeth, jaws and stingers.",
+      "family": "attribute",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "CapableOf",
+          "node": "/c/en/bite",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "red-things",
+      "title": "Things that are red",
+      "subtitle": "Every shade from scarlet to rust.",
+      "family": "attribute",
+      "parents": [],
+      "status": "pilot",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasProperty",
+          "node": "/c/en/red",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "cooking-words",
+      "title": "Words used in cooking",
+      "subtitle": "Techniques, verbs and kitchen talk.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": []
+    },
+    {
+      "id": "famous-scientists",
+      "title": "Famous scientists",
+      "subtitle": "People known for discovery and invention.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": []
+    },
+    {
+      "id": "bathroom",
+      "title": "Things in a bathroom",
+      "subtitle": "Fittings, bottles and towels.",
+      "family": "theme",
+      "parents": [
+        "things-in-a-house"
+      ],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/bathroom",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "title": "Things in a bedroom",
+      "subtitle": "Beds, storage and sleep.",
+      "family": "theme",
+      "parents": [
+        "things-in-a-house"
+      ],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/bedroom",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "garage",
+      "title": "Things in a garage",
+      "subtitle": "Cars, tools and storage.",
+      "family": "theme",
+      "parents": [
+        "things-in-a-house"
+      ],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/garage",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "restaurant",
+      "title": "Things in a restaurant",
+      "subtitle": "Tables, menus, staff and food.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/restaurant",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "supermarket",
+      "title": "Things in a supermarket",
+      "subtitle": "Aisles, trolleys and packaging.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/supermarket",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "airport",
+      "title": "Things at an airport",
+      "subtitle": "Planes, gates, bags and queues.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/airport",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Things in a library",
+      "subtitle": "Books, shelves, desks and silence.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/library",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "museum",
+      "title": "Things in a museum",
+      "subtitle": "Exhibits, cases, labels and visitors.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/museum",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "park",
+      "title": "Things in a park",
+      "subtitle": "Benches, trees, paths and pigeons.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/park",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "gym",
+      "title": "Things in a gym",
+      "subtitle": "Weights, machines and mats.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/gym",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "factory",
+      "title": "Things in a factory",
+      "subtitle": "Machines, conveyors and workers.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/factory",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "desert",
+      "title": "Things in a desert",
+      "subtitle": "Sand, heat and hardy life.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/desert",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "title": "Things in a forest",
+      "subtitle": "Trees, undergrowth and wildlife.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/forest",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "mountain",
+      "title": "Things on a mountain",
+      "subtitle": "Rock, snow and climbing kit.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/mountain",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "river",
+      "title": "Things in a river",
+      "subtitle": "Water, banks and river life.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/river",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "sea",
+      "title": "Things in the sea",
+      "subtitle": "Salt water, waves and sea life.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/sea",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "train-station",
+      "title": "Things at a train station",
+      "subtitle": "Platforms, trains and tickets.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/train_station",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "title": "Things in a school",
+      "subtitle": "Classrooms, corridors and pupils.",
+      "family": "theme",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "AtLocation",
+          "node": "/c/en/school",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-that-swim",
+      "title": "Things that swim",
+      "subtitle": "Fins, flippers and strokes.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "CapableOf",
+          "node": "/c/en/swim",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-that-run",
+      "title": "Things that run",
+      "subtitle": "Legs, wheels and engines.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "CapableOf",
+          "node": "/c/en/run",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-that-sing",
+      "title": "Things that sing",
+      "subtitle": "Voices, birds and songs.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "CapableOf",
+          "node": "/c/en/sing",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-with-tails",
+      "title": "Things with tails",
+      "subtitle": "Fur, feathers and scales.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasA",
+          "node": "/c/en/tail",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-with-wings",
+      "title": "Things with wings",
+      "subtitle": "Birds, insects and aircraft.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasA",
+          "node": "/c/en/wing",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-with-legs",
+      "title": "Things with legs",
+      "subtitle": "Furniture and creatures alike.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasA",
+          "node": "/c/en/leg",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "soft-things",
+      "title": "Things that are soft",
+      "subtitle": "Cushions, moss and bread.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasProperty",
+          "node": "/c/en/soft",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "heavy-things",
+      "title": "Things that are heavy",
+      "subtitle": "Anvils, trucks and pianos.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasProperty",
+          "node": "/c/en/heavy",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "hot-things",
+      "title": "Things that are hot",
+      "subtitle": "Fire, chillies and engines.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasProperty",
+          "node": "/c/en/hot",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "cold-things",
+      "title": "Things that are cold",
+      "subtitle": "Ice, snow and steel.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "HasProperty",
+          "node": "/c/en/cold",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-that-grow",
+      "title": "Things that grow",
+      "subtitle": "Plants, hair and economies.",
+      "family": "attribute",
+      "parents": [],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "conceptnet",
+          "relation": "CapableOf",
+          "node": "/c/en/grow",
+          "direction": "target"
+        }
+      ]
+    },
+    {
+      "id": "things-you-can-eat",
+      "title": "Things you can eat",
+      "subtitle": "Anything edible.",
+      "family": "attribute",
+      "parents": [
+        "foods"
+      ],
+      "status": "needs-review",
+      "rules": [
+        {
+          "type": "wordnet",
+          "root": "food",
+          "depth": 12
+        }
+      ]
+    }
+  ],
+  "draft_roots": [
+    {
+      "family": "type",
+      "root": "insect",
+      "title": "Insects"
+    },
+    {
+      "family": "type",
+      "root": "fungus",
+      "title": "Fungi"
+    },
+    {
+      "family": "type",
+      "root": "tree",
+      "title": "Trees"
+    },
+    {
+      "family": "type",
+      "root": "flower",
+      "title": "Flowers"
+    },
+    {
+      "family": "type",
+      "root": "herb",
+      "title": "Herbs and spices"
+    },
+    {
+      "family": "type",
+      "root": "cheese",
+      "title": "Cheeses"
+    },
+    {
+      "family": "type",
+      "root": "bread",
+      "title": "Breads"
+    },
+    {
+      "family": "type",
+      "root": "soup",
+      "title": "Soups"
+    },
+    {
+      "family": "type",
+      "root": "candy",
+      "title": "Sweets"
+    },
+    {
+      "family": "type",
+      "root": "nut",
+      "title": "Nuts and seeds"
+    },
+    {
+      "family": "type",
+      "root": "fish",
+      "title": "Fish"
+    },
+    {
+      "family": "type",
+      "root": "reptile",
+      "title": "Reptiles"
+    },
+    {
+      "family": "type",
+      "root": "amphibian",
+      "title": "Amphibians"
+    },
+    {
+      "family": "type",
+      "root": "dog",
+      "title": "Dog breeds"
+    },
+    {
+      "family": "type",
+      "root": "cat",
+      "title": "Cat breeds"
+    },
+    {
+      "family": "type",
+      "root": "furniture",
+      "title": "Furniture"
+    },
+    {
+      "family": "type",
+      "root": "garment",
+      "title": "Garments"
+    },
+    {
+      "family": "type",
+      "root": "footwear",
+      "title": "Footwear"
+    },
+    {
+      "family": "type",
+      "root": "hat",
+      "title": "Hats"
+    },
+    {
+      "family": "type",
+      "root": "weapon",
+      "title": "Weapons"
+    },
+    {
+      "family": "theme",
+      "root": "airport",
+      "title": "Things at an airport"
+    },
+    {
+      "family": "theme",
+      "root": "library",
+      "title": "Things in a library"
+    },
+    {
+      "family": "theme",
+      "root": "museum",
+      "title": "Things in a museum"
+    },
+    {
+      "family": "theme",
+      "root": "supermarket",
+      "title": "Things in a supermarket"
+    },
+    {
+      "family": "theme",
+      "root": "playground",
+      "title": "Things in a playground"
+    },
+    {
+      "family": "theme",
+      "root": "forest",
+      "title": "Things in a forest"
+    },
+    {
+      "family": "theme",
+      "root": "desert",
+      "title": "Things in a desert"
+    },
+    {
+      "family": "theme",
+      "root": "mountain",
+      "title": "Things on a mountain"
+    },
+    {
+      "family": "theme",
+      "root": "river",
+      "title": "Things in a river"
+    },
+    {
+      "family": "theme",
+      "root": "wedding",
+      "title": "Things at a wedding"
+    }
+  ]
+}
