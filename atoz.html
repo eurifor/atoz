@@ -480,6 +480,10 @@ main {
   font-family: var(--mono); font-size: 9.5px; font-weight: 600;
   letter-spacing: .18em; text-transform: uppercase;
 }
+.clean-badge .star, .milestone-stamp .star {
+  width: 10px; height: 10px; fill: currentColor;
+  margin-right: 5px; vertical-align: -1px;
+}
 .rank-tag {
   display: inline-block; padding: 0 0 1px; color: var(--ink);
   border-bottom: 1.5px solid var(--ink);
@@ -736,6 +740,8 @@ main {
 </head>
 <body>
 
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><symbol id="starIcon" viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.1 6.7.9-4.9 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.4 9.6l6.7-.9z"/></symbol></svg>
+
 <header class="topbar">
   <div class="shell topbar-inner">
     <div class="brand">At<em>o</em>Z</div>
@@ -836,7 +842,7 @@ main {
   <div class="result-card" id="resultCard" tabindex="-1">
     <div class="result-top">
       <span class="eyebrow" id="resultEyebrow">Daily result</span>
-      <span class="clean-badge" id="cleanBadge" hidden>★ Clean run</span>
+      <span class="clean-badge" id="cleanBadge" hidden><svg class="star" aria-hidden="true" focusable="false"><use href="#starIcon"/></svg>Clean run</span>
       <span class="rank-tag" id="rankTag">Sharp</span>
     </div>
     <h2 id="resultTitle">Run complete</h2>
@@ -1077,7 +1083,7 @@ const PROMPTS = [
       W: { accepted: [], nudge: null, hint: "no country starts with W", reveal: null },
       X: { accepted: [], nudge: null, hint: "no country starts with X", reveal: null },
       Y: { accepted: ["Yemen"], nudge: "Yemen", hint: "a country on the Arabian Peninsula", reveal: "Yemen" },
-      Z: { accepted: ["Zambia", "Zimbabwe"], nudge: "Zambia", hint: "a country in southern Africa", reveal: "Zambia" }
+      Z: { accepted: ["Zambia", "Zimbabwe", "Zaire"], nudge: "Zambia", hint: "a country in southern Africa", reveal: "Zambia" }
     }
   },
   {
@@ -1211,7 +1217,7 @@ const PROMPTS = [
       U: { accepted: ["university", "underpass", "underground station", "utility pole", "union building", "urban garden", "ups drop box", "upholstery shop"], nudge: "university", hint: "a place of higher education", reveal: "university" },
       V: { accepted: ["van", "vet", "villa", "vending machine", "venue", "vegetable market", "vineyard", "visitor center", "vacant lot"], nudge: "van", hint: "a vehicle for deliveries", reveal: "van" },
       W: { accepted: ["wall", "warehouse", "water fountain", "wheelchair ramp", "wharf", "window", "waste bin", "workshop"], nudge: "warehouse", hint: "a large storage building", reveal: "warehouse" },
-      X: { accepted: ["x-ray clinic"], nudge: "x-ray clinic", hint: "a medical imaging clinic", reveal: "x-ray clinic" },
+      X: { accepted: ["x-ray clinic", "x-ray lab", "x-ray machine"], nudge: "x-ray clinic", hint: "a medical imaging clinic", reveal: "x-ray clinic" },
       Y: { accepted: ["yard", "yoga studio", "yacht", "youth center", "yield sign", "yarn shop", "yurt"], nudge: "yoga studio", hint: "a place to practise stretches", reveal: "yoga studio" },
       Z: { accepted: ["zoo", "zebra crossing", "zip line", "zoning office", "zumba studio", "zen garden"], nudge: "zoo", hint: "a place to see animals", reveal: "zoo" }
     }
@@ -4071,7 +4077,9 @@ function renderResults() {
   els.resNote.hidden = !note;
 
   const milestone = Number(r.milestone) || 0;
-  els.milestoneStamp.textContent = milestone ? `★ ${milestone}-day streak` : "";
+  els.milestoneStamp.innerHTML = milestone
+    ? `<svg class="star" aria-hidden="true" focusable="false"><use href="#starIcon"/></svg>${milestone}-day streak`
+    : "";
   els.milestoneStamp.hidden = !milestone;
 
   const matchLine = isDaily && state.challenge ? challengeLine(r, state.challenge) : null;
