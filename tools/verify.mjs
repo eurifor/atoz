@@ -127,9 +127,14 @@ for (const goal of goals) {
     // genuinely rare), a thin patch is not, so the score is the share of cells
     // that clear the bar rather than the single worst cell.
     const MIN_ANSWERS = 3;
+    // Letters where English has exactly one country (Oman, Qatar, Yemen) can
+    // never reach MIN_ANSWERS without inventing names. goals.json names those
+    // cells, and each counts once its whole real answer set is present.
+    const exempt = new Set(goal.exempt || []);
     let total = 0;
     let covered = 0;
     const thin = [];
+    const waived = [];
     for (const p of api.PROMPTS) {
       for (const L of api.LETTERS) {
         if ((p.freeSkipLetters || []).includes(L)) continue;
@@ -137,13 +142,16 @@ for (const goal of goals) {
         if (!data) continue;
         const n = (data.accepted || []).length;
         total += 1;
+        const cell = `${p.id}/${L}`;
         if (n >= MIN_ANSWERS) covered += 1;
-        else thin.push(`${p.id}/${L}=${n}`);
+        else if (exempt.has(cell) && n >= 1) { covered += 1; waived.push(`${cell}=${n}`); }
+        else thin.push(`${cell}=${n}`);
       }
     }
     const share = total ? (covered / total) * 100 : 0;
-    record(goal, share, `${share.toFixed(1)}% covered`,
-      `${covered}/${total} non-free cells have >=${MIN_ANSWERS} accepted answers` +
+    record(goal, share, `${share.toFixed(1)}% playable`,
+      `${covered}/${total} non-free cells playable` +
+        `${waived.length ? `, ${waived.length} exempt single-country: ${waived.join(", ")}` : ""}` +
         `${thin.length ? `, ${thin.length} below: ${thin.join(", ")}` : ""}`);
   }
 

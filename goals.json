@@ -77,9 +77,10 @@
       "id": "C4",
       "title": "Non-free cells have enough accepted answers",
       "kind": "data",
-      "metric": "share of non-free cells with >=3 accepted answers, %",
+      "metric": "share of non-free cells with enough answers (>=3, or its whole real set on a one-country letter), %",
       "op": ">=",
-      "threshold": 95
+      "threshold": 95,
+      "exempt": ["countries/O", "countries/Q", "countries/Y"]
     },
     {
       "id": "C5",

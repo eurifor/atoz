@@ -273,6 +273,13 @@ main {
   text-transform: uppercase; color: var(--muted);
 }
 .grid-wrap { padding: 0; width: 100%; align-self: start; }
+/* Time and cost sit at the head of the board column, not in the masthead corner. */
+.run-status {
+  display: flex; align-items: baseline; justify-content: flex-end; gap: 0;
+  width: 100%; max-width: 576px; margin: 0 auto 12px;
+}
+.run-status .pill:first-child { border-left: 0; padding-left: 0; }
+.run-status .pill:last-child { padding-right: 0; }
 .grid {
   display: grid; gap: 0;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -749,8 +756,6 @@ main {
       <span id="modeLabel">Daily #1</span><span class="dot">·</span><strong id="topTitle">Animals</strong>
     </div>
     <div class="hud">
-      <div class="pill" id="timerPill"><span class="label">Time</span><strong id="timeVal">0:00</strong></div>
-      <div class="pill" id="costPill"><span class="label">Cost</span><strong id="costVal">0</strong></div>
       <button class="iconbtn" id="howBtn" type="button" aria-label="How to play">Help</button>
       <button class="iconbtn" id="statsBtn" type="button" aria-label="Your record">Stats</button>
       <button class="btn btn-small" id="practiceTop" type="button">Practice</button>
@@ -776,6 +781,10 @@ main {
 
   <div class="board">
     <section class="grid-wrap" aria-label="Letter board">
+      <div class="run-status" role="group" aria-label="Run status">
+        <div class="pill" id="timerPill"><span class="label">Time</span><strong id="timeVal">0:00</strong></div>
+        <div class="pill" id="costPill"><span class="label">Cost</span><strong id="costVal">0</strong></div>
+      </div>
       <div class="grid" id="grid" role="group" aria-label="Letters A to Z"></div>
     </section>
 
