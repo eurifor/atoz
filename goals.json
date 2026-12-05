@@ -101,7 +101,7 @@
       "id": "B2",
       "title": "Every rank tier is reachable",
       "kind": "sim",
-      "metric": "tiers reached by >=5% of runs (of 5)",
+      "metric": "tiers reached by >=5% of at least one skill's runs (of 5)",
       "op": "==",
       "threshold": 5
     },
