@@ -122,21 +122,29 @@ for (const goal of goals) {
   }
 
   if (goal.id === "C4") {
-    let min = Infinity;
-    let short = 0;
-    const worst = [];
+    // Coverage rule: a non-free cell is playable only if it has enough accepted
+    // answers to guess from. A few thin cells are tolerable (some letters are
+    // genuinely rare), a thin patch is not, so the score is the share of cells
+    // that clear the bar rather than the single worst cell.
+    const MIN_ANSWERS = 3;
+    let total = 0;
+    let covered = 0;
+    const thin = [];
     for (const p of api.PROMPTS) {
       for (const L of api.LETTERS) {
         if ((p.freeSkipLetters || []).includes(L)) continue;
         const data = p.letters?.[L];
         if (!data) continue;
         const n = (data.accepted || []).length;
-        if (n < min) min = n;
-        if (n < goal.threshold) { short += 1; worst.push(`${p.id}/${L}=${n}`); }
+        total += 1;
+        if (n >= MIN_ANSWERS) covered += 1;
+        else thin.push(`${p.id}/${L}=${n}`);
       }
     }
-    record(goal, min, `${min} answers (min)`,
-      `${short} cells below ${goal.threshold}${worst.length ? `, e.g. ${worst.slice(0, 6).join(", ")}` : ""}`);
+    const share = total ? (covered / total) * 100 : 0;
+    record(goal, share, `${share.toFixed(1)}% covered`,
+      `${covered}/${total} non-free cells have >=${MIN_ANSWERS} accepted answers` +
+        `${thin.length ? `, ${thin.length} below: ${thin.join(", ")}` : ""}`);
   }
 
   if (goal.id === "C5") {

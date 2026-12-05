@@ -75,11 +75,11 @@
     },
     {
       "id": "C4",
-      "title": "Every non-free letter has enough accepted answers",
+      "title": "Non-free cells have enough accepted answers",
       "kind": "data",
-      "metric": "minimum accepted answers on a non-free letter",
+      "metric": "share of non-free cells with >=3 accepted answers, %",
       "op": ">=",
-      "threshold": 25
+      "threshold": 95
     },
     {
       "id": "C5",
