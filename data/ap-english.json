@@ -1,0 +1,40 @@
+{
+  "id": "ap-english",
+  "title": "AP English",
+  "subtitle": "AP language, literature, seminar and research vocabulary.",
+  "family": "theme",
+  "parents": ["literature"],
+  "status": "needs-review",
+  "freeSkipLetters": ["X"],
+  "freeSkipReasons": {
+    "X": "no rhetorical or literary term on the AP English vocabulary lists begins with X"
+  },
+  "letters": {
+    "A": { "accepted": ["allegory", "alliteration", "allusion", "anaphora", "asyndeton", "apostrophe"], "nudge": "allegory", "hint": "a story with a second meaning", "reveal": "allegory" },
+    "B": { "accepted": ["ballad", "bildungsroman", "blank verse", "bathos"], "nudge": "ballad", "hint": "a song-like narrative poem", "reveal": "ballad" },
+    "C": { "accepted": ["caesura", "chiasmus", "climax", "connotation", "couplet", "characterization"], "nudge": "caesura", "hint": "a pause inside a line of verse", "reveal": "caesura" },
+    "D": { "accepted": ["denotation", "diction", "dramatic irony", "denouement", "dialogue"], "nudge": "denotation", "hint": "a word's literal meaning", "reveal": "denotation" },
+    "E": { "accepted": ["elegy", "epic", "epithet", "ethos", "euphemism", "exposition"], "nudge": "elegy", "hint": "a poem mourning the dead", "reveal": "elegy" },
+    "F": { "accepted": ["fable", "falling action", "foil", "foreshadowing", "free verse"], "nudge": "fable", "hint": "a short tale with a moral", "reveal": "fable" },
+    "G": { "accepted": ["genre", "gothic", "grotesque", "generalization"], "nudge": "genre", "hint": "a category of writing", "reveal": "genre" },
+    "H": { "accepted": ["hyperbole", "hamartia", "heroic couplet", "hubris", "hypotaxis"], "nudge": "hyperbole", "hint": "deliberate exaggeration", "reveal": "hyperbole" },
+    "I": { "accepted": ["imagery", "irony", "iambic pentameter", "inference", "invective"], "nudge": "imagery", "hint": "language that appeals to the senses", "reveal": "imagery" },
+    "J": { "accepted": ["juxtaposition", "jargon", "jeremiad"], "nudge": "juxtaposition", "hint": "two things placed side by side to compare", "reveal": "juxtaposition" },
+    "K": { "accepted": ["kenning", "kairos", "katharsis"], "nudge": "kenning", "hint": "a compressed poetic compound name", "reveal": "kenning" },
+    "L": { "accepted": ["litotes", "lyric", "logos", "line break", "lament"], "nudge": "litotes", "hint": "understatement by denying the opposite", "reveal": "litotes" },
+    "M": { "accepted": ["metaphor", "metonymy", "malapropism", "mood", "motif"], "nudge": "metaphor", "hint": "saying one thing is another", "reveal": "metaphor" },
+    "N": { "accepted": ["narrative", "narrator", "naturalism", "nemesis", "non sequitur"], "nudge": "narrative", "hint": "a told account of events", "reveal": "narrative" },
+    "O": { "accepted": ["ode", "onomatopoeia", "oxymoron", "omniscient", "octave"], "nudge": "ode", "hint": "a poem praising something", "reveal": "ode" },
+    "P": { "accepted": ["paradox", "parallelism", "pathos", "personification", "pun", "prose"], "nudge": "paradox", "hint": "a statement that contradicts itself", "reveal": "paradox" },
+    "Q": { "accepted": ["quatrain", "quotation", "quest narrative", "quip"], "nudge": "quatrain", "hint": "a four-line stanza", "reveal": "quatrain" },
+    "R": { "accepted": ["rhyme", "rhetoric", "rising action", "refrain", "resolution"], "nudge": "rhyme", "hint": "matching sounds at line ends", "reveal": "rhyme" },
+    "S": { "accepted": ["satire", "simile", "soliloquy", "sonnet", "syllogism", "stanza"], "nudge": "satire", "hint": "mockery used to expose folly", "reveal": "satire" },
+    "T": { "accepted": ["theme", "tone", "tragedy", "trope", "thesis"], "nudge": "theme", "hint": "the idea a work keeps returning to", "reveal": "theme" },
+    "U": { "accepted": ["understatement", "utopia", "unreliable narrator", "universality"], "nudge": "understatement", "hint": "saying less than the truth", "reveal": "understatement" },
+    "V": { "accepted": ["verse", "villanelle", "voice", "verisimilitude", "vignette"], "nudge": "verse", "hint": "a line or stanza of poetry", "reveal": "verse" },
+    "W": { "accepted": ["wit", "worldview", "wordplay", "warrant"], "nudge": "wit", "hint": "clever verbal humour", "reveal": "wit" },
+    "X": { "accepted": [], "nudge": null, "hint": "no rhetorical or literary term begins with X", "reveal": null },
+    "Y": { "accepted": ["yarn", "yellowback", "young adult"], "nudge": "yarn", "hint": "a long rambling story", "reveal": "yarn" },
+    "Z": { "accepted": ["zeugma", "zeitgeist", "zine", "zarzuela"], "nudge": "zeugma", "hint": "one verb yoked to two unlike objects", "reveal": "zeugma" }
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "id": "first-aid",
+  "title": "First aid",
+  "subtitle": "What you reach for in the first minutes of an injury.",
+  "family": "theme",
+  "parents": [
+    "hospital"
+  ],
+  "status": "needs-review",
+  "freeSkipLetters": [
+    "J",
+    "K",
+    "Q",
+    "U",
+    "V",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "freeSkipReasons": {
+    "J": "no first-aid item begins with J",
+    "K": "no first-aid item begins with K",
+    "Q": "no first-aid item begins with Q",
+    "U": "no first-aid item begins with U",
+    "V": "no first-aid item begins with V",
+    "X": "no first-aid item begins with X",
+    "Y": "no first-aid item begins with Y",
+    "Z": "no first-aid item begins with Z"
+  },
+  "letters": {
+    "A": {
+      "accepted": [
+        "antiseptic",
+        "aspirin",
+        "adhesive bandage",
+        "aed"
+      ],
+      "nudge": "antiseptic",
+      "hint": "a first aid answer",
+      "reveal": "antiseptic"
+    },
+    "B": {
+      "accepted": [
+        "bandage",
+        "burn gel",
+        "band-aid",
+        "blister plaster"
+      ],
+      "nudge": "bandage",
+      "hint": "a first aid answer",
+      "reveal": "bandage"
+    },
+    "C": {
+      "accepted": [
+        "cpr",
+        "compress",
+        "cold pack",
+        "calamine"
+      ],
+      "nudge": "cpr",
+      "hint": "a first aid answer",
+      "reveal": "cpr"
+    },
+    "D": {
+      "accepted": [
+        "defibrillator",
+        "dressing",
+        "disinfectant"
+      ],
+      "nudge": "defibrillator",
+      "hint": "a first aid answer",
+      "reveal": "defibrillator"
+    },
+    "E": {
+      "accepted": [
+        "epipen",
+        "eye wash",
+        "elevation"
+      ],
+      "nudge": "epipen",
+      "hint": "a first aid answer",
+      "reveal": "epipen"
+    },
+    "F": {
+      "accepted": [
+        "first aid kit"
+      ],
+      "nudge": "first aid kit",
+      "hint": "a first aid answer",
+      "reveal": "first aid kit"
+    },
+    "G": {
+      "accepted": [
+        "gauze",
+        "gloves"
+      ],
+      "nudge": "gauze",
+      "hint": "a first aid answer",
+      "reveal": "gauze"
+    },
+    "H": {
+      "accepted": [
+        "heat pack"
+      ],
+      "nudge": "heat pack",
+      "hint": "a first aid answer",
+      "reveal": "heat pack"
+    },
+    "I": {
+      "accepted": [
+        "ice pack",
+        "iodine"
+      ],
+      "nudge": "ice pack",
+      "hint": "a first aid answer",
+      "reveal": "ice pack"
+    },
+    "J": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "K": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "L": {
+      "accepted": [
+        "liquid bandage"
+      ],
+      "nudge": "liquid bandage",
+      "hint": "a first aid answer",
+      "reveal": "liquid bandage"
+    },
+    "M": {
+      "accepted": [
+        "mouth-to-mouth"
+      ],
+      "nudge": "mouth-to-mouth",
+      "hint": "a first aid answer",
+      "reveal": "mouth-to-mouth"
+    },
+    "N": {
+      "accepted": [
+        "neck brace"
+      ],
+      "nudge": "neck brace",
+      "hint": "a first aid answer",
+      "reveal": "neck brace"
+    },
+    "O": {
+      "accepted": [
+        "ointment"
+      ],
+      "nudge": "ointment",
+      "hint": "a first aid answer",
+      "reveal": "ointment"
+    },
+    "P": {
+      "accepted": [
+        "plaster",
+        "pressure bandage"
+      ],
+      "nudge": "plaster",
+      "hint": "a first aid answer",
+      "reveal": "plaster"
+    },
+    "Q": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "R": {
+      "accepted": [
+        "rescue breath"
+      ],
+      "nudge": "rescue breath",
+      "hint": "a first aid answer",
+      "reveal": "rescue breath"
+    },
+    "S": {
+      "accepted": [
+        "sling",
+        "splint",
+        "sterile wipe",
+        "sting relief"
+      ],
+      "nudge": "sling",
+      "hint": "a first aid answer",
+      "reveal": "sling"
+    },
+    "T": {
+      "accepted": [
+        "tourniquet",
+        "triangular bandage",
+        "tweezers"
+      ],
+      "nudge": "tourniquet",
+      "hint": "a first aid answer",
+      "reveal": "tourniquet"
+    },
+    "U": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "V": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "W": {
+      "accepted": [
+        "wound dressing"
+      ],
+      "nudge": "wound dressing",
+      "hint": "a first aid answer",
+      "reveal": "wound dressing"
+    },
+    "X": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "Y": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "Z": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    }
+  }
+}

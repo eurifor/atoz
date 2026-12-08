@@ -1,0 +1,43 @@
+{
+  "id": "power-tools",
+  "title": "Power tools",
+  "subtitle": "Tools that run on mains power, a battery or compressed air.",
+  "family": "type",
+  "parents": ["tools"],
+  "status": "needs-review",
+  "freeSkipLetters": ["Q", "X", "Y", "Z"],
+  "freeSkipReasons": {
+    "Q": "no power tool name begins with Q",
+    "X": "no power tool name begins with X",
+    "Y": "no power tool name begins with Y",
+    "Z": "no power tool name begins with Z"
+  },
+  "letters": {
+    "A": {"accepted": ["angle grinder", "air ratchet"], "nudge": "angle grinder", "hint": "cuts metal with a disc", "reveal": "angle grinder"},
+    "B": {"accepted": ["bandsaw", "belt sander", "brad nailer", "bench grinder"], "nudge": "bandsaw", "hint": "a continuous blade", "reveal": "bandsaw"},
+    "C": {"accepted": ["circular saw", "chainsaw", "compressor", "chop saw"], "nudge": "circular saw", "hint": "a spinning toothed disc", "reveal": "circular saw"},
+    "D": {"accepted": ["drill", "dust extractor", "die grinder"], "nudge": "drill", "hint": "makes holes", "reveal": "drill"},
+    "E": {"accepted": ["electric screwdriver", "electric planer"], "nudge": "electric screwdriver", "hint": "drives fixings", "reveal": "electric screwdriver"},
+    "F": {"accepted": ["framing nailer"], "nudge": "framing nailer", "hint": "drives big nails in one shot", "reveal": "framing nailer"},
+    "G": {"accepted": ["grinder", "glue gun"], "nudge": "grinder", "hint": "abrades metal", "reveal": "grinder"},
+    "H": {"accepted": ["heat gun", "hammer drill", "hole saw"], "nudge": "heat gun", "hint": "strips paint with hot air", "reveal": "heat gun"},
+    "I": {"accepted": ["impact driver", "impact wrench"], "nudge": "impact driver", "hint": "high-torque fastening", "reveal": "impact driver"},
+    "J": {"accepted": ["jigsaw", "jointer"], "nudge": "jigsaw", "hint": "cuts curves", "reveal": "jigsaw"},
+    "K": {"accepted": ["knee mill"], "nudge": "knee mill", "hint": "a vertical milling machine", "reveal": "knee mill"},
+    "L": {"accepted": ["lathe", "leaf blower", "laser level"], "nudge": "lathe", "hint": "spins the work", "reveal": "lathe"},
+    "M": {"accepted": ["mitre saw", "multitool"], "nudge": "mitre saw", "hint": "cuts angles", "reveal": "mitre saw"},
+    "N": {"accepted": ["nail gun", "nailer"], "nudge": "nail gun", "hint": "fires fixings", "reveal": "nail gun"},
+    "O": {"accepted": ["orbital sander", "oscillating tool"], "nudge": "orbital sander", "hint": "smooths in small circles", "reveal": "orbital sander"},
+    "P": {"accepted": ["planer", "plunge saw", "polisher"], "nudge": "planer", "hint": "takes shavings off timber", "reveal": "planer"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["router", "rotary hammer", "random orbital sander"], "nudge": "router", "hint": "cuts grooves and edges", "reveal": "router"},
+    "S": {"accepted": ["sander", "scroll saw", "stud finder"], "nudge": "sander", "hint": "smooths surfaces", "reveal": "sander"},
+    "T": {"accepted": ["table saw", "thickness planer", "trim router"], "nudge": "table saw", "hint": "a bench-mounted saw", "reveal": "table saw"},
+    "U": {"accepted": ["upholstery stapler"], "nudge": "upholstery stapler", "hint": "staples fabric to frames", "reveal": "upholstery stapler"},
+    "V": {"accepted": ["vacuum"], "nudge": "vacuum", "hint": "a shop vac", "reveal": "vacuum"},
+    "W": {"accepted": ["welder", "wall chaser", "wood lathe"], "nudge": "welder", "hint": "joins metal", "reveal": "welder"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Z": {"accepted": [], "nudge": null, "hint": null, "reveal": null}
+  }
+}

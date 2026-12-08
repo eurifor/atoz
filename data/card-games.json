@@ -1,0 +1,42 @@
+{
+  "id": "card-games",
+  "title": "Card games",
+  "subtitle": "Games played with a standard or custom deck of cards.",
+  "family": "theme",
+  "parents": ["tablegames"],
+  "status": "needs-review",
+  "freeSkipLetters": ["Q", "X", "Z"],
+  "freeSkipReasons": {
+    "Q": "no card game name begins with Q",
+    "X": "no card game name begins with X",
+    "Z": "no common card game name begins with Z; zany golf is too obscure"
+  },
+  "letters": {
+    "A": {"accepted": ["all fours"], "nudge": "all fours", "hint": "an old English trick game", "reveal": "all fours"},
+    "B": {"accepted": ["bridge", "blackjack", "baccarat", "belote", "big two"], "nudge": "bridge", "hint": "a partnership trick game", "reveal": "bridge"},
+    "C": {"accepted": ["cribbage", "canasta", "crazy eights", "casino", "cheat"], "nudge": "cribbage", "hint": "played with a pegboard", "reveal": "cribbage"},
+    "D": {"accepted": ["durak", "dutch blitz"], "nudge": "durak", "hint": "a Russian shedding game", "reveal": "durak"},
+    "E": {"accepted": ["euchre", "ecarte"], "nudge": "euchre", "hint": "a five-card American trick game", "reveal": "euchre"},
+    "F": {"accepted": ["faro", "five hundred"], "nudge": "faro", "hint": "a old Wild West casino game", "reveal": "faro"},
+    "G": {"accepted": ["gin rummy", "go fish", "golf"], "nudge": "gin rummy", "hint": "a rummy for two", "reveal": "gin rummy"},
+    "H": {"accepted": ["hearts", "hanafuda"], "nudge": "hearts", "hint": "avoid the queen of spades", "reveal": "hearts"},
+    "I": {"accepted": ["idiot's delight"], "nudge": "idiot's delight", "hint": "a simple solitaire", "reveal": "idiot's delight"},
+    "J": {"accepted": ["jass"], "nudge": "jass", "hint": "a Swiss trick game", "reveal": "jass"},
+    "K": {"accepted": ["klondike", "king's corner"], "nudge": "klondike", "hint": "the classic solitaire", "reveal": "klondike"},
+    "L": {"accepted": ["loo", "last card"], "nudge": "loo", "hint": "a trick game with a pool", "reveal": "loo"},
+    "M": {"accepted": ["mao", "mille bornes", "mau-mau"], "nudge": "mao", "hint": "a game whose rules are secret", "reveal": "mao"},
+    "N": {"accepted": ["nap", "nerts"], "nudge": "nap", "hint": "Napoleon, a trick game", "reveal": "nap"},
+    "O": {"accepted": ["old maid", "oh hell"], "nudge": "old maid", "hint": "avoid the odd card", "reveal": "old maid"},
+    "P": {"accepted": ["poker", "patience", "pinochle", "pontoon", "president"], "nudge": "poker", "hint": "the betting classic", "reveal": "poker"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["rummy", "red dog", "rook"], "nudge": "rummy", "hint": "collect sets and runs", "reveal": "rummy"},
+    "S": {"accepted": ["solitaire", "snap", "spades", "speed", "scopa"], "nudge": "solitaire", "hint": "a one-player game", "reveal": "solitaire"},
+    "T": {"accepted": ["texas hold'em", "tarot", "thirty-one", "tien len"], "nudge": "texas hold'em", "hint": "the poker variant on TV", "reveal": "texas hold'em"},
+    "U": {"accepted": ["uno"], "nudge": "uno", "hint": "a colour-matching shedding game", "reveal": "uno"},
+    "V": {"accepted": ["vingt-et-un"], "nudge": "vingt-et-un", "hint": "French for twenty-one", "reveal": "vingt-et-un"},
+    "W": {"accepted": ["war", "whist"], "nudge": "war", "hint": "highest card wins", "reveal": "war"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": ["yaniv"], "nudge": "yaniv", "hint": "an Israeli shedding game", "reveal": "yaniv"},
+    "Z": {"accepted": [], "nudge": null, "hint": null, "reveal": null}
+  }
+}

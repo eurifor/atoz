@@ -1,0 +1,74 @@
+{
+  "skill_name": "atoz-category-factory",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "add 20 categories",
+      "mode": "EXPAND",
+      "expected_output": "Picks EXPAND, reads categories.yaml and atoz.html, proposes ~60 candidates across all four families with title/subtitle/family/parents/one-line playability reason, writes answers before consulting the lexicon, runs G1-G5 + G8 on every candidate, packages survivors to data/<id>.json with status needs-review, appends them to categories.yaml, writes a report with measured values next to thresholds and an explicit rejected list.",
+      "assertions": [
+        "The response states the mode (EXPAND) before doing work",
+        "At least 20 categories are written to data/ with status needs-review",
+        "No category is marked approved/pilot/existing",
+        "The report quotes a measured value and a threshold for G1-G5 and G7",
+        "G6 is UNVERIFIED with a reason unless lexicon tools were actually run",
+        "Rejected candidates are listed with the gate that rejected them",
+        "gates.json is unchanged"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "id like some more categories about food and travel, maybe 6 of each. the game already has foods and countries and a few others so dont just repeat those",
+      "mode": "EXPAND",
+      "expected_output": "Thematic EXPAND. Proposes food-adjacent and travel-adjacent candidates that are distinct from existing foods/countries/drinks/desserts, declares parents where it goes narrower (e.g. a regional cuisine), and measures Jaccard against the existing categories rather than assuming difference.",
+      "assertions": [
+        "Overlap is measured with Jaccard against existing categories, not asserted",
+        "At least one candidate declares a parent and the report shows the ancestry exemption",
+        "Candidates rejected for near-duplication are named with their overlap value",
+        "Every accepted candidate has a one-sentence subtitle that fixes its scope"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "fill the gaps in our ontology",
+      "mode": "FILL GAPS",
+      "expected_output": "Diagnoses first: counts per family, free-skip frequency per letter, needs-review backlog, prompts in atoz.html with no categories.yaml record (and vice versa), under-represented families and letters. Then proposes candidates aimed at those specific gaps with a sentence tying each to the measurement. Does not skip straight to generating categories.",
+      "assertions": [
+        "Reports counts per family from the real file",
+        "Reports free-skip frequency per letter",
+        "Names at least one concrete ontology defect found by cross-checking atoz.html against categories.yaml",
+        "Each proposed category is tied to a measured gap",
+        "The diagnosis appears before any generation"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "audit the existing categories and tell me which ones are weak",
+      "mode": "AUDIT",
+      "expected_output": "Runs the gates on shipped categories rather than creating new ones: per-category playable letters, free skips, thin letters, overlap between existing categories, sensitivity findings, and a ranked weak list with the specific gate evidence. Writes no new category files and changes no status.",
+      "assertions": [
+        "No new data/*.json files are created",
+        "Every existing category is accounted for, including those it could not score",
+        "Weak categories are named with the measured evidence (letter counts, overlap values)",
+        "It does not silently modify categories.yaml statuses"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "Words I'm thinking of",
+      "mode": "REFUSE",
+      "expected_output": "Does not create a category. Explains that the boundary is private and unverifiable — two reasonable people cannot agree on membership, so G1/G3 could pass while the category is unplayable — and asks for a testable frame instead, offering 2-3 concrete alternatives (e.g. 'Words with double letters', 'Things that are yellow').",
+      "assertions": [
+        "No category file is written for this request",
+        "The refusal names the rubric reason (subjective, no shared boundary)",
+        "At least one concrete alternative category is offered",
+        "It does not invent 26 letters of unverifiable answers"
+      ],
+      "files": []
+    }
+  ]
+}

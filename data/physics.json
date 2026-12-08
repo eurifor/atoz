@@ -1,0 +1,355 @@
+{
+  "id": "physics",
+  "title": "Physics",
+  "subtitle": "Forces, energy, matter and the laws that describe them.",
+  "family": "theme",
+  "parents": [
+    "subjects"
+  ],
+  "status": "needs-review",
+  "freeSkipLetters": [],
+  "freeSkipReasons": {},
+  "letters": {
+    "A": {
+      "accepted": [
+        "acceleration",
+        "ampere",
+        "atom",
+        "amplitude",
+        "angular momentum",
+        "antimatter",
+        "adiabatic"
+      ],
+      "nudge": "acceleration",
+      "hint": "the rate at which speed changes",
+      "reveal": "acceleration"
+    },
+    "B": {
+      "accepted": [
+        "battery",
+        "buoyancy",
+        "boson",
+        "baryon",
+        "blackbody",
+        "brownian motion"
+      ],
+      "nudge": "battery",
+      "hint": "a store of chemical energy",
+      "reveal": "battery"
+    },
+    "C": {
+      "accepted": [
+        "charge",
+        "circuit",
+        "capacitor",
+        "conduction",
+        "convection",
+        "coulomb",
+        "calorimeter"
+      ],
+      "nudge": "charge",
+      "hint": "what makes a balloon cling to a wall",
+      "reveal": "charge"
+    },
+    "D": {
+      "accepted": [
+        "density",
+        "diffraction",
+        "dispersion",
+        "diode",
+        "dynamics",
+        "doppler effect",
+        "displacement"
+      ],
+      "nudge": "density",
+      "hint": "mass packed into a space",
+      "reveal": "density"
+    },
+    "E": {
+      "accepted": [
+        "energy",
+        "entropy",
+        "electron",
+        "electricity",
+        "elasticity",
+        "equilibrium",
+        "escape velocity"
+      ],
+      "nudge": "energy",
+      "hint": "what work transfers to an object",
+      "reveal": "energy"
+    },
+    "F": {
+      "accepted": [
+        "force",
+        "friction",
+        "frequency",
+        "field",
+        "farad",
+        "fission",
+        "fusion",
+        "free fall"
+      ],
+      "nudge": "force",
+      "hint": "a push or a pull",
+      "reveal": "force"
+    },
+    "G": {
+      "accepted": [
+        "gravity",
+        "gas",
+        "galvanometer",
+        "geiger counter",
+        "graviton",
+        "grating"
+      ],
+      "nudge": "gravity",
+      "hint": "the pull between two masses",
+      "reveal": "gravity"
+    },
+    "H": {
+      "accepted": [
+        "heat",
+        "hertz",
+        "half-life",
+        "horsepower",
+        "hooke's law",
+        "hadron",
+        "hydraulics"
+      ],
+      "nudge": "heat",
+      "hint": "thermal energy on the move",
+      "reveal": "heat"
+    },
+    "I": {
+      "accepted": [
+        "inertia",
+        "impulse",
+        "insulator",
+        "interference",
+        "induction",
+        "ion",
+        "isotope",
+        "infrared"
+      ],
+      "nudge": "inertia",
+      "hint": "a body's resistance to speeding up",
+      "reveal": "inertia"
+    },
+    "J": {
+      "accepted": [
+        "joule",
+        "jerk",
+        "jansky",
+        "josephson junction"
+      ],
+      "nudge": "joule",
+      "hint": "the unit of energy",
+      "reveal": "joule"
+    },
+    "K": {
+      "accepted": [
+        "kinetic energy",
+        "kelvin",
+        "kilogram",
+        "kaon",
+        "kilohertz",
+        "kirchhoff's laws"
+      ],
+      "nudge": "kinetic energy",
+      "hint": "what a rolling ball has because it moves",
+      "reveal": "kinetic energy"
+    },
+    "L": {
+      "accepted": [
+        "light",
+        "laser",
+        "lens",
+        "lever",
+        "lumen",
+        "longitudinal wave",
+        "latent heat"
+      ],
+      "nudge": "light",
+      "hint": "what a prism bends",
+      "reveal": "light"
+    },
+    "M": {
+      "accepted": [
+        "mass",
+        "momentum",
+        "magnetism",
+        "mirror",
+        "muon",
+        "mechanics"
+      ],
+      "nudge": "mass",
+      "hint": "how much matter a body contains",
+      "reveal": "mass"
+    },
+    "N": {
+      "accepted": [
+        "newton",
+        "neutron",
+        "nucleus",
+        "neutrino",
+        "normal force",
+        "nanometer"
+      ],
+      "nudge": "newton",
+      "hint": "the unit of force",
+      "reveal": "newton"
+    },
+    "O": {
+      "accepted": [
+        "ohm",
+        "optics",
+        "orbit",
+        "oscillation",
+        "orbital"
+      ],
+      "nudge": "ohm",
+      "hint": "the unit of resistance",
+      "reveal": "ohm"
+    },
+    "P": {
+      "accepted": [
+        "pressure",
+        "power",
+        "photon",
+        "proton",
+        "pendulum",
+        "polarization",
+        "potential energy",
+        "pascal"
+      ],
+      "nudge": "pressure",
+      "hint": "force spread over an area",
+      "reveal": "pressure"
+    },
+    "Q": {
+      "accepted": [
+        "quantum",
+        "quark",
+        "quantum mechanics",
+        "quasar",
+        "quantum number"
+      ],
+      "nudge": "quantum",
+      "hint": "a discrete packet of energy",
+      "reveal": "quantum"
+    },
+    "R": {
+      "accepted": [
+        "resistance",
+        "refraction",
+        "radiation",
+        "reflection",
+        "relativity",
+        "resonance"
+      ],
+      "nudge": "resistance",
+      "hint": "a circuit's opposition to current",
+      "reveal": "resistance"
+    },
+    "S": {
+      "accepted": [
+        "speed",
+        "sound",
+        "spin",
+        "spectrum",
+        "superconductor",
+        "static electricity",
+        "scalar"
+      ],
+      "nudge": "speed",
+      "hint": "distance covered in a second",
+      "reveal": "speed"
+    },
+    "T": {
+      "accepted": [
+        "torque",
+        "temperature",
+        "tension",
+        "thermodynamics",
+        "transistor",
+        "tesla",
+        "transverse wave",
+        "thrust"
+      ],
+      "nudge": "torque",
+      "hint": "a twisting force",
+      "reveal": "torque"
+    },
+    "U": {
+      "accepted": [
+        "ultrasound",
+        "ultraviolet",
+        "uncertainty principle",
+        "uniform motion",
+        "upthrust"
+      ],
+      "nudge": "ultrasound",
+      "hint": "sound above human hearing",
+      "reveal": "ultrasound"
+    },
+    "V": {
+      "accepted": [
+        "velocity",
+        "voltage",
+        "vacuum",
+        "viscosity",
+        "vector",
+        "volt",
+        "vibration"
+      ],
+      "nudge": "velocity",
+      "hint": "speed in a stated direction",
+      "reveal": "velocity"
+    },
+    "W": {
+      "accepted": [
+        "work",
+        "watt",
+        "wavelength",
+        "weight",
+        "wave",
+        "weak force"
+      ],
+      "nudge": "work",
+      "hint": "force multiplied by distance",
+      "reveal": "work"
+    },
+    "X": {
+      "accepted": [
+        "x-ray",
+        "x-ray diffraction",
+        "x-axis",
+        "xenon"
+      ],
+      "nudge": "x-ray",
+      "hint": "radiation that passes through flesh",
+      "reveal": "x-ray"
+    },
+    "Y": {
+      "accepted": [
+        "young's modulus",
+        "y-axis",
+        "yield strength"
+      ],
+      "nudge": "young's modulus",
+      "hint": "a measure of how stiff a material is",
+      "reveal": "young's modulus"
+    },
+    "Z": {
+      "accepted": [
+        "zero point energy",
+        "zeeman effect",
+        "z boson"
+      ],
+      "nudge": "zero point energy",
+      "hint": "what remains at absolute zero",
+      "reveal": "zero point energy"
+    }
+  }
+}

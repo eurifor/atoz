@@ -57,6 +57,7 @@ changes a finished score.
 | `node tools/spell.mjs --missing` | Prints the words used by the lists that the dictionary does not know. |
 | `node tools/rare.mjs` | Validates every `rare` (deep cut) entry against the accepted lists. |
 | `node tools/audit.mjs --dry-run` | Asks whether every accepted answer really fits its letter and category. |
+| `node tools/obvious-misses.mjs [file]` | Traces `category \| letter \| answer` lines through the shipped matcher and classifies each as a matching bug, a missing term or not valid. |
 | `node tools/triage-disputes.mjs tools/fixtures/disputes.sample.json --dry-run` | Classifies disputed words into proposed aliases. |
 | `node tools/rarity.mjs --dry-run --limit=2` | Proposes `rare` entries and free-skip letters from obscurity scores. |
 | `node tools/judge-entries.mjs tools/fixtures/candidates.sample.json --dry-run` | Asks Jev which candidate answers belong, then `--apply` writes the confident ones into `atoz.html` and verifies them. |

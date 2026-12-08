@@ -1,0 +1,43 @@
+{
+  "id": "natural-disasters",
+  "title": "Natural disasters",
+  "subtitle": "Extreme natural events that damage places and kill people.",
+  "family": "theme",
+  "parents": ["weather"],
+  "status": "needs-review",
+  "freeSkipLetters": ["J", "O", "X", "Y"],
+  "freeSkipReasons": {
+    "J": "no natural disaster begins with J",
+    "O": "no natural disaster begins with O; outbreak is a disease event, not a natural hazard",
+    "X": "no natural disaster begins with X",
+    "Y": "no natural disaster begins with Y"
+  },
+  "letters": {
+    "A": {"accepted": ["avalanche", "ash fall"], "nudge": "avalanche", "hint": "snow racing downhill", "reveal": "avalanche"},
+    "B": {"accepted": ["blizzard", "bomb cyclone"], "nudge": "blizzard", "hint": "snow and wind", "reveal": "blizzard"},
+    "C": {"accepted": ["cyclone", "cold wave"], "nudge": "cyclone", "hint": "a spinning tropical storm", "reveal": "cyclone"},
+    "D": {"accepted": ["drought", "dust storm"], "nudge": "drought", "hint": "no rain for a long time", "reveal": "drought"},
+    "E": {"accepted": ["earthquake", "extreme heat"], "nudge": "earthquake", "hint": "the ground shakes", "reveal": "earthquake"},
+    "F": {"accepted": ["flood", "famine"], "nudge": "flood", "hint": "water over the land", "reveal": "flood"},
+    "G": {"accepted": ["gale"], "nudge": "gale", "hint": "a severe wind", "reveal": "gale"},
+    "H": {"accepted": ["hurricane", "heatwave", "hail"], "nudge": "hurricane", "hint": "an Atlantic cyclone", "reveal": "hurricane"},
+    "I": {"accepted": ["ice storm"], "nudge": "ice storm", "hint": "freezing rain", "reveal": "ice storm"},
+    "J": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "K": {"accepted": ["khamsin"], "nudge": "khamsin", "hint": "a hot Egyptian dust wind", "reveal": "khamsin"},
+    "L": {"accepted": ["landslide", "lava flow"], "nudge": "landslide", "hint": "a hillside collapsing", "reveal": "landslide"},
+    "M": {"accepted": ["monsoon", "mudslide"], "nudge": "monsoon", "hint": "seasonal torrential rain", "reveal": "monsoon"},
+    "N": {"accepted": ["nor'easter"], "nudge": "nor'easter", "hint": "a US east-coast storm", "reveal": "nor'easter"},
+    "O": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "P": {"accepted": ["polar vortex"], "nudge": "polar vortex", "hint": "arctic air spilling south", "reveal": "polar vortex"},
+    "Q": {"accepted": ["quake"], "nudge": "quake", "hint": "short for an earthquake", "reveal": "quake"},
+    "R": {"accepted": ["rockslide"], "nudge": "rockslide", "hint": "falling boulders", "reveal": "rockslide"},
+    "S": {"accepted": ["storm", "sandstorm", "snowstorm", "storm surge"], "nudge": "storm", "hint": "bad weather", "reveal": "storm"},
+    "T": {"accepted": ["tornado", "tsunami", "typhoon"], "nudge": "tornado", "hint": "a funnel of wind", "reveal": "tornado"},
+    "U": {"accepted": ["underwater earthquake"], "nudge": "underwater earthquake", "hint": "a sea-floor quake", "reveal": "underwater earthquake"},
+    "V": {"accepted": ["volcanic eruption", "volcanic ash"], "nudge": "volcanic eruption", "hint": "a volcano blowing", "reveal": "volcanic eruption"},
+    "W": {"accepted": ["wildfire", "windstorm", "waterspout"], "nudge": "wildfire", "hint": "uncontrolled fire in the wild", "reveal": "wildfire"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Z": {"accepted": ["zud"], "nudge": "zud", "hint": "a Mongolian winter disaster", "reveal": "zud"}
+  }
+}

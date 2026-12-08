@@ -1,0 +1,43 @@
+{
+  "id": "bones",
+  "title": "Bones",
+  "subtitle": "Named bones of the human skeleton.",
+  "family": "type",
+  "parents": ["body"],
+  "status": "needs-review",
+  "freeSkipLetters": ["G", "Q", "X", "Y"],
+  "freeSkipReasons": {
+    "G": "no bone name begins with G; glenoid and greater trochanter are landmarks, not bones",
+    "Q": "no bone begins with Q",
+    "X": "no bone begins with X; xiphoid is a process of the sternum, not a bone",
+    "Y": "no bone begins with Y"
+  },
+  "letters": {
+    "A": {"accepted": ["atlas", "axis"], "nudge": "atlas", "hint": "the top neck vertebra", "reveal": "atlas"},
+    "B": {"accepted": ["breastbone", "backbone"], "nudge": "breastbone", "hint": "the sternum", "reveal": "breastbone"},
+    "C": {"accepted": ["clavicle", "cranium", "coccyx", "carpal", "calcaneus"], "nudge": "clavicle", "hint": "the collarbone", "reveal": "clavicle"},
+    "D": {"accepted": ["distal phalanx"], "nudge": "distal phalanx", "hint": "the tip of a finger", "reveal": "distal phalanx"},
+    "E": {"accepted": ["ethmoid"], "nudge": "ethmoid", "hint": "a bone behind the nose", "reveal": "ethmoid"},
+    "F": {"accepted": ["femur", "fibula", "frontal bone", "fabella"], "nudge": "femur", "hint": "the thigh bone", "reveal": "femur"},
+    "G": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "H": {"accepted": ["humerus", "hyoid", "heel bone"], "nudge": "humerus", "hint": "the upper arm bone", "reveal": "humerus"},
+    "I": {"accepted": ["ilium", "incus", "ischium"], "nudge": "ilium", "hint": "the wide hip bone", "reveal": "ilium"},
+    "J": {"accepted": ["jawbone"], "nudge": "jawbone", "hint": "the mandible", "reveal": "jawbone"},
+    "K": {"accepted": ["kneecap"], "nudge": "kneecap", "hint": "the patella", "reveal": "kneecap"},
+    "L": {"accepted": ["lacrimal", "lumbar vertebra"], "nudge": "lacrimal", "hint": "the tear-duct bone", "reveal": "lacrimal"},
+    "M": {"accepted": ["mandible", "maxilla", "metacarpal", "metatarsal", "malleus"], "nudge": "mandible", "hint": "the lower jaw", "reveal": "mandible"},
+    "N": {"accepted": ["nasal bone", "navicular"], "nudge": "nasal bone", "hint": "the bridge of the nose", "reveal": "nasal bone"},
+    "O": {"accepted": ["occipital"], "nudge": "occipital", "hint": "the back of the skull", "reveal": "occipital"},
+    "P": {"accepted": ["patella", "pelvis", "phalange", "parietal", "pubis"], "nudge": "patella", "hint": "the knee bone", "reveal": "patella"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["radius", "rib"], "nudge": "radius", "hint": "the forearm bone at the thumb", "reveal": "radius"},
+    "S": {"accepted": ["scapula", "skull", "sternum", "spine", "sacrum", "stapes"], "nudge": "scapula", "hint": "the shoulder blade", "reveal": "scapula"},
+    "T": {"accepted": ["tibia", "tarsal", "temporal", "talus"], "nudge": "tibia", "hint": "the shin bone", "reveal": "tibia"},
+    "U": {"accepted": ["ulna"], "nudge": "ulna", "hint": "the forearm bone at the little finger", "reveal": "ulna"},
+    "V": {"accepted": ["vertebra", "vomer"], "nudge": "vertebra", "hint": "one of the spinal column", "reveal": "vertebra"},
+    "W": {"accepted": ["wormian bone", "wrist bone"], "nudge": "wormian bone", "hint": "an extra skull plate", "reveal": "wormian bone"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Z": {"accepted": ["zygomatic"], "nudge": "zygomatic", "hint": "the cheekbone", "reveal": "zygomatic"}
+  }
+}

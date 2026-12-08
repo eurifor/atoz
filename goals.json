@@ -150,6 +150,62 @@
       "metric": "requests during a full run",
       "op": "<=",
       "threshold": 0
+    },
+    {
+      "id": "LH1",
+      "title": "Unpatched methods off change nothing",
+      "kind": "logic",
+      "metric": "regressions (self-tests with the layer off, core drift, layer hits while off)",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "LH3",
+      "title": "Gibberish is not accepted with the layer on",
+      "kind": "logic",
+      "metric": "accept rate % (2,000 pronounceable nonsense strings)",
+      "op": "<=",
+      "threshold": 0.5
+    },
+    {
+      "id": "LH4",
+      "title": "Cross-category negatives still rejected with the layer on",
+      "kind": "logic",
+      "metric": "negatives rejected %",
+      "op": ">=",
+      "threshold": 99
+    },
+    {
+      "id": "LH5",
+      "title": "Unpatched method caps are enforced and silent",
+      "kind": "logic",
+      "metric": "cap violations (per-run, per-method, no visible reason)",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "LH6",
+      "title": "Share text is spoiler-free and maps the orange tile",
+      "kind": "logic",
+      "metric": "violations (answers or method names leaked, wrong tile, missing or duplicated count line)",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "LH7",
+      "title": "Codex survives reload and corrupt storage",
+      "kind": "browser",
+      "metric": "violations (discovery lost on reload, corrupt value breaks the game)",
+      "op": "==",
+      "threshold": 0
+    },
+    {
+      "id": "LH8",
+      "title": "Versioned rules are recorded and deterministic",
+      "kind": "logic",
+      "metric": "violations (two loads disagree, history row missing the registry version)",
+      "op": "==",
+      "threshold": 0
     }
   ],
   "probe_changes": [

@@ -6,13 +6,15 @@
  *   node tools/check.mjs --verbose
  *   node tools/check.mjs --file=copy.html   # check a copy before applying it
  *
- * Four sections, any failure exits 1:
+ * Five sections, any failure exits 1:
  *   parse      atoz.html still compiles and its CORE block still loads
  *   self-tests the page's own suite: letters, reveals, hints present,
  *              duplicates, free skips and rare membership are all its job
  *   data       the two things the suite cannot see: a hint that spells out its
  *              own reveal, and an answer that also counts for another letter
  *              once the game's lenient matching is applied
+ *   methods    data/loopholes.json and the copy embedded in atoz.html agree,
+ *              and every unpatched method is shaped like something playable
  *   spelling   tools/spell.mjs, every curated word against a real word list
  *
  * It reads atoz.html (or --file) and nothing else; it never writes.
@@ -42,13 +44,14 @@ try {
 let prompts = [];
 let isAccepted = () => false;
 let normalize = (value) => String(value ?? "");
+let loopholes = null;
 
 /* 1. parse ---------------------------------------------------------------- */
 try {
   const script = html.match(/<script>([\s\S]*)<\/script>/);
   if (!script) throw new Error("<script> block not found");
   new Function(script[1]); // throws on a syntax error anywhere in the page
-  ({ prompts, isAccepted, normalize } = loadGameText(html));
+  ({ prompts, isAccepted, normalize, loopholes } = loadGameText(html));
   pass("parse", `${prompts.length} prompts, script compiles`);
 } catch (err) {
   fail("parse", [err.message], "atoz.html does not load");
@@ -103,7 +106,53 @@ if (prompts.length) {
   else pass("data", "no hint gives itself away, no answer fits two letters");
 }
 
-/* 4. spelling ------------------------------------------------------------- */
+/* 4. unpatched methods ---------------------------------------------------- */
+// The registry ships twice on purpose: data/loopholes.json is the versioned
+// source of truth, and atoz.html embeds a copy so the game stays one file. This
+// section refuses a drift and checks the shape a method needs to be playable.
+if (loopholes) {
+  try {
+    const problems = [];
+    let file = null;
+    try {
+      file = JSON.parse(readFileSync(join(ROOT, "data", "loopholes.json"), "utf8"));
+    } catch (err) {
+      problems.push(`data/loopholes.json: ${err.message}`);
+    }
+    if (file && JSON.stringify(file) !== JSON.stringify(loopholes)) {
+      problems.push("data/loopholes.json has drifted from the copy embedded in atoz.html");
+    }
+    const types = new Set(["namePattern", "prefixShell", "suffixShell", "article", "honorific", "fuzzy", "umbrella", "latin", "brandGeneric"]);
+    const ids = new Set();
+    const families = loopholes.families || {};
+    for (const method of loopholes.methods || []) {
+      const at = `method ${method.id || "?"}`;
+      if (!method.id || ids.has(method.id)) problems.push(`${at}: missing or duplicate id`);
+      ids.add(method.id);
+      if (!method.displayName || !method.codexHint) problems.push(`${at}: player copy missing`);
+      if (!types.has(method.type)) problems.push(`${at}: unknown type ${method.type}`);
+      if (!method.params || typeof method.params !== "object") problems.push(`${at}: params missing`);
+      if (!(Number(method.costDelta) >= 0)) problems.push(`${at}: costDelta`);
+      if (!(Number(method.maxPerRun) >= 0)) problems.push(`${at}: maxPerRun`);
+      if (!["enabled", "disabled"].includes(method.status)) problems.push(`${at}: status`);
+      if (method.letters !== "*" && !(Array.isArray(method.letters) && method.letters.every((l) => /^[A-Z]$/.test(l)))) {
+        problems.push(`${at}: letters must be "*" or A-Z`);
+      }
+      for (const family of method.families || []) {
+        if (!Array.isArray(families[family])) problems.push(`${at}: unknown family ${family}`);
+        else for (const id of families[family]) if (!prompts.some((p) => p.id === id)) problems.push(`${at}: family ${family} names missing prompt ${id}`);
+      }
+    }
+    if (!loopholes.version) problems.push("registry version missing");
+    const enabled = (loopholes.methods || []).filter((m) => m.status === "enabled").length;
+    if (problems.length) fail("methods", problems, `${problems.length} registry problem${problems.length === 1 ? "" : "s"}`);
+    else pass("methods", `${(loopholes.methods || []).length} unpatched methods (${enabled} enabled), registry ${loopholes.version} matches the data file`);
+  } catch (err) {
+    fail("methods", [err.message], "the registry could not be checked");
+  }
+}
+
+/* 5. spelling ------------------------------------------------------------- */
 if (prompts.length) {
   try {
     const dict = loadDictionary();

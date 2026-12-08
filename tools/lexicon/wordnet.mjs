@@ -36,9 +36,12 @@ export function loadWordNet() {
       const ptrAt = 4 + wordCount * 2;
       const ptrCount = Number(toks[ptrAt]) || 0;
       const hypernyms = [];
+      // A pointer is four tokens: symbol, target offset, target pos, source
+      // ("@ 02106058 n 0000"). The offset is the second one; reading the third
+      // gave every edge the target "nn", which emptied the noun tree.
       for (let i = 0; i < ptrCount; i += 1) {
         const symbol = toks[ptrAt + 1 + i * 4];
-        const target = toks[ptrAt + 3 + i * 4];
+        const target = toks[ptrAt + 2 + i * 4];
         if ((symbol === "@" || symbol === "@i") && target && target !== "00000000") hypernyms.push(`${pos}${target}`);
       }
       const id = `${pos}${toks[0]}`;

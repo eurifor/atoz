@@ -1,0 +1,251 @@
+{
+  "id": "medical-specialists",
+  "title": "Medical specialists",
+  "subtitle": "Doctors who practise a named specialty.",
+  "family": "theme",
+  "parents": [],
+  "status": "needs-review",
+  "freeSkipLetters": [
+    "J",
+    "Q",
+    "W",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "freeSkipReasons": {
+    "J": "no specialty begins with J",
+    "Q": "no specialty begins with Q",
+    "W": "no specialty begins with W",
+    "X": "no specialty begins with X",
+    "Y": "no specialty begins with Y",
+    "Z": "no specialty begins with Z"
+  },
+  "letters": {
+    "A": {
+      "accepted": [
+        "allergist",
+        "anaesthetist",
+        "audiologist"
+      ],
+      "nudge": "allergist",
+      "hint": "a medical specialists answer",
+      "reveal": "allergist"
+    },
+    "B": {
+      "accepted": [
+        "bariatric surgeon"
+      ],
+      "nudge": "bariatric surgeon",
+      "hint": "a medical specialists answer",
+      "reveal": "bariatric surgeon"
+    },
+    "C": {
+      "accepted": [
+        "cardiologist",
+        "chiropractor",
+        "cardiothoracic surgeon"
+      ],
+      "nudge": "cardiologist",
+      "hint": "a medical specialists answer",
+      "reveal": "cardiologist"
+    },
+    "D": {
+      "accepted": [
+        "dermatologist",
+        "dentist",
+        "dietitian"
+      ],
+      "nudge": "dermatologist",
+      "hint": "a medical specialists answer",
+      "reveal": "dermatologist"
+    },
+    "E": {
+      "accepted": [
+        "endocrinologist",
+        "ent surgeon"
+      ],
+      "nudge": "endocrinologist",
+      "hint": "a medical specialists answer",
+      "reveal": "endocrinologist"
+    },
+    "F": {
+      "accepted": [
+        "fertility specialist"
+      ],
+      "nudge": "fertility specialist",
+      "hint": "a medical specialists answer",
+      "reveal": "fertility specialist"
+    },
+    "G": {
+      "accepted": [
+        "gastroenterologist",
+        "geriatrician",
+        "gynaecologist",
+        "gp"
+      ],
+      "nudge": "gastroenterologist",
+      "hint": "a medical specialists answer",
+      "reveal": "gastroenterologist"
+    },
+    "H": {
+      "accepted": [
+        "haematologist",
+        "hepatologist"
+      ],
+      "nudge": "haematologist",
+      "hint": "a medical specialists answer",
+      "reveal": "haematologist"
+    },
+    "I": {
+      "accepted": [
+        "immunologist",
+        "internist",
+        "infectious disease specialist"
+      ],
+      "nudge": "immunologist",
+      "hint": "a medical specialists answer",
+      "reveal": "immunologist"
+    },
+    "J": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "K": {
+      "accepted": [
+        "kidney specialist"
+      ],
+      "nudge": "kidney specialist",
+      "hint": "a medical specialists answer",
+      "reveal": "kidney specialist"
+    },
+    "L": {
+      "accepted": [
+        "lung specialist"
+      ],
+      "nudge": "lung specialist",
+      "hint": "a medical specialists answer",
+      "reveal": "lung specialist"
+    },
+    "M": {
+      "accepted": [
+        "maxillofacial surgeon"
+      ],
+      "nudge": "maxillofacial surgeon",
+      "hint": "a medical specialists answer",
+      "reveal": "maxillofacial surgeon"
+    },
+    "N": {
+      "accepted": [
+        "nephrologist",
+        "neurologist",
+        "neurosurgeon"
+      ],
+      "nudge": "nephrologist",
+      "hint": "a medical specialists answer",
+      "reveal": "nephrologist"
+    },
+    "O": {
+      "accepted": [
+        "oncologist",
+        "obstetrician",
+        "ophthalmologist",
+        "orthodontist",
+        "orthopaedic surgeon",
+        "otolaryngologist"
+      ],
+      "nudge": "oncologist",
+      "hint": "a medical specialists answer",
+      "reveal": "oncologist"
+    },
+    "P": {
+      "accepted": [
+        "paediatrician",
+        "pathologist",
+        "psychiatrist",
+        "podiatrist",
+        "physiotherapist"
+      ],
+      "nudge": "paediatrician",
+      "hint": "a medical specialists answer",
+      "reveal": "paediatrician"
+    },
+    "Q": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "R": {
+      "accepted": [
+        "radiologist",
+        "rheumatologist"
+      ],
+      "nudge": "radiologist",
+      "hint": "a medical specialists answer",
+      "reveal": "radiologist"
+    },
+    "S": {
+      "accepted": [
+        "spinal surgeon",
+        "speech therapist"
+      ],
+      "nudge": "spinal surgeon",
+      "hint": "a medical specialists answer",
+      "reveal": "spinal surgeon"
+    },
+    "T": {
+      "accepted": [
+        "trauma surgeon",
+        "toxicologist"
+      ],
+      "nudge": "trauma surgeon",
+      "hint": "a medical specialists answer",
+      "reveal": "trauma surgeon"
+    },
+    "U": {
+      "accepted": [
+        "urologist",
+        "ultrasonographer"
+      ],
+      "nudge": "urologist",
+      "hint": "a medical specialists answer",
+      "reveal": "urologist"
+    },
+    "V": {
+      "accepted": [
+        "vascular surgeon",
+        "virologist"
+      ],
+      "nudge": "vascular surgeon",
+      "hint": "a medical specialists answer",
+      "reveal": "vascular surgeon"
+    },
+    "W": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "X": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "Y": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "Z": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    }
+  }
+}

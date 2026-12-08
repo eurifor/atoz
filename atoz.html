@@ -341,6 +341,16 @@ main {
 }
 .tile[data-free="true"][data-state="selected"]::after { border-top-color: var(--paper); }
 .tile[data-bonus="true"] { box-shadow: inset 0 0 0 2px var(--gold); }
+/* An unpatched solve keeps the green wash of a solved letter and adds one warm
+   mark in the opposite corner from the free-skip fold. The glyph carries the
+   meaning for anyone who cannot separate amber from green. */
+.tile .unpatched-mark {
+  display: none; position: absolute; top: 1px; left: 3px;
+  font-family: var(--mono); font-size: 9px; font-weight: 700; line-height: 1.2;
+  color: var(--amber); border: 1px solid var(--amber); padding: 0 1px;
+  pointer-events: none;
+}
+.tile[data-unpatched="true"] .unpatched-mark { display: block; }
 .tile.pop { animation: pop .3s cubic-bezier(.16, 1, .3, 1); }
 .skipchip {
   position: absolute; bottom: 3px; right: 3px; z-index: 2;
@@ -467,6 +477,15 @@ main {
   padding: 0; cursor: pointer;
 }
 .feedback .dispute:hover { color: var(--ink); }
+/* The first time a method works, the console wears a rubber stamp: type in a
+   hard ink box, no fill, no colour, no rotation. Later successes are silent. */
+.method-stamp {
+  display: inline-block; margin-top: 10px; padding: 6px 10px 5px;
+  border: 2px solid var(--ink); color: var(--ink); background: transparent;
+  font-family: var(--mono); font-size: 9px; font-weight: 600;
+  letter-spacing: .16em; text-transform: uppercase; text-align: left;
+}
+.method-stamp[hidden] { display: none; }
 
 /* ============================================================
    Results — a printed results slip
@@ -508,6 +527,7 @@ main {
   font-family: var(--mono); font-size: 9px; font-weight: 600;
   letter-spacing: .18em; text-transform: uppercase;
 }
+.thread-stamp { margin-left: 8px; border-color: var(--amber); color: var(--amber); }
 .result-challenge {
   margin: 16px auto 0; max-width: 460px; border-top: 1px solid var(--line);
   padding-top: 10px; font-family: var(--mono); font-size: 9px;
@@ -592,6 +612,41 @@ main {
 .heat-key {
   margin: 10px 0 14px; font-family: var(--mono); font-size: 9px;
   letter-spacing: .06em; color: var(--muted);
+}
+
+/* Methods Codex — the same hairline block as the heat map, one cell per method */
+.codex-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin: 20px 0 0; border-top: 1px solid var(--line); padding-top: 12px;
+}
+.codex-count {
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--ink);
+}
+.codex {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+  margin: 9px 0 8px;
+}
+@media (max-width: 419px) { .codex { grid-template-columns: 1fr; } }
+.codex-cell {
+  display: flex; flex-direction: column; gap: 2px; text-align: left;
+  background: transparent; border: 0; border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line); border-radius: 0;
+  padding: 8px 9px 7px; min-height: 52px; color: var(--ink); cursor: pointer;
+}
+.codex-cell:hover { background: var(--paper-2); }
+.codex-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.codex-cell b { font-family: var(--serif); font-size: 13px; font-weight: 700; line-height: 1.2; }
+.codex-cell.locked b { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--muted); }
+.codex-cell span {
+  font-family: var(--mono); font-size: 9px; letter-spacing: .03em;
+  line-height: 1.5; color: var(--muted);
+}
+.codex-cell .codex-mark { color: var(--amber); }
+.codex-detail {
+  margin: 8px 0 0; min-height: 1.6em; font-family: var(--mono);
+  font-size: 9px; letter-spacing: .04em; line-height: 1.6; color: var(--ink);
 }
 .share { margin-top: 24px; border-top: 3px double var(--rule); padding-top: 16px; text-align: left; }
 .share pre {
@@ -805,6 +860,7 @@ main {
         <button class="btn btn-primary finish" id="btnFinish" type="button">Finish</button>
       </div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="method-stamp" id="methodStamp" role="status" hidden></div>
     </section>
 
     <aside class="rail" aria-label="Field notes">
@@ -858,6 +914,7 @@ main {
     <p class="result-sub" id="resultSub"></p>
     <p class="result-note" id="resNote" hidden></p>
     <div class="milestone-stamp" id="milestoneStamp" hidden></div>
+    <div class="milestone-stamp thread-stamp" id="threadStamp" hidden></div>
     <div class="scoreboard">
       <div class="score"><span>Cost</span><strong id="resCost">0</strong></div>
       <div class="score"><span>Unaided</span><strong id="resUnaided" class="compact">0/0</strong></div>
@@ -892,7 +949,7 @@ main {
     <p class="lede">One category. Twenty-six letters. Spend as little help as you can.</p>
     <ul>
       <li><span class="k">1</span><span><b>Pick a letter, then type one answer.</b> It must start with that letter and be in the category. Fill the letters in any order. Spelling is forgiving: case, plurals, articles and close word-family forms (<i>math</i>/<i>mathematics</i>) all count.</span></li>
-      <li><span class="k">2</span><span><b>Nothing expires — the clock only measures your run.</b> Take as long as you like and finish when you are ready; unfilled letters become full bailouts only when you finish.</span></li>
+      <li><span class="k">2</span><span><b>Nothing expires — the clock only measures your run.</b> Take as long as you like: the run ends by itself once every letter is accounted for. Finish stops early, and every letter still empty then becomes a full bailout.</span></li>
       <li><span class="k">3</span><span><b>Hints are graded.</b> Nudge <b>0.5</b> shows the shape of an answer. Category <b>0.75</b> shows a sub-category. Reveal <b>1.0</b> gives an answer and locks the letter. A letter costs its highest tier used.</span></li>
       <li><span class="k">4</span><span><b>Corner-folded letters are free skips.</b> They have no hints at all: skip one for <b>0</b> with a single tap, or name something for a bonus flourish. Skipped letters never count as bailouts.</span></li>
       <li><span class="k">5</span><span><b>Lower cost wins.</b> Ties go to the faster time. A cost of 0 is a clean run. Runs are ranked Clean, Sharp, Steady, Scrappy or Survivor. Copy your spoiler-free grid to share.</span></li>
@@ -958,6 +1015,13 @@ main {
     <dl class="result-stats" id="statsList"></dl>
     <div class="heat" id="heatMap" role="group" aria-label="Bailout rate by letter"></div>
     <p class="heat-key">Ink depth is the share of stored runs where that letter was revealed or bailed.</p>
+    <div class="codex-head">
+      <span class="eyebrow">Methods Codex</span>
+      <span class="codex-count" id="codexCount">Found 0 / 0</span>
+    </div>
+    <div class="codex" id="codex" role="group" aria-label="Unpatched methods you have found"></div>
+    <p class="codex-detail" id="codexDetail" aria-live="polite"></p>
+    <p class="heat-key">Unpatched methods are never explained in the game. A found method shows its name; the rest keep their riddle.</p>
     <div class="modal-actions"><button class="btn btn-primary" type="button" data-close="statsModal">Close</button></div>
   </div>
 </div>
@@ -979,7 +1043,7 @@ const CONFIG = Object.freeze({
   schemaVersion: 3,          // bump when stored shapes change; older keys are copied forward
   storagePrefix: "atoz.v3.",
   legacyPrefix: ["atoz.v2.", "atoz.v1."],
-  migratedKeys: ["daily", "history", "best", "streak", "cleanCount", "disputes", "seenIntro", "milestones"],
+  migratedKeys: ["daily", "history", "best", "streak", "cleanCount", "disputes", "seenIntro", "milestones", "codex"],
   historyLimit: 180,
   disputeLimit: 200,
   streakMilestones: [3, 7, 14, 30],
@@ -1014,6 +1078,20 @@ const CONFIG = Object.freeze({
     maxAnswerLength: 40,
     cacheLimit: 2000,
     reviewLimit: 12
+  },
+  // Unpatched methods: the loophole layer beside core validation. Off is a
+  // real switch: with enabled:false the layer is never consulted and the game
+  // behaves exactly as it did before it existed. Caps are silent — a player
+  // who reaches one sees the ordinary rejection.
+  loopholes: {
+    enabled: true,
+    maxPerRun: 6,
+    maxPerMethodPerRun: 2,
+    // The Codex is one collection, so a practice discovery still counts by
+    // default; practice never touches streaks or personal bests. The full stamp
+    // is a daily moment, so practice gets the quiet marker unless this is on.
+    practiceCountsTowardCodex: true,
+    stampInPractice: false
   }
 });
 
@@ -1041,7 +1119,7 @@ const PROMPTS = [
     id: "animals",
     title: "Animals",
     subtitle: "Any living creature — pets, wildlife, sea life.",
-    freeSkipLetters: ["X"],
+    freeSkipLetters: [],
     letters: {
       A: { accepted: ["ant", "ape", "antelope", "armadillo", "alligator", "alpaca", "axolotl", "aardvark", "anchovy", "aardwolf", "abalone", "abortus", "abrocome", "abyssinian", "acanthocephalan", "acanthopterygian", "acarid", "acarine", "acarus", "accentor", "acridid", "acrodont", "actinia", "actinian", "actiniarian", "actinozoan", "addax", "adder", "adjutant", "admiral", "aegina", "aepyornis", "affenpinscher", "affirmed", "afghan", "africander", "agama", "agamid", "agouti", "agua", "airedale", "albacore", "albatross", "alderfly", "alewife", "allice", "alligatorfish", "allis", "allmouth", "allosaur", "allosaurus", "alsatian", "amadavat", "amazon", "amberfish", "amberjack", "amniota", "amniote", "amphibian", "amphioxus", "amphipod", "amphiuma", "anaconda", "anapsid", "anaspid", "andrena", "andrenid", "anemone", "angelfish", "angler", "anglewing", "angleworm", "angora", "angus", "angwantibo", "anhinga", "ani", "ankylosaur", "ankylosaurus", "annelid", "anoa", "anole", "anomalopteryx", "anopheline", "antbird", "anteater", "anthozoan", "anthropoid", "antlion", "anuran", "aoudad", "apar", "apatosaurus", "aperea", "aphid", "aplacophoran", "appaloosa", "appendicularia", "apteryx", "arab", "arabian", "arachnid", "arachnoid", "archaeopteryx", "archaeornis", "archeopteryx", "archerfish", "architeuthis", "arctiid", "argal", "argali", "argasid", "argentine", "argonaut", "argus", "armyworm", "arrowworm", "arthropod", "artiodactyl", "arui", "ascidian", "asp", "ass", "assault", "audad", "auk", "auklet", "aurochs", "australopithecine", "avadavat", "avocet", "ayrshire"], nudge: "ant", hint: "a tiny insect", reveal: "ant" },
       B: { accepted: ["bear", "bat", "bee", "badger", "baboon", "beaver", "buffalo", "bison", "boar", "butterfly", "babbler", "babiroussa", "babirusa", "babirussa", "baby", "backswimmer", "baldpate", "balloonfish", "bandicoot", "bangtail", "bantam", "banteng", "banting", "barbet", "barbu", "barker", "barnacle", "baronduki", "barracouta", "barracuda", "barrelfish", "basenji", "basilisk", "bass", "bassarisk", "basset", "batfish", "batrachian", "bay", "baya", "beagle", "bearcat", "beaugregory", "bedbug", "beef", "beefalo", "beetle", "bellbird", "bellwether", "beluga", "bergall", "beroe", "bettong", "biddy", "bigeye", "bighorn", "bilby", "billfish", "billy", "binturong", "bird", "bitch", "bittern", "bivalve", "blackbeetle", "blackbird", "blackbuck", "blackcap", "blackcock", "blackfish", "blackfly", "blackpoll", "blacksnake", "blacktail", "bladdernose", "blanquillo", "blastocyst", "blastosphere", "blastula", "blennioid", "blenny", "blindworm", "bloodhound", "bloodsucker", "bloodworm", "blower", "blowfish", "blowfly", "blue", "bluebill", "bluebird", "bluebottle", "bluefin", "bluefish", "bluegill", "bluehead", "bluepoint", "bluethroat", "bluetick", "bluewing", "boa", "boarfish", "boarhound", "boatbill", "bobcat", "bobolink", "bobtail", "bobwhite", "bollworm", "bolti", "bombycid", "bonefish", "bongo", "bonito", "bonnethead", "bonxie", "booby", "booklouse", "borer", "borzoi", "bot", "botfly", "bottlenose", "bovid", "bovine", "bowerbird", "bowfin", "bowhead", "boxer", "boxfish", "brachiopod", "brachyuran", "brahma", "brahman", "brahmin", "brambling", "branchiopod", "branchiopodan", "brant", "bream", "brent", "briard", "brill", "brisling", "bristletail", "brit", "britt", "broadbill", "broadtail", "brocket", "bronc", "broncho", "bronco", "brontosaur", "brontosaurus", "broodmare", "broody", "brotula", "browntail", "bruin", "brute", "bryozoan", "buck", "buckskin", "budgereegah", "budgerigar", "budgerygah", "budgie", "buffalofish", "bufflehead", "bufo", "bug", "bulbul", "bull", "bullbat", "bulldog", "bullfinch", "bullfrog", "bullhead", "bullock", "bullterrier", "bumblebee", "bunny", "bunting", "burbot", "burrfish", "burro", "bushbaby", "bushbuck", "bushtit", "bustard", "butcherbird", "buteonine", "butterball", "butterfish", "butterflyfish", "buzzard"], nudge: "bear", hint: "a large furry mammal", reveal: "bear" },
@@ -1066,7 +1144,7 @@ const PROMPTS = [
       U: { accepted: ["urchin", "uakari", "unau", "umbrella bird", "upland sandpiper", "urial", "unicorn fish", "uganda kob", "uintathere", "unai", "underwing", "unguiculata", "unguiculate", "ungulata", "ungulate", "univalve", "urochord", "urochordate", "urodele", "urus"], nudge: "urchin", hint: "a spiny sea creature", reveal: "urchin", rare: ["uakari", "unau"] },
       V: { accepted: ["vulture", "viper", "vole", "vicuna", "vixen", "vervet", "vampire bat", "velvet ant", "varan", "varment", "vedalia", "veery", "verdin", "vespertilionid", "vespid", "viceroy", "vinegarroon", "vireo", "viscacha", "viverrine", "vizsla", "vaquita"], nudge: "vulture", hint: "a scavenging bird", reveal: "vulture", rare: ["vaquita"] },
       W: { accepted: ["wolf", "whale", "worm", "walrus", "wombat", "woodpecker", "weasel", "wasp", "wolverine", "wren", "wader", "wagtail", "wahoo", "walkingstick", "wallaby", "walleye", "wapiti", "warbler", "warhorse", "warragal", "warrigal", "warthog", "watchdog", "waterbuck", "waterdog", "waterfowl", "waxwing", "weakfish", "weaver", "weaverbird", "webworm", "weevil", "weimaraner", "weka", "welsh", "wether", "whalesucker", "wheatear", "wheatworm", "wheeler", "whelk", "whelp", "whidah", "whiff", "whinchat", "whippet", "whippoorwill", "whiptail", "whistler", "whitebait", "whiteface", "whitefish", "whitefly", "whitetail", "whitethroat", "whiting", "whooper", "whydah", "widgeon", "wigeon", "wiggler", "wildcat", "wildebeest", "willet", "windowpane", "winkle", "wirehair", "wireworm", "wisent", "wolffish", "wolfhound", "woodborer", "woodchuck", "woodcock", "woodcreeper", "woodhewer", "woodlouse", "woodworm", "worker", "workhorse", "world", "wrasse", "wreckfish", "wriggler", "wrymouth", "wryneck"], nudge: "wolf", hint: "a howling pack animal", reveal: "wolf" },
-      X: { accepted: [], nudge: null, hint: "no common animal starts with X", reveal: null },
+      X: entry(["x-ray tetra","xerus","xenops"], "a fish with see-through skin"),
       Y: { accepted: ["yak", "yellowfin tuna", "yellowhammer", "yabby", "yeti crab", "yellow mongoose", "yearling", "yellowbird", "yellowfin", "yellowlegs", "yellowtail", "yellowthroat", "yellowjacket", "yorkie"], nudge: "yak", hint: "a shaggy mountain animal", reveal: "yak" },
       Z: { accepted: ["zebra", "zebu", "zorilla", "zebrafish", "zebra finch", "zokor", "zinjanthropus", "zoophyte", "zooplankton", "zoril", "zonkey", "zorse"], nudge: "zebra", hint: "a striped horse-like animal", reveal: "zebra", rare: ["zorilla", "zokor"] }
     }
@@ -1109,7 +1187,7 @@ const PROMPTS = [
     id: "foods",
     title: "Foods",
     subtitle: "Anything you eat or drink, from snacks to suppers.",
-    freeSkipLetters: ["X"],
+    freeSkipLetters: [],
     letters: {
       A: { accepted: ["apple", "apricot", "avocado", "almond", "asparagus", "artichoke", "anchovy", "arugula", "aubergine", "apple pie"], nudge: "apple", hint: "a crunchy fruit", reveal: "apple" },
       B: { accepted: ["banana", "bread", "butter", "broccoli", "bacon", "beef", "basil", "blueberry", "bagel", "biscuit", "brownie"], nudge: "banana", hint: "a long yellow fruit", reveal: "banana" },
@@ -1134,7 +1212,7 @@ const PROMPTS = [
       U: { accepted: ["ugli fruit", "udon", "urchin", "upside-down cake", "ukoy", "udon noodles"], nudge: "udon", hint: "a thick Japanese noodle", reveal: "udon" },
       V: { accepted: ["vanilla", "vinegar", "veal", "vegetable", "venison", "vermicelli", "vinaigrette", "victoria sponge"], nudge: "vanilla", hint: "a flavouring from orchids", reveal: "vanilla" },
       W: { accepted: ["watermelon", "water", "waffle", "walnut", "wheat", "wine", "wrap", "wasabi", "wonton"], nudge: "watermelon", hint: "a large green fruit", reveal: "watermelon" },
-      X: { accepted: [], nudge: null, hint: "no common food starts with X", reveal: null },
+      X: entry(["xiaolongbao","xo sauce","xmas pudding"], "a Chinese soup dumpling"),
       Y: { accepted: ["yogurt", "yam", "yeast", "yolk", "yuzu", "yellow pepper", "yorkshire pudding", "yerba mate"], nudge: "yogurt", hint: "a fermented dairy food", reveal: "yogurt" },
       Z: { accepted: ["zucchini", "zest", "za'atar", "zabaglione", "ziti", "zwieback", "zoodles", "zeppole"], nudge: "zucchini", hint: "a green summer squash", reveal: "zucchini" }
     }
@@ -1143,7 +1221,7 @@ const PROMPTS = [
     id: "kitchen",
     title: "Things in a kitchen",
     subtitle: "Tools, appliances, ingredients and cupboard staples.",
-    freeSkipLetters: ["X"],
+    freeSkipLetters: [],
     letters: {
       A: { accepted: ["apron", "apple", "air fryer", "aluminum foil", "avocado", "almond", "artichoke", "asparagus"], nudge: "apron", hint: "you wear it while cooking", reveal: "apron" },
       B: { accepted: ["bowl", "blender", "bottle", "bread", "basket", "butter", "baking sheet", "bin", "bag", "banana"], nudge: "bowl", hint: "a round dish", reveal: "bowl" },
@@ -1168,7 +1246,7 @@ const PROMPTS = [
       U: { accepted: ["utensil", "utensil holder", "urn", "ugli fruit", "upside-down cake pan"], nudge: "utensil", hint: "a tool for eating or cooking", reveal: "utensil" },
       V: { accepted: ["vase", "vegetable peeler", "vinegar", "vanilla", "vegetable", "vine tomato", "vegetable brush", "veal"], nudge: "vase", hint: "holds flowers", reveal: "vase" },
       W: { accepted: ["whisk", "water", "wok", "wine glass", "washing-up liquid", "wax paper", "waffle maker", "wooden spoon"], nudge: "whisk", hint: "you beat eggs with it", reveal: "whisk" },
-      X: { accepted: [], nudge: null, hint: "no common kitchen item starts with X", reveal: null },
+      X: entry(["xanthan gum","xylitol","x-acto knife"], "a thickener for sauces"),
       Y: { accepted: ["yogurt", "yeast", "yam", "yellow pepper", "yolk", "yogurt cup", "y-shaped peeler"], nudge: "yogurt", hint: "a cultured dairy snack", reveal: "yogurt" },
       Z: { accepted: ["zest", "zester", "zucchini", "ziplock bag", "zwieback", "ziti", "za'atar"], nudge: "zester", hint: "a tool for citrus peel", reveal: "zester" }
     }
@@ -1245,7 +1323,7 @@ const PROMPTS = [
     id: "instruments",
     title: "Musical instruments",
     subtitle: "Orchestral, folk, electric and homemade instruments.",
-    freeSkipLetters: ["Q"],
+    freeSkipLetters: [],
     letters: {
       A: entry(["accordion","acoustic guitar","alto saxophone","autoharp","angklung"], "a free-reed instrument with keys"),
       B: entry(["banjo","bass guitar","bassoon","bongo","bugle","balalaika"], "a string instrument"),
@@ -1263,7 +1341,7 @@ const PROMPTS = [
       N: entry(["nose flute","nyckelharpa","nay","natural horn","naker"], "a folk wind instrument", ["nyckelharpa","naker"]),
       O: entry(["oboe","organ","ocarina","oud","octave mandolin"], "a woodwind"),
       P: entry(["piano","piccolo","pan flute","pipe organ","pedal steel guitar"], "a keyboard instrument"),
-      Q: { accepted: [], nudge: null, hint: "no common instrument starts with Q", reveal: null },
+      Q: entry(["quena","qanun","quijada"], "an Andean flute"),
       R: entry(["recorder","rebab","requinto","riq","rototom","rain stick"], "a woodwind"),
       S: entry(["saxophone","snare drum","sitar","synthesizer","sousaphone","steel drum"], "a woodwind"),
       T: entry(["trumpet","trombone","tuba","tambourine","timpani","theremin"], "a brass instrument"),
@@ -1415,7 +1493,7 @@ const PROMPTS = [
     id: "body",
     title: "Body parts",
     subtitle: "Anatomy from head to toe, inside and out.",
-    freeSkipLetters: ["X"],
+    freeSkipLetters: [],
     letters: {
       A: entry(["arm","ankle","artery","abdomen","appendix","aorta","armpit","adam's apple"], "an upper limb"),
       B: entry(["brain","bone","blood","bicep","bladder","bowel","breastbone","bronchi"], "an organ in the skull"),
@@ -1440,7 +1518,7 @@ const PROMPTS = [
       U: entry(["ulna","uvula","uterus","ureter","urethra","umbilical cord"], "a forearm bone"),
       V: entry(["vein","vertebra","ventricle","vocal cord","vas deferens"], "a blood vessel"),
       W: entry(["wrist","waist","womb","windpipe","white blood cell","wisdom tooth"], "a hand joint"),
-      X: { accepted: [], nudge: null, hint: "no common body part starts with X", reveal: null },
+      X: entry(["xiphoid process","xiphoid cartilage","xiphisternum"], "the tip at the base of the breastbone"),
       Y: entry(["yellow marrow","yolk sac","y chromosome","yolk stalk"], "a fatty marrow"),
       Z: entry(["zygomatic bone","zona pellucida","zona fasciculata","zygomatic arch"], "a cheekbone"),
     }
@@ -1449,7 +1527,7 @@ const PROMPTS = [
     id: "plants",
     title: "Plants and flowers",
     subtitle: "Garden blooms, houseplants, trees and greenery.",
-    freeSkipLetters: ["X"],
+    freeSkipLetters: [],
     letters: {
       A: entry(["acacia", "aloe", "aster", "azalea", "artichoke", "asparagus fern", "apple tree", "aalii", "abaca", "abele", "abelia", "abelmosk", "absinthe", "acanthus", "acerola", "achillea", "achimenes", "achira", "aconite", "acrogen", "aerides", "aerophyte", "aeschynanthus", "agapanthus", "agave", "ageratum", "agrimonia", "agrimony", "agueweed", "ailanthus", "akee", "albizia", "albizzia", "albuca", "alder", "alecost", "alehoof", "alexander", "alexanders", "alfalfa", "alfilaria", "alfileria", "algarroba", "alkanet", "allamanda", "allgood", "allspice", "almond", "alocasia", "alstroemeria", "althaea", "althea", "alumbloom", "alumroot", "alyssum", "amaranth", "amarelle", "amaryllis", "amboyna", "ambrosia", "ammobium", "amorpha", "amorphophallus", "anchusa", "andromeda", "anemone", "angelica", "angelim", "angelique", "angiocarp", "angiosperm", "anil", "anise", "annual", "anthurium", "apomict", "apple", "apricot", "aquatic", "aquilege", "aquilegia", "aralia", "arariba", "araucaria", "arbor", "arborvitae", "arbutus", "archangel", "areca", "arere", "arethusa", "argemone", "arnica", "aroid", "arrowroot", "artemisia", "arugula", "arum", "asarabacca", "asclepiad", "ash", "asparagus", "aspen", "asphodel", "aspidistra", "astilbe", "astrantia", "aubergine", "auricula", "autophyte", "autotroph", "avaram", "avens", "avocado", "awlwort", "axseed", "ayapana", "azedarach"], "a thorny tree"),
       B: entry(["bamboo", "basil", "begonia", "bluebell", "bonsai", "buttercup", "birch", "bromeliad", "babassu", "bakeapple", "balata", "balibago", "balsa", "balsam", "balsamroot", "banana", "baneberry", "banian", "banksia", "banyan", "baobab", "barbasco", "barberry", "barilla", "barley", "barrenwort", "bartonia", "basswood", "bay", "bayberry", "bean", "bearberry", "bearwood", "bedder", "bedstraw", "beech", "beefwood", "beet", "beetleweed", "beetroot", "beggarweed", "belladonna", "bellflower", "bellwort", "belvedere", "benne", "bennet", "benni", "benny", "bent", "benweed", "bergamot", "betel", "biennial", "bigarade", "bignoniad", "bilberry", "bilimbi", "bilsted", "bindweed", "bine", "birthroot", "birthwort", "bitternut", "bitterroot", "bittersweet", "bitterweed", "bitterwood", "blackberry", "blackcap", "blackjack", "blackseed", "blackthorn", "blackwood", "bladderpod", "bladderwort", "blaeberry", "bletia", "blinks", "blolly", "bloodberry", "bloodleaf", "bloodroot", "bloodwort", "bloomer", "blowball", "blueberry", "bluebonnet", "bluebottle", "bluegrass", "bluestem", "blueweed", "bocconia", "bogbean", "bonavist", "bonduc", "boneset", "borage", "borecole", "bougainvillea", "bourtree", "box", "boxberry", "boxthorn", "boxwood", "boysenberry", "bracken", "brake", "bramble", "brassavola", "brazilwood", "breadfruit", "breadroot", "breakax", "breakaxe", "breakstone", "briar", "brier", "brinjal", "briony", "brittlebush", "broccoli", "brodiaea", "brome", "bromegrass", "brooklime", "brookweed", "broom", "broomcorn", "broomweed", "browallia", "bryanthus", "bryony", "buckbean", "buckeye", "buckthorn", "buckwheat", "buddleia", "bugbane", "bugle", "bugleweed", "bugloss", "bullace", "bullrush", "bulrush", "bunchberry", "burdock", "bush", "butterbur", "butterflower", "butternut", "butterweed", "butterwort", "buttonwood"], "a tall grass"),
@@ -1474,7 +1552,7 @@ const PROMPTS = [
       U: entry(["umbrella plant", "urn plant", "umbrella tree", "utricularia", "umbellifer", "umbrellawort", "undershrub", "uva ursi"], "a houseplant"),
       V: entry(["violet", "venus flytrap", "verbena", "vine", "valerian", "viburnum", "vanda", "vanilla", "velvetleaf", "velvetweed", "venushair", "vernonia", "veronica", "vervain", "vetch", "vetchling", "vinegarweed", "vinifera", "viola"], "a small spring flower"),
       W: entry(["willow", "wisteria", "wheat", "water lily", "walnut tree", "wildflower", "wood sorrel", "wahoo", "waldmeister", "wallflower", "walnut", "wampee", "wandflower", "waratah", "wartweed", "wartwort", "wasabi", "watercress", "waterleaf", "watermelon", "waterweed", "wattle", "waxberry", "waxflower", "waxwork", "weed", "weigela", "weld", "welwitschia", "wheatgrass", "whin", "whinberry", "whitecup", "whitethorn", "whortleberry", "wickup", "wicopy", "wilding", "willowherb", "windflower", "wineberry", "wingstem", "winterberry", "wintergreen", "wistaria", "witchgrass", "witloof", "woad", "woadwaxen", "wolfbane", "wolfsbane", "wonderberry", "woodbine", "woodruff", "woodsia", "woodwaxen", "wormseed", "wormwood", "wort"], "a tree"),
-      X: { accepted: [], nudge: null, hint: "no common plant starts with X", reveal: null },
+      X: entry(["xanthium","xeranthemum","xylosma"], "a weed that makes burrs"),
       Y: entry(["yucca", "yew", "yarrow", "yellow iris", "yerba mate plant", "yacca", "yam", "yardgrass", "yautia", "yellowwood"], "a desert plant"),
       Z: entry(["zinnia", "zucchini plant", "zebra grass", "zenobia", "zantedeschia", "zaman", "zamang", "zamia", "zebrawood", "zinfandel", "zoysia", "zucchini"], "a garden flower"),
     }
@@ -1483,7 +1561,7 @@ const PROMPTS = [
     id: "vehicles",
     title: "Vehicles",
     subtitle: "Anything that carries people or cargo, on land, water or air.",
-    freeSkipLetters: ["X"],
+    freeSkipLetters: [],
     letters: {
       A: entry(["ambulance","airplane","automobile","atv","articulated bus","armored car","airship"], "an emergency vehicle"),
       B: entry(["bus","boat","bicycle","bulldozer","box truck","barge","bobsled"], "a public road vehicle"),
@@ -1508,7 +1586,7 @@ const PROMPTS = [
       U: entry(["unicycle","utility truck","underground train","ultralight aircraft"], "a one-wheeled vehicle"),
       V: entry(["van","vintage car","vacuum truck","vaporetto","velomobile"], "a boxy delivery vehicle"),
       W: entry(["wagon","wheelbarrow","warship","water taxi","winch truck","walking tractor"], "a four-wheeled cart"),
-      X: { accepted: [], nudge: null, hint: "no common vehicle starts with X", reveal: null },
+      X: entry(["xuv","x-bow","xterra"], "a crossover body style"),
       Y: entry(["yacht","yellow cab","yard truck","yawl"], "a sailing boat"),
       Z: entry(["zeppelin","zamboni","zodiac boat","zil truck"], "an airship"),
     }
@@ -1587,31 +1665,31 @@ const PROMPTS = [
     subtitle: "Anything you sip, from coffee to cocktails.",
     freeSkipLetters: ["Q"],
     letters: {
-      A: entry(["ale","apple juice","americano","agua fresca","aquavit"], "a top-fermented beer"),
-      B: entry(["beer","bourbon","brandy","bubble tea","black coffee"], "a brewed drink"),
-      C: entry(["coffee","cider","champagne","cocoa","cocktail","cola"], "a brewed hot drink"),
+      A: entry(["ale","apple juice","americano","agua fresca","aquavit","absinthe"], "a top-fermented beer"),
+      B: entry(["beer","bourbon","brandy","bubble tea","black coffee","bottled water","boba"], "a brewed drink"),
+      C: entry(["coffee","cider","champagne","cocoa","cocktail","cola","cappuccino","chai","coconut water","cranberry juice","cognac","cream soda","cold brew"], "a brewed hot drink"),
       D: entry(["daiquiri","diet soda","dark beer","dandelion tea","dry martini"], "a rum cocktail"),
-      E: entry(["espresso","eggnog","elderflower cordial","energy drink","earl grey tea"], "a concentrated coffee"),
-      F: entry(["flat white","fruit juice","fountain soda","frappe","fizz"], "a milky coffee"),
-      G: entry(["gin","ginger ale","green tea","grape juice","grappa"], "a juniper spirit"),
-      H: entry(["hot chocolate","herbal tea","horchata","hard cider","honey tea"], "a sweet hot drink"),
+      E: entry(["espresso","eggnog","elderflower cordial","energy drink","earl grey tea","egg cream"], "a concentrated coffee"),
+      F: entry(["flat white","fruit juice","fountain soda","frappe","fizz","fizzy water","fruit punch"], "a milky coffee"),
+      G: entry(["gin","ginger ale","green tea","grape juice","grappa","ginger beer","green juice"], "a juniper spirit"),
+      H: entry(["hot chocolate","herbal tea","horchata","hard cider","honey tea","hot water"], "a sweet hot drink"),
       I: entry(["iced tea","iced coffee","irish coffee","ipa","italian soda"], "a chilled tea"),
       J: entry(["juice","jasmine tea","java","julep","jamaica agua"], "a squeezed fruit drink"),
       K: entry(["kombucha","kefir","kava","kir","kiddie cocktail"], "a fermented tea"),
-      L: entry(["lemonade","latte","lager","limeade","lychee juice"], "a soft drink"),
-      M: entry(["milk","mocha","margarita","martini","matcha","mead"], "a white dairy drink"),
+      L: entry(["lemonade","latte","lager","limeade","lychee juice","lemon water","liquor"], "a soft drink"),
+      M: entry(["milk","mocha","margarita","martini","matcha","mead","milk tea","mimosa","milkshake","mulled wine","mineral water"], "a white dairy drink"),
       N: entry(["nectar","nettle tea","non-alcoholic beer","negroni","nojito"], "a fruit-juice drink"),
-      O: entry(["orange juice","oolong tea","oat milk","old fashioned","orange soda"], "a citrus juice"),
-      P: entry(["pop","punch","pilsner","prosecco","prune juice"], "a soft drink"),
+      O: entry(["orange juice","oolong tea","oat milk","old fashioned","orange soda","orangeade"], "a citrus juice"),
+      P: entry(["pop","punch","pilsner","prosecco","prune juice","pineapple juice","pomegranate juice","peach tea","port","porter"], "a soft drink"),
       Q: { accepted: [], nudge: null, hint: "no common drink starts with Q", reveal: null },
-      R: entry(["root beer","rum","red wine","rose","raspberry juice"], "a soft drink"),
-      S: entry(["soda","smoothie","sake","stout","sparkling water","sherry"], "a soft drink"),
-      T: entry(["tea","tonic water","tomato juice","tequila","tepache"], "a brewed hot drink"),
+      R: entry(["root beer","rum","red wine","rose","raspberry juice","rice milk","rye whiskey"], "a soft drink"),
+      S: entry(["soda","smoothie","sake","stout","sparkling water","sherry","soy milk","sangria","scotch","seltzer","sweet tea","slushie","sarsaparilla"], "a soft drink"),
+      T: entry(["tea","tonic water","tomato juice","tequila","tepache","tap water","thai tea","turkish coffee","turmeric latte"], "a brewed hot drink"),
       U: entry(["unsweetened tea","unfiltered beer","ube latte","urwagwa"], "a tea without sugar"),
       V: entry(["vodka","vanilla milkshake","vermouth","vegetable juice","vino"], "a clear spirit"),
-      W: entry(["water","wine","whiskey","white tea","wheat beer"], "a plain drink"),
+      W: entry(["water","wine","whiskey","white tea","wheat beer","white wine","whisky","warm milk"], "a plain drink"),
       X: entry(["xo cognac","xocolatl","xeres"], "an aged brandy"),
-      Y: entry(["yogurt drink","yerba mate","yellow tea","yuzu juice"], "a fermented dairy drink"),
+      Y: entry(["yogurt drink","yerba mate","yellow tea","yuzu juice","yuja tea"], "a fermented dairy drink"),
       Z: entry(["zinfandel","zucchini juice","zero-sugar soda","zubrowka"], "a wine"),
     }
   },
@@ -1637,7 +1715,7 @@ const PROMPTS = [
       N: entry(["nougat","nut brittle","napoleon","nectarine tart"], "a chewy nut candy"),
       O: entry(["orange sorbet","oat cookie","opera cake","orange cake"], "a fruit ice"),
       P: entry(["pie","pudding","pancake","pavlova","profiterole"], "a pastry with filling"),
-      Q: entry(["queen of puddings","quindim","quince paste","quark cheesecake"], "a breadcrumb pudding"),
+      Q: entry(["queen of puddings","quindim","quatre-quarts"], "a British bread pudding topped with meringue"),
       R: entry(["rice pudding","red velvet cake","rhubarb crumble","raspberry tart"], "a milky baked dessert"),
       S: entry(["sundae","sorbet","sponge cake","strudel","shortbread","sticky toffee pudding"], "an ice-cream dish"),
       T: entry(["tart","tiramisu","trifle","toffee","turkish delight","tres leches"], "an open pastry"),
@@ -1959,7 +2037,7 @@ const PROMPTS = [
     id: "birds",
     title: "Birds",
     subtitle: "Garden visitors, seabirds, raptors and exotic species.",
-    freeSkipLetters: ["U"],
+    freeSkipLetters: [],
     letters: {
       A: entry(["albatross","avocet","auk","anhinga","arctic tern","african grey"], "a seabird"),
       B: entry(["bluebird","blackbird","buzzard","bittern","bullfinch","bunting","booby"], "a songbird"),
@@ -1981,7 +2059,7 @@ const PROMPTS = [
       R: entry(["robin","raven","rook","roadrunner","redstart","ruff"], "a songbird"),
       S: entry(["sparrow","swan","starling","swallow","stork","sandpiper"], "a songbird"),
       T: entry(["toucan","turkey","tern","thrush","tanager","teal"], "a tropical bird"),
-      U: { accepted: [], nudge: null, hint: "no common bird starts with U", reveal: null },
+      U: entry(["umbrellabird","upland sandpiper","upland goose"], "a bird wearing a huge feathered umbrella"),
       V: entry(["vulture","veery","vireo","violet-green swallow"], "a raptor"),
       W: entry(["woodpecker","wren","warbler","waxwing","whimbrel","wheatear"], "a tree-climbing bird"),
       X: entry(["xenops","xantus hummingbird","xantus murrelet","xeme"], "a small forest bird"),
@@ -2061,7 +2139,7 @@ const PROMPTS = [
     id: "hospital",
     title: "Things in a hospital",
     subtitle: "Wards, equipment, staff and things patients see.",
-    freeSkipLetters: ["Y"],
+    freeSkipLetters: [],
     letters: {
       A: entry(["ambulance","anesthesiologist","antiseptic","apron","admission desk","artery clamp"], "an emergency vehicle"),
       B: entry(["bed","bandage","blood pressure monitor","blanket","biopsy","bedpan","brace"], "a patient item"),
@@ -2087,11 +2165,1826 @@ const PROMPTS = [
       V: entry(["ventilator","vaccine","vein","vial","visiting hours"], "a life-support machine"),
       W: entry(["wheelchair","ward","wound dressing","walker","wristband","washbasin"], "a mobility aid"),
       X: entry(["X-ray","X-ray machine","X-ray room","X-ray tech"], "a medical scan"),
-      Y: { accepted: [], nudge: null, hint: "no common hospital item starts with Y", reveal: null },
+      Y: entry(["yankauer","y-site","y-connector"], "a suction tip for clearing an airway"),
       Z: entry(["zinc oxide tape","Zimmer frame","Z-track injection","zero-lift hoist"], "a medical tape"),
     }
-  }
+  },
+  {
+    id: "physics",
+    title: "Physics",
+    subtitle: "Forces, energy, matter and the laws that describe them.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["acceleration", "ampere", "atom", "amplitude", "angular momentum", "antimatter", "adiabatic"], "the rate at which speed changes"),
+      B: entry(["battery", "buoyancy", "boson", "baryon", "blackbody", "brownian motion"], "a store of chemical energy"),
+      C: entry(["charge", "circuit", "capacitor", "conduction", "convection", "coulomb", "calorimeter"], "what makes a balloon cling to a wall"),
+      D: entry(["density", "diffraction", "dispersion", "diode", "dynamics", "doppler effect", "displacement"], "mass packed into a space"),
+      E: entry(["energy", "entropy", "electron", "electricity", "elasticity", "equilibrium", "escape velocity"], "what work transfers to an object"),
+      F: entry(["force", "friction", "frequency", "field", "farad", "fission", "fusion", "free fall"], "a push or a pull"),
+      G: entry(["gravity", "gas", "galvanometer", "geiger counter", "graviton", "grating"], "the pull between two masses"),
+      H: entry(["heat", "hertz", "half-life", "horsepower", "hooke's law", "hadron", "hydraulics"], "thermal energy on the move"),
+      I: entry(["inertia", "impulse", "insulator", "interference", "induction", "ion", "isotope", "infrared"], "a body's resistance to speeding up"),
+      J: entry(["joule", "jerk", "jansky", "josephson junction"], "the unit of energy"),
+      K: entry(["kinetic energy", "kelvin", "kilogram", "kaon", "kilohertz", "kirchhoff's laws"], "what a rolling ball has because it moves"),
+      L: entry(["light", "laser", "lens", "lever", "lumen", "longitudinal wave", "latent heat"], "what a prism bends"),
+      M: entry(["mass", "momentum", "magnetism", "mirror", "muon", "mechanics"], "how much matter a body contains"),
+      N: entry(["newton", "neutron", "nucleus", "neutrino", "normal force", "nanometer"], "the unit of force"),
+      O: entry(["ohm", "optics", "orbit", "oscillation", "orbital"], "the unit of resistance"),
+      P: entry(["pressure", "power", "photon", "proton", "pendulum", "polarization", "potential energy", "pascal"], "force spread over an area"),
+      Q: entry(["quantum", "quark", "quantum mechanics", "quasar", "quantum number"], "a discrete packet of energy"),
+      R: entry(["resistance", "refraction", "radiation", "reflection", "relativity", "resonance"], "a circuit's opposition to current"),
+      S: entry(["speed", "sound", "spin", "spectrum", "superconductor", "static electricity", "scalar"], "distance covered in a second"),
+      T: entry(["torque", "temperature", "tension", "thermodynamics", "transistor", "tesla", "transverse wave", "thrust"], "a twisting force"),
+      U: entry(["ultrasound", "ultraviolet", "uncertainty principle", "uniform motion", "upthrust"], "sound above human hearing"),
+      V: entry(["velocity", "voltage", "vacuum", "viscosity", "vector", "volt", "vibration"], "speed in a stated direction"),
+      W: entry(["work", "watt", "wavelength", "weight", "wave", "weak force"], "force multiplied by distance"),
+      X: entry(["x-ray", "x-ray diffraction", "x-axis", "xenon"], "radiation that passes through flesh"),
+      Y: entry(["young's modulus", "y-axis", "yield strength"], "a measure of how stiff a material is"),
+      Z: entry(["zero point energy", "zeeman effect", "z boson"], "what remains at absolute zero"),
+    }
+  },
+  {
+    id: "biology",
+    title: "Biology",
+    subtitle: "Cells, genes, organs and the living world.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["adaptation", "allele", "artery", "algae", "amino acid", "amphibian", "antibiotic", "autotroph"], "a trait that helps an organism survive"),
+      B: entry(["bacteria", "biology", "biome", "biodiversity", "botany", "bacteriophage"], "single-celled life without a nucleus"),
+      C: entry(["cell", "chromosome", "cytoplasm", "chloroplast", "carnivore", "capillary", "cell membrane"], "the basic unit of life"),
+      D: entry(["DNA", "diffusion", "digestion", "dendrite", "decomposer", "dominant", "diploid"], "the molecule that carries genes"),
+      E: entry(["ecosystem", "enzyme", "evolution", "embryo", "ecology", "epidermis", "excretion"], "a community and its physical surroundings"),
+      F: entry(["fungi", "fertilization", "fossil", "flagellum", "food chain"], "mushrooms, moulds and yeasts"),
+      G: entry(["gene", "genetics", "germination", "gills", "glucose", "gamete", "genome"], "a unit of heredity"),
+      H: entry(["hormone", "hemoglobin", "herbivore", "habitat", "homeostasis", "haploid"], "a chemical messenger in the blood"),
+      I: entry(["immunity", "insulin", "inheritance", "invertebrate", "instinct", "incisor"], "the body's defence against infection"),
+      J: entry(["joint", "jejunum", "jugular vein"], "where two bones meet"),
+      K: entry(["kidney", "keratin", "karyotype", "kingdom"], "the organ that filters blood"),
+      L: entry(["leaf", "liver", "lipid", "lysosome", "larva", "ligament"], "the flat green part of a plant"),
+      M: entry(["mitosis", "muscle", "membrane", "meiosis", "mitochondria", "mutation"], "cell division that copies a cell"),
+      N: entry(["nucleus", "neuron", "natural selection", "nucleic acid", "nephron", "nucleotide"], "the control centre of a cell"),
+      O: entry(["organ", "osmosis", "ovary", "organism", "omnivore"], "a body part with a specialised job"),
+      P: entry(["photosynthesis", "protein", "predator", "pollination", "plasma", "parasite", "pathogen"], "how plants build food from light"),
+      Q: entry(["quorum sensing", "quaternary structure", "quiescence"], "bacteria coordinating by chemical signals"),
+      R: entry(["ribosome", "respiration", "receptor", "reproduction", "reflex"], "where proteins are assembled"),
+      S: entry(["species", "stomach", "skeleton", "stimulus", "symbiosis", "stem cell", "spore"], "a group of organisms that can interbreed"),
+      T: entry(["tissue", "trachea", "tendon", "taxonomy", "transpiration"], "a group of similar cells working together"),
+      U: entry(["unicellular", "urea", "understory"], "made of a single cell"),
+      V: entry(["vein", "vacuole", "vertebrate", "vaccine", "virus", "variation"], "a vessel returning blood to the heart"),
+      W: entry(["white blood cell", "warm-blooded", "wind pollination"], "a cell that fights infection"),
+      X: entry(["xylem", "xenograft", "xenopus"], "the tissue that lifts water up a plant"),
+      Y: entry(["yeast", "y chromosome", "yolk sac"], "a fungus used in baking"),
+      Z: entry(["zygote", "zoology", "zooplankton", "zoospore"], "the first cell of an embryo"),
+    }
+  },
+  {
+    id: "mathematics",
+    title: "Mathematics",
+    subtitle: "Numbers, shapes, proofs and the tools for solving problems.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["addition", "algebra", "angle", "area", "arithmetic", "absolute value", "asymptote", "axiom"], "putting numbers together"),
+      B: entry(["binary", "bisect", "base", "bracket", "binomial"], "a number system with two digits"),
+      C: entry(["circle", "calculus", "coefficient", "chord", "circumference", "combination", "congruent", "cosine"], "a perfectly round shape"),
+      D: entry(["division", "decimal", "derivative", "diameter", "diagonal", "denominator", "distribution", "domain"], "splitting into equal parts"),
+      E: entry(["equation", "exponent", "ellipse", "equilateral", "estimate", "even number", "eigenvalue"], "a statement that two amounts are equal"),
+      F: entry(["fraction", "function", "factor", "factorial", "fibonacci", "formula"], "a part of a whole"),
+      G: entry(["geometry", "graph", "gradient", "geometric series", "golden ratio", "group"], "the maths of shape and space"),
+      H: entry(["hypotenuse", "hexagon", "hyperbola", "histogram", "harmonic", "heptagon"], "the longest side of a right triangle"),
+      I: entry(["integer", "infinity", "inequality", "intersection", "integral", "imaginary number", "identity"], "a whole number"),
+      J: entry(["jacobian", "j-invariant", "joint variation"], "a matrix of partial derivatives"),
+      K: entry(["kite", "knot", "kurtosis", "kernel"], "a quadrilateral with two pairs of equal sides"),
+      L: entry(["line", "length", "logarithm", "limit", "linear", "locus", "least common multiple"], "a straight one-dimensional path"),
+      M: entry(["multiplication", "matrix", "median", "mode", "mean", "modulus", "monomial", "midpoint"], "repeated addition"),
+      N: entry(["number", "numerator", "negative", "natural number", "normal distribution", "nonagon", "node"], "a value used for counting or measuring"),
+      O: entry(["octagon", "oval", "odd number", "origin", "operator", "ordinate", "obtuse angle"], "an eight-sided shape"),
+      P: entry(["percentage", "perimeter", "prime number", "polynomial", "probability", "parallel", "perpendicular", "pi"], "a part per hundred"),
+      Q: entry(["quadratic", "quotient", "quadrilateral", "quartile", "quotient rule", "quadratic formula"], "an equation with a squared term"),
+      R: entry(["ratio", "radius", "rectangle", "remainder", "rhombus", "rotation", "real number", "range"], "a comparison of two quantities"),
+      S: entry(["subtraction", "square", "sum", "slope", "sphere", "sequence", "sine", "statistics", "symmetry"], "taking one amount from another"),
+      T: entry(["triangle", "tangent", "trapezoid", "theorem", "trigonometry", "translation", "tessellation", "tensor"], "a three-sided shape"),
+      U: entry(["union", "unit", "unknown", "uniform distribution"], "combining two sets"),
+      V: entry(["variable", "vector", "vertex", "volume", "venn diagram", "variance", "vertical"], "a letter standing in for a value"),
+      W: entry(["whole number", "width", "weighted average"], "a counting number with no fraction"),
+      X: entry(["x-axis", "x-intercept", "x-coordinate"], "the horizontal line on a graph"),
+      Y: entry(["y-axis", "y-intercept", "y-coordinate"], "the vertical line on a graph"),
+      Z: entry(["zero", "z-score", "zeno's paradox"], "the number for nothing"),
+    }
+  },
+  {
+    id: "chess",
+    title: "Chess",
+    subtitle: "Pieces, openings, tactics and the rules of the board.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["attack", "arbiter", "adjudication", "algebraic notation", "anastasia's mate", "arabian mate", "advantage", "armageddon", "active"], "a move that threatens capture"),
+      B: entry(["bishop", "blunder", "blitz", "back rank", "blockade", "bullet", "bongcloud", "brilliancy"], "a piece or a fast time control"),
+      C: entry(["check", "checkmate", "castle", "castling", "capture", "center", "clock", "combination", "counterplay", "caro-kann", "catalan"], "a rule of the game or a board feature"),
+      D: entry(["draw", "diagonal", "development", "double check", "discovered attack", "decoy", "deflection", "d-file", "danish gambit", "dutch defense"], "a result, or an attack that hides"),
+      E: entry(["endgame", "en passant", "exchange", "evaluation", "english opening", "e-file", "e4", "elo", "en prise"], "a phase, a move type or a rating"),
+      F: entry(["fork", "fianchetto", "file", "fortress", "flag", "fifty-move rule", "fried liver attack", "four knights game", "f-pawn"], "a tactic or an opening idea"),
+      G: entry(["gambit", "grandmaster", "greek gift sacrifice", "grob", "good bishop", "g-file"], "an opening or a titled player"),
+      H: entry(["hanging piece", "half-open file", "hole", "hypermodern", "helpmate", "hippopotamus"], "a pawn-structure idea or a mating help"),
+      I: entry(["initiative", "international master", "isolated pawn", "indian defense", "italian game", "illegal move", "interference"], "a plan or a national school"),
+      J: entry(["j'adoube", "janisch gambit", "judit polgar"], "a phrase said at the board"),
+      K: entry(["king", "knight", "kingside", "king's gambit", "king's indian", "kibitz", "karpov", "kasparov", "knight fork", "k-file"], "the most important piece"),
+      L: entry(["legal move", "light-square bishop", "liquidation", "lucena position", "lolli attack", "long castle", "leaper", "lasker"], "an endgame position or a move law"),
+      M: entry(["mate", "middlegame", "minor piece", "morphy", "maroczy bind", "morra gambit", "mikhail tal", "match"], "a result or a famous player"),
+      N: entry(["notation", "nimzo-indian", "najdorf", "novelty", "null move"], "an opening system or a written note"),
+      O: entry(["opening", "outpost", "opposition", "overextension", "open file", "open game"], "a first phase or a strong square"),
+      P: entry(["pawn", "pin", "promotion", "passed pawn", "perpetual check", "philidor", "pirc", "prophylaxis", "puzzle", "petrosian"], "a chessman or a rule about repeating"),
+      Q: entry(["queen", "queenside", "queen's gambit", "queen's indian", "queening", "queen sacrifice", "quiescence"], "the strongest piece"),
+      R: entry(["rook", "resignation", "rank", "rapid", "ruy lopez", "rook lift", "retrograde analysis", "romantic chess"], "a piece or a way to end"),
+      S: entry(["stalemate", "skewer", "sacrifice", "sicilian", "scotch", "scholar's mate", "smothered mate", "simultaneous", "stonewall"], "a tactic or a national opening"),
+      T: entry(["tactic", "tempo", "transposition", "threefold repetition", "touch move", "tal", "traxler", "trompowsky", "tension"], "a move idea or a repeat rule"),
+      U: entry(["underpromotion", "uscf", "uncastled", "unzicker"], "a promotion choice or an official body"),
+      V: entry(["variation", "vienna game", "vancura", "vidmar"], "a line of analysis"),
+      W: entry(["win", "weak square", "winawer", "world championship", "wesley so"], "a result or a famous event"),
+      X: entry(["x-ray", "x-ray attack", "xie jun"], "a tactic that strikes through a piece"),
+      Y: entry(["yugoslav attack", "yates", "yusupov"], "a sharp system or a grandmaster"),
+      Z: entry(["zugzwang", "zwischenzug", "zaitsev", "zurich 1953"], "a forced position or a famous tournament"),
+    }
+  },
+  {
+    id: "ap-sciences",
+    title: "AP sciences",
+    subtitle: "AP biology, chemistry, physics and environmental science vocabulary.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["atom", "acceleration", "allele", "acid", "amino acid", "atp", "adaptation", "amplitude", "anode", "aquifer", "abiotic"], "the smallest unit of an element"),
+      B: entry(["bond", "base", "biodiversity", "biome", "binary fission", "boiling point", "buoyancy", "buffer", "bohr model"], "a link between atoms, or a ph word"),
+      C: entry(["cell", "chemistry", "catalyst", "chromosome", "compound", "concentration", "covalent bond", "cytoplasm", "convection", "conservation of energy", "carrying capacity", "calorie", "capillary", "charge"], "the unit of life"),
+      D: entry(["dna", "diffusion", "density", "displacement", "dissolve", "dominant", "decomposer", "decay", "dilution", "doppler effect", "diffraction", "denaturation"], "the molecule of heredity"),
+      E: entry(["energy", "ecosystem", "enzyme", "electron", "element", "equilibrium", "evolution", "entropy", "endothermic", "exothermic", "electromagnetic wave", "emission", "ecology"], "the capacity to do work"),
+      F: entry(["force", "friction", "fission", "fusion", "fermentation", "frequency", "fatty acid", "food chain", "freezing point", "fossil fuel", "fluorescence"], "a push or pull"),
+      G: entry(["gene", "gravity", "glucose", "gas", "genotype", "gamete", "greenhouse effect", "glycolysis", "geothermal", "groundwater", "gradient"], "a unit of inheritance"),
+      H: entry(["heat", "hypothesis", "homeostasis", "hormone", "habitat", "half-life", "herbivore", "hydrogen bond", "heredity", "humidity", "heterotroph", "hertz"], "thermal energy in transit"),
+      I: entry(["ion", "inertia", "isotope", "immune system", "ionic bond", "insulation", "invasive species", "infrared", "impulse", "induction", "isotonic"], "a charged atom"),
+      J: entry(["joule", "j-curve", "james watson"], "a unit of energy, or a growth shape"),
+      K: entry(["kinetic energy", "kelvin", "kingdom", "k-strategist", "kilowatt", "karyotype", "krebs cycle"], "motion energy, or a taxonomic rank"),
+      L: entry(["light", "law of conservation", "lipid", "lithosphere", "lysosome", "latent heat", "larva", "lithium", "luminosity"], "visible radiation"),
+      M: entry(["molecule", "mitosis", "mass", "meiosis", "momentum", "mutation", "metabolism", "membrane", "mole", "molarity", "mixture", "magnetic field", "mitochondrion"], "atoms joined together"),
+      N: entry(["nucleus", "neuron", "neutron", "nitrogen", "natural selection", "newton", "nucleotide", "niche", "nonrenewable", "nucleic acid", "nutrient"], "the control centre of a cell"),
+      O: entry(["orbit", "osmosis", "organelle", "oxidation", "ozone", "organism", "omnivore", "ohm", "osmolarity"], "a path around a body"),
+      P: entry(["protein", "photosynthesis", "proton", "potential energy", "ph", "population", "predator", "pressure", "pendulum", "periodic table", "pollutant", "parasite", "phenotype", "pigment"], "a chain of amino acids"),
+      Q: entry(["quantum", "quark", "quaternary consumer"], "a discrete packet, or a top predator"),
+      R: entry(["reaction", "respiration", "radiation", "refraction", "recessive", "reactant", "reproduction", "renewable", "ribosome", "resistor", "runoff", "rna"], "a chemical change"),
+      S: entry(["species", "solution", "solute", "solvent", "speed", "sublimation", "symbiosis", "succession", "solar energy", "suspension", "saturated", "seismic"], "a group that can interbreed"),
+      T: entry(["temperature", "tissue", "trophic level", "titration", "transpiration", "translation", "thermodynamics", "tundra", "toxin", "turbine"], "a measure of heat"),
+      U: entry(["ultraviolet", "unicellular", "unsaturated", "urea", "uranium", "upwelling"], "beyond violet in the spectrum"),
+      V: entry(["velocity", "voltage", "vector", "vacuole", "virus", "vaporization", "valence electron", "variation", "viscosity", "volcano"], "speed in a direction"),
+      W: entry(["wave", "watt", "water cycle", "work", "wavelength", "weight", "weathering", "watershed", "wetland"], "a travelling disturbance"),
+      X: entry(["xylem", "x-ray", "xenon", "xeric", "x-chromosome"], "a water-carrying plant tissue"),
+      Y: entry(["yeast", "y chromosome", "yield", "young's modulus"], "a fungus used in baking"),
+      Z: entry(["zygote", "zooplankton", "zeolite", "zinc", "zwitterion"], "a fertilised egg"),
+    }
+  },
+  {
+    id: "ap-math",
+    title: "AP math and computer science",
+    subtitle: "AP calculus, statistics and computer science vocabulary.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["angle", "absolute value", "algorithm", "antiderivative", "asymptote", "array", "average rate of change", "adjacency matrix"], "a shape idea or a procedure"),
+      B: entry(["binary", "binomial", "boolean", "bounded", "base case", "bayes theorem", "boxplot", "big-o notation"], "base two, or a two-term expression"),
+      C: entry(["calculus", "chain rule", "continuity", "critical point", "concavity", "combination", "compiler", "confidence interval", "correlation", "complex number", "cosine", "convergence"], "a course, or a rule you apply"),
+      D: entry(["derivative", "domain", "divergence", "discrete", "data structure", "distribution", "dot product", "determinant", "debug", "dependent variable"], "a rate of change or an input set"),
+      E: entry(["equation", "exponent", "expected value", "epsilon-delta", "euler's method", "even function", "event", "extrapolation", "encryption", "edge"], "something with two sides"),
+      F: entry(["function", "factorial", "fraction", "frequency", "fibonacci", "for loop", "floating point", "fundamental theorem of calculus", "feasible region"], "a machine that maps inputs"),
+      G: entry(["graph", "gradient", "geometric series", "gaussian", "graph theory", "greatest integer function", "growth rate"], "points plotted, or a slope vector"),
+      H: entry(["hypothesis", "histogram", "horizontal asymptote", "heap", "hexadecimal", "harmonic series", "hyperbola", "half-life"], "a claim you test"),
+      I: entry(["integral", "infinity", "identity", "imaginary number", "independent variable", "inference", "iteration", "input", "if statement", "interpolation", "index", "integral test"], "an area under a curve"),
+      J: entry(["java", "jump discontinuity", "joint probability"], "a language, a broken graph, or two events at once"),
+      K: entry(["kite", "key", "kurtosis", "knapsack problem"], "a four-sided shape, or a lookup handle"),
+      L: entry(["limit", "logarithm", "linear regression", "loop", "list", "least squares", "l'hopital's rule", "local maximum", "length"], "a value a sequence approaches"),
+      M: entry(["matrix", "mean", "median", "mode", "maximum", "minimum", "modulo", "mapping", "monte carlo", "memory"], "a grid of numbers, or a centre"),
+      N: entry(["numerator", "null hypothesis", "normal distribution", "natural log", "newton's method", "node", "nested loop", "nth term"], "the top of a fraction, or a claim of no effect"),
+      O: entry(["outlier", "optimization", "order of operations", "odd function", "output", "object", "operator", "overflow"], "a point far from the rest"),
+      P: entry(["probability", "polynomial", "permutation", "parabola", "p-value", "population", "parameter", "pointer", "pseudocode", "prime", "pi"], "a chance, or a many-term expression"),
+      Q: entry(["quadratic", "quotient rule", "quartile", "quicksort", "queue"], "a degree-two expression"),
+      R: entry(["range", "ratio", "rational function", "recursion", "regression", "remainder", "riemann sum", "root", "radius", "runtime"], "output values, or a comparison of two amounts"),
+      S: entry(["sum", "slope", "sequence", "series", "standard deviation", "substitution", "sample", "scatterplot", "sine", "stack", "string", "subset", "sigma"], "an addition, or a rise over run"),
+      T: entry(["tangent", "theorem", "trigonometry", "t-test", "transformation", "tree", "tuple", "trace", "trapezoidal rule", "term", "translation"], "a line touching a curve"),
+      U: entry(["union", "undefined", "uniform distribution", "unit vector", "unbiased estimator", "unary"], "everything in either set"),
+      V: entry(["variable", "vertex", "vector", "variance", "volume", "velocity", "void", "validation"], "a letter standing for a number"),
+      W: entry(["weight", "whole number", "while loop", "weighted mean"], "an importance, or a counting number"),
+      X: entry(["x-axis", "x-intercept", "x-coordinate", "xor"], "the horizontal reference line"),
+      Y: entry(["y-axis", "y-intercept", "y-coordinate", "yield"], "the vertical reference line"),
+      Z: entry(["zero", "z-score", "zero matrix", "zero vector", "zip"], "nothing, or a standardised value"),
+    }
+  },
+  {
+    id: "ap-social-studies",
+    title: "AP social studies",
+    subtitle: "AP history, government, economics, psychology and geography vocabulary.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["absolutism", "alliance", "aristocracy", "artifact", "assimilation", "autocracy"], "rule by one monarch with no limits"),
+      B: entry(["barter", "bourgeoisie", "bureaucracy", "birth rate", "bloc", "bias"], "trade without money"),
+      C: entry(["capitalism", "caste", "census", "citizen", "colony", "communism", "culture"], "private ownership of production"),
+      D: entry(["democracy", "dictatorship", "diffusion", "deficit", "diaspora", "demand"], "rule by the people"),
+      E: entry(["embargo", "emigration", "empire", "entrepreneur", "executive", "ethnocentrism"], "a ban on trade with a country"),
+      F: entry(["fascism", "feudalism", "federalism", "fertility rate", "filibuster", "frontier"], "extreme nationalist rule by a dictator"),
+      G: entry(["genocide", "gerrymandering", "globalization", "gdp", "government", "guild"], "the deliberate destruction of a people"),
+      H: entry(["hierarchy", "hemisphere", "hegemony", "hinterland", "hunter-gatherer", "habeas corpus"], "a ranking of power or status"),
+      I: entry(["imperialism", "inflation", "incumbent", "industrialization", "interest group", "ideology"], "one country ruling another"),
+      J: entry(["judicial review", "junta", "jurisdiction", "jury", "jingoism"], "a court striking down a law"),
+      K: entry(["keynesian", "kinship", "kowtow", "khanate", "kleptocracy"], "spending to pull an economy out of a slump"),
+      L: entry(["legislature", "liberalism", "lobbyist", "laissez-faire", "latitude", "landlord"], "the body that writes laws"),
+      M: entry(["monarchy", "market", "migration", "monopoly", "mandate", "mercantilism"], "rule by a king or queen"),
+      N: entry(["nationalism", "neolithic", "nomad", "nuclear family", "nonviolent resistance", "nato"], "loyalty to a nation above all"),
+      O: entry(["oligarchy", "ostracism", "opportunity cost", "outsourcing", "oligopoly"], "rule by a small group"),
+      P: entry(["parliament", "propaganda", "proletariat", "primary source", "plateau", "pandemic"], "a law-making assembly"),
+      Q: entry(["quota", "questionnaire", "quorum", "quartering", "quaternary sector"], "a fixed share or limit"),
+      R: entry(["republic", "recession", "referendum", "renaissance", "reform", "rural"], "a state with an elected head"),
+      S: entry(["socialism", "suffrage", "supply", "sovereignty", "segregation", "surplus"], "public ownership of production"),
+      T: entry(["tariff", "theocracy", "totalitarianism", "treaty", "territory", "tertiary sector"], "a tax on imports"),
+      U: entry(["urbanization", "unemployment", "unicameral", "union", "utilitarianism"], "growth of cities"),
+      V: entry(["veto", "vassal", "vernacular", "vertical integration", "voter turnout"], "a power to block a law"),
+      W: entry(["welfare", "worldview", "westward expansion", "wage", "watershed"], "state help for people in need"),
+      X: entry(["xenophobia", "xenocentrism", "xiongnu", "xyz affair"], "fear of foreigners"),
+      Y: entry(["yuan", "yellow journalism", "yield", "yurt"], "the Chinese currency"),
+      Z: entry(["ziggurat", "zollverein", "zoning", "zero-sum"], "a stepped temple tower"),
+    }
+  },
+  {
+    id: "ap-english",
+    title: "AP English",
+    subtitle: "AP language, literature, seminar and research vocabulary.",
+    freeSkipLetters: ["X"],
+    letters: {
+      A: entry(["allegory", "alliteration", "allusion", "anaphora", "asyndeton", "apostrophe"], "a story with a second meaning"),
+      B: entry(["ballad", "bildungsroman", "blank verse", "bathos"], "a song-like narrative poem"),
+      C: entry(["caesura", "chiasmus", "climax", "connotation", "couplet", "characterization"], "a pause inside a line of verse"),
+      D: entry(["denotation", "diction", "dramatic irony", "denouement", "dialogue"], "a word's literal meaning"),
+      E: entry(["elegy", "epic", "epithet", "ethos", "euphemism", "exposition"], "a poem mourning the dead"),
+      F: entry(["fable", "falling action", "foil", "foreshadowing", "free verse"], "a short tale with a moral"),
+      G: entry(["genre", "gothic", "grotesque", "generalization"], "a category of writing"),
+      H: entry(["hyperbole", "hamartia", "heroic couplet", "hubris", "hypotaxis"], "deliberate exaggeration"),
+      I: entry(["imagery", "irony", "iambic pentameter", "inference", "invective"], "language that appeals to the senses"),
+      J: entry(["juxtaposition", "jargon", "jeremiad"], "two things placed side by side to compare"),
+      K: entry(["kenning", "kairos", "katharsis"], "a compressed poetic compound name"),
+      L: entry(["litotes", "lyric", "logos", "line break", "lament"], "understatement by denying the opposite"),
+      M: entry(["metaphor", "metonymy", "malapropism", "mood", "motif"], "saying one thing is another"),
+      N: entry(["narrative", "narrator", "naturalism", "nemesis", "non sequitur"], "a told account of events"),
+      O: entry(["ode", "onomatopoeia", "oxymoron", "omniscient", "octave"], "a poem praising something"),
+      P: entry(["paradox", "parallelism", "pathos", "personification", "pun", "prose"], "a statement that contradicts itself"),
+      Q: entry(["quatrain", "quotation", "quest narrative", "quip"], "a four-line stanza"),
+      R: entry(["rhyme", "rhetoric", "rising action", "refrain", "resolution"], "matching sounds at line ends"),
+      S: entry(["satire", "simile", "soliloquy", "sonnet", "syllogism", "stanza"], "mockery used to expose folly"),
+      T: entry(["theme", "tone", "tragedy", "trope", "thesis"], "the idea a work keeps returning to"),
+      U: entry(["understatement", "utopia", "unreliable narrator", "universality"], "saying less than the truth"),
+      V: entry(["verse", "villanelle", "voice", "verisimilitude", "vignette"], "a line or stanza of poetry"),
+      W: entry(["wit", "worldview", "wordplay", "warrant"], "clever verbal humour"),
+      X: { accepted: [], nudge: null, hint: "no rhetorical or literary term begins with X", reveal: null },
+      Y: entry(["yarn", "yellowback", "young adult"], "a long rambling story"),
+      Z: entry(["zeugma", "zeitgeist", "zine", "zarzuela"], "one verb yoked to two unlike objects"),
+    }
+  },
+  {
+    id: "ap-arts",
+    title: "AP arts",
+    subtitle: "AP art history, music theory and studio art vocabulary.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["acrylic", "allegory", "altarpiece", "aria", "asymmetry", "avant-garde"], "a fast-drying plastic paint"),
+      B: entry(["baroque", "basso continuo", "brushstroke", "bronze", "bass clef"], "the ornate style after the Renaissance"),
+      C: entry(["chiaroscuro", "contrapposto", "cadence", "canvas", "collage", "counterpoint"], "strong light and shadow in a painting"),
+      D: entry(["dada", "dynamics", "diptych", "drypoint", "dissonance"], "the anti-art movement of the 1910s"),
+      E: entry(["engraving", "etching", "ensemble", "expressionism", "enamel"], "a print cut into metal"),
+      F: entry(["fresco", "frieze", "fugue", "foreshortening", "form"], "painting on wet plaster"),
+      G: entry(["gouache", "gesso", "glazing", "genre painting", "gregorian chant"], "opaque watercolour"),
+      H: entry(["harmony", "hue", "hatching", "hieroglyph", "high relief"], "notes sounded together pleasingly"),
+      I: entry(["impasto", "impressionism", "intaglio", "interval", "iconography"], "thick paint laid on with a brush"),
+      J: entry(["jazz", "juxtaposition", "jamb"], "improvised American music"),
+      K: entry(["key signature", "kiln", "kitsch", "kinetic art"], "the sharps or flats at the start of a stave"),
+      L: entry(["landscape", "lithography", "line", "libretto"], "a picture of scenery"),
+      M: entry(["mosaic", "mural", "mezzo-soprano", "modulation", "medium"], "a picture made of small tiles"),
+      N: entry(["neoclassicism", "notation", "naturalism", "negative space"], "the cool revival of Greek and Roman form"),
+      O: entry(["orchestra", "oil paint", "octave", "ornament", "op art"], "the full body of players"),
+      P: entry(["palette", "perspective", "polyphony", "portrait", "pentimento"], "the board a painter mixes on"),
+      Q: entry(["quartet", "quarter note", "quaver", "quintet"], "a piece for four players"),
+      R: entry(["renaissance", "relief", "rhythm", "rococo", "readymade"], "the rebirth of classical art"),
+      S: entry(["sculpture", "sonata", "symphony", "sfumato", "staccato", "still life"], "three-dimensional art you can walk round"),
+      T: entry(["tempera", "tessera", "timbre", "triptych", "treble clef"], "pigment bound with egg yolk"),
+      U: entry(["unity", "ukiyo-e", "unison", "undertone"], "the sense that a work holds together"),
+      V: entry(["varnish", "violin", "vernissage", "value", "vault"], "the clear coat over a finished painting"),
+      W: entry(["watercolor", "woodcut", "wash", "whole note"], "paint thinned with water"),
+      X: entry(["xylophone", "x-radiograph", "x-ray fluorescence"], "a struck instrument with wooden bars"),
+      Y: entry(["yellow ochre", "yodel", "yuzen"], "an earth pigment"),
+      Z: entry(["zellige", "zither", "ziggurat"], "Moroccan cut-tile mosaic"),
+    }
+  },
+
 ];
+
+/* ============================================================================
+   UNPATCHED METHODS — the loophole layer.
+   Deliberate, playful loopholes: cheap guesses that sometimes work even though
+   the answer is not a normal entry. Guessing is part of the fun, so they are
+   features, not bugs — but every one of them obeys five rules:
+
+   1. Letter-locked. A method helps one letter or a small set of letters, never
+      the whole grid.
+   2. A gamble. Each method succeeds sometimes, not always: a shell needs a base
+      the category really accepts, a name has to be a name, a place has to be a
+      place. Nothing here accepts an arbitrary word.
+   3. Discoverable. Nothing in the normal UI explains a method. Players find it
+      by trying; the Codex records it after it has worked once.
+   4. Collectible. The first success is stamped and recorded in the Methods
+      Codex; later successes are quieter.
+   5. Separate and measured. The layer lives apart from core validation, runs
+      only after core has rejected an answer, and never changes a core result.
+      tools/verify.mjs measures it (LH goals) instead of trusting it.
+
+   The registry is data/loopholes.json; this copy is embedded so the shipped
+   game stays one self-contained file. tools/check.mjs fails if the two drift.
+   ========================================================================== */
+const LOOPHOLES = Object.freeze({
+    "version": "lh-2",
+    "updated": "2026-12-08",
+    "changes": [
+      "lh-2 adds codexDescription copy for the Methods Codex; no rule or parameter changed since lh-1"
+    ],
+    "note": "Unpatched methods: deliberate, letter-locked loopholes beside core validation. Design rules live in docs/UNPATCHED_METHODS.md and at the top of the engine block in atoz.html. This file is the source of truth; atoz.html embeds the same object and tools/check.mjs refuses a drift. Bump version whenever a method or its parameters change — a run records the version it was played under.",
+    "families": {
+      "characters": [
+        "screen",
+        "literature",
+        "mythology"
+      ],
+      "food": [
+        "foods",
+        "desserts",
+        "drinks",
+        "produce"
+      ],
+      "creatures": [
+        "animals",
+        "birds",
+        "sealife",
+        "insects",
+        "plants"
+      ],
+      "places": [
+        "countries"
+      ],
+      "titles": [
+        "screen",
+        "literature"
+      ]
+    },
+    "methods": [
+      {
+        "id": "james",
+        "displayName": "First-Name Drop",
+        "codexHint": "Even a background extra has a first name.",
+        "codexDescription": "A common first name standing in for a character. Any letter, in Film and TV, Books or Mythology, as long as the name is one the game knows.",
+        "type": "namePattern",
+        "categories": [],
+        "families": [
+          "characters"
+        ],
+        "letters": "*",
+        "params": {
+          "maxWords": 3,
+          "confidence": 0.6,
+          "names": [
+            "aaron",
+            "abigail",
+            "adam",
+            "adrian",
+            "aiden",
+            "alice",
+            "amelia",
+            "amy",
+            "andrew",
+            "anna",
+            "anthony",
+            "arthur",
+            "audrey",
+            "ava",
+            "barbara",
+            "ben",
+            "benjamin",
+            "betty",
+            "blake",
+            "brandon",
+            "brian",
+            "brooke",
+            "bruce",
+            "bryan",
+            "caleb",
+            "cameron",
+            "carl",
+            "carlos",
+            "carol",
+            "caroline",
+            "catherine",
+            "charles",
+            "charlie",
+            "charlotte",
+            "chloe",
+            "chris",
+            "christopher",
+            "claire",
+            "colin",
+            "connor",
+            "craig",
+            "cynthia",
+            "daisy",
+            "daniel",
+            "daniela",
+            "david",
+            "dean",
+            "deborah",
+            "dennis",
+            "derek",
+            "diana",
+            "diane",
+            "dominic",
+            "donald",
+            "donna",
+            "dorothy",
+            "douglas",
+            "dylan",
+            "edward",
+            "eleanor",
+            "elijah",
+            "elizabeth",
+            "ella",
+            "ellen",
+            "emily",
+            "emma",
+            "eric",
+            "ethan",
+            "eugene",
+            "eva",
+            "evan",
+            "evelyn",
+            "fatima",
+            "felix",
+            "fiona",
+            "frances",
+            "frank",
+            "fred",
+            "frederick",
+            "gabriel",
+            "gail",
+            "gary",
+            "gavin",
+            "george",
+            "gerald",
+            "gloria",
+            "gordon",
+            "grace",
+            "graham",
+            "greg",
+            "gregory",
+            "gwen",
+            "hannah",
+            "harold",
+            "harry",
+            "harvey",
+            "hazel",
+            "heather",
+            "helen",
+            "henry",
+            "holly",
+            "howard",
+            "hugh",
+            "ian",
+            "ibrahim",
+            "imogen",
+            "irene",
+            "isaac",
+            "isabel",
+            "isabella",
+            "ivan",
+            "jack",
+            "jacob",
+            "james",
+            "jamie",
+            "jane",
+            "janet",
+            "jason",
+            "jasper",
+            "jay",
+            "jeff",
+            "jeffrey",
+            "jennifer",
+            "jenny",
+            "jeremy",
+            "jesse",
+            "jessica",
+            "jill",
+            "jim",
+            "joan",
+            "joe",
+            "joel",
+            "john",
+            "jonathan",
+            "jordan",
+            "jose",
+            "joseph",
+            "josh",
+            "joshua",
+            "joyce",
+            "juan",
+            "judith",
+            "judy",
+            "julia",
+            "julian",
+            "julie",
+            "justin",
+            "karen",
+            "kate",
+            "katherine",
+            "kathleen",
+            "katie",
+            "keith",
+            "kelly",
+            "ken",
+            "kenneth",
+            "kevin",
+            "kim",
+            "kirsty",
+            "kyle",
+            "laura",
+            "lauren",
+            "lee",
+            "leo",
+            "leon",
+            "leslie",
+            "lewis",
+            "liam",
+            "lily",
+            "linda",
+            "lisa",
+            "logan",
+            "louis",
+            "louise",
+            "lucas",
+            "lucy",
+            "luke",
+            "lydia",
+            "madeline",
+            "malcolm",
+            "marcus",
+            "margaret",
+            "maria",
+            "mark",
+            "martin",
+            "mary",
+            "mason",
+            "matthew",
+            "max",
+            "megan",
+            "melanie",
+            "melissa",
+            "michael",
+            "michelle",
+            "mike",
+            "molly",
+            "monica",
+            "morgan",
+            "nancy",
+            "naomi",
+            "natalie",
+            "nathan",
+            "neil",
+            "nicholas",
+            "nicola",
+            "nicole",
+            "nigel",
+            "noah",
+            "nora",
+            "norman",
+            "olga",
+            "oliver",
+            "olivia",
+            "oscar",
+            "owen",
+            "pamela",
+            "patricia",
+            "patrick",
+            "paul",
+            "paula",
+            "peter",
+            "philip",
+            "phoebe",
+            "polly",
+            "quentin",
+            "queenie",
+            "rachel",
+            "ralph",
+            "randy",
+            "raymond",
+            "rebecca",
+            "richard",
+            "rita",
+            "rob",
+            "robert",
+            "roger",
+            "ronald",
+            "rose",
+            "ross",
+            "ruby",
+            "russell",
+            "ruth",
+            "ryan",
+            "samantha",
+            "samuel",
+            "sandra",
+            "sarah",
+            "scott",
+            "sean",
+            "sebastian",
+            "sharon",
+            "sheila",
+            "shirley",
+            "simon",
+            "sophie",
+            "spencer",
+            "stanley",
+            "stephanie",
+            "stephen",
+            "steve",
+            "steven",
+            "stuart",
+            "susan",
+            "sydney",
+            "tamara",
+            "tara",
+            "taylor",
+            "ted",
+            "teresa",
+            "terry",
+            "thelma",
+            "thomas",
+            "tim",
+            "timothy",
+            "tina",
+            "toby",
+            "todd",
+            "tom",
+            "tommy",
+            "tony",
+            "tracy",
+            "trevor",
+            "tyler",
+            "uma",
+            "ursula",
+            "valerie",
+            "vanessa",
+            "vera",
+            "vernon",
+            "victor",
+            "victoria",
+            "vincent",
+            "violet",
+            "virginia",
+            "vivian",
+            "walter",
+            "warren",
+            "wayne",
+            "wendy",
+            "wesley",
+            "wilfred",
+            "william",
+            "willow",
+            "xander",
+            "xavier",
+            "yasmin",
+            "yolanda",
+            "yvonne",
+            "yusuf",
+            "zachary",
+            "zane",
+            "zara",
+            "zelda",
+            "zoe"
+          ]
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "Answer is 1-3 alphabetic words whose first word is a common first name (US/UK), and that name starts with the chosen letter. It is a gamble: the name has to belong to a character the player has in mind, but the game cannot know which one, so it accepts the shape. Only the characters family (Film and TV, Books, Mythology) knows people."
+      },
+      {
+        "id": "regionalAdjective",
+        "displayName": "Passport Dish",
+        "codexHint": "Some dishes wear a passport.",
+        "codexDescription": "A nationality plus something the category already accepts: chinese cabbage, french bread, african elephant.",
+        "type": "prefixShell",
+        "categories": [],
+        "families": [
+          "food",
+          "creatures"
+        ],
+        "letters": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "P",
+          "R",
+          "S",
+          "T",
+          "V",
+          "W"
+        ],
+        "params": {
+          "knownBase": "answer",
+          "confidence": 0.55,
+          "prefixes": [
+            "african",
+            "american",
+            "argentinian",
+            "australian",
+            "austrian",
+            "belgian",
+            "brazilian",
+            "british",
+            "canadian",
+            "caribbean",
+            "chinese",
+            "cuban",
+            "danish",
+            "dutch",
+            "egyptian",
+            "english",
+            "ethiopian",
+            "filipino",
+            "french",
+            "german",
+            "greek",
+            "indian",
+            "indonesian",
+            "irish",
+            "israeli",
+            "italian",
+            "jamaican",
+            "japanese",
+            "korean",
+            "lebanese",
+            "malaysian",
+            "mediterranean",
+            "mexican",
+            "middle eastern",
+            "moroccan",
+            "nigerian",
+            "peruvian",
+            "polish",
+            "portuguese",
+            "russian",
+            "scandinavian",
+            "scottish",
+            "sicilian",
+            "spanish",
+            "swedish",
+            "swiss",
+            "thai",
+            "tibetan",
+            "turkish",
+            "vietnamese",
+            "welsh"
+          ]
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "A nationality or region plus a base that is already an accepted answer somewhere in the same category: \"chinese cabbage\", \"french bread\", \"african elephant\". The brief asks only for a non-empty alphabetic second word; requiring a known base is the anti-cheat tightening that keeps \"chinese banana\" out while still rewarding a real compound. \"middle eastern\" is the only two-word prefix."
+      },
+      {
+        "id": "newPlace",
+        "displayName": "Found a Place",
+        "codexHint": "Add a word to a place and it becomes another.",
+        "codexDescription": "New, Saint, Mount, Lake or Fort plus a real place word: new guinea, mount lebanon, lake chad.",
+        "type": "prefixShell",
+        "categories": [],
+        "families": [
+          "places"
+        ],
+        "letters": [
+          "N",
+          "S",
+          "M",
+          "L",
+          "F"
+        ],
+        "params": {
+          "knownBase": "list",
+          "confidence": 0.5,
+          "prefixes": [
+            "new",
+            "saint",
+            "st",
+            "mount",
+            "mt",
+            "lake",
+            "fort"
+          ],
+          "bases": [
+            "york",
+            "delhi",
+            "orleans",
+            "zealand",
+            "guinea",
+            "lebanon",
+            "chad",
+            "mexico",
+            "england",
+            "jersey",
+            "hampshire",
+            "scotland",
+            "ireland",
+            "haven",
+            "london",
+            "lynn",
+            "castle",
+            "berlin",
+            "braunfels",
+            "paltz",
+            "rochelle",
+            "smyrna",
+            "windsor",
+            "brighton",
+            "westminster",
+            "plymouth",
+            "boston",
+            "paris",
+            "madrid",
+            "bern",
+            "iberia",
+            "ulm",
+            "hope",
+            "everest",
+            "fuji",
+            "kilimanjaro",
+            "olympus",
+            "sinai",
+            "etna",
+            "vesuvius",
+            "rushmore",
+            "blanc",
+            "whitney",
+            "rainier",
+            "hood",
+            "denali",
+            "elbrus",
+            "ararat",
+            "vernon",
+            "cook",
+            "doom",
+            "ida",
+            "parnassus",
+            "athos",
+            "victoria",
+            "superior",
+            "michigan",
+            "huron",
+            "erie",
+            "ontario",
+            "baikal",
+            "tanganyika",
+            "malawi",
+            "geneva",
+            "como",
+            "garda",
+            "constance",
+            "tahoe",
+            "mead",
+            "powell",
+            "placid",
+            "grande",
+            "titicaca",
+            "nicaragua",
+            "albert",
+            "edward",
+            "george",
+            "worth",
+            "knox",
+            "lauderdale",
+            "meyers",
+            "myers",
+            "dix",
+            "lee",
+            "bragg",
+            "benning",
+            "campbell",
+            "riley",
+            "stewart",
+            "jackson",
+            "gibson",
+            "sumter",
+            "ticonderoga",
+            "william",
+            "williams",
+            "nelson",
+            "nassau",
+            "louis",
+            "paul",
+            "petersburg",
+            "tropez",
+            "moritz",
+            "lucia",
+            "kitts",
+            "vincent",
+            "helena",
+            "john",
+            "johns",
+            "andrews",
+            "david",
+            "denis",
+            "etienne",
+            "malo",
+            "remy",
+            "croix",
+            "thomas",
+            "barts",
+            "barths",
+            "martin",
+            "pierre",
+            "michel"
+          ]
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "New / Saint / St / Mount / Mt / Lake / Fort plus a base whose full answer is an accepted answer in the same category, or a base from the shipped gazetteer of real place words: \"new guinea\", \"lake chad\", \"mount lebanon\", \"saint tropez\". The gazetteer is the gamble: \"new banana\" stays rejected."
+      },
+      {
+        "id": "giantShell",
+        "displayName": "Bigger Animal",
+        "codexHint": "Big animals come in bigger words.",
+        "codexDescription": "A size word plus an animal the category already accepts. It only works because the animal does.",
+        "type": "prefixShell",
+        "categories": [],
+        "families": [
+          "creatures"
+        ],
+        "letters": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G",
+          "L",
+          "P"
+        ],
+        "params": {
+          "knownBase": "answer",
+          "confidence": 0.65,
+          "prefixes": [
+            "giant",
+            "common",
+            "lesser",
+            "pygmy",
+            "arctic",
+            "baby",
+            "little",
+            "great",
+            "dwarf"
+          ]
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "A size word plus a base that is itself an accepted creature: \"giant panda\" works only because \"panda\" is valid in that category. \"giant tractor\" does not. Sea lives in seaShell so the two never claim the same answer."
+      },
+      {
+        "id": "seaShell",
+        "displayName": "Sea Prefix",
+        "codexHint": "The sea has a prefix all its own.",
+        "codexDescription": "Sea, ocean, marine, deep sea or saltwater plus a creature the category already accepts.",
+        "type": "prefixShell",
+        "categories": [],
+        "families": [
+          "creatures"
+        ],
+        "letters": [
+          "D",
+          "M",
+          "O",
+          "S"
+        ],
+        "params": {
+          "knownBase": "answer",
+          "confidence": 0.65,
+          "prefixes": [
+            "sea",
+            "ocean",
+            "marine",
+            "deep sea",
+            "saltwater",
+            "salt water"
+          ]
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "Sea / ocean / marine / deep sea / saltwater plus a base that is already an accepted creature: \"sea lion\", \"ocean sunfish\", \"marine iguana\". Same known-base rule as giantShell."
+      },
+      {
+        "id": "honorific",
+        "displayName": "By Appointment",
+        "codexHint": "Titles do the introductions for you.",
+        "codexDescription": "A title plus a known name: mr jones, dr james, professor smith. The title supplies the letter.",
+        "type": "honorific",
+        "categories": [],
+        "families": [
+          "characters"
+        ],
+        "letters": [
+          "C",
+          "D",
+          "M",
+          "P"
+        ],
+        "params": {
+          "confidence": 0.6,
+          "titles": [
+            "mr",
+            "mrs",
+            "dr",
+            "captain",
+            "professor",
+            "prof"
+          ],
+          "surnames": [
+            "smith",
+            "jones",
+            "brown",
+            "taylor",
+            "wilson",
+            "davies",
+            "evans",
+            "thomas",
+            "johnson",
+            "roberts",
+            "walker",
+            "wright",
+            "robinson",
+            "thompson",
+            "white",
+            "hughes",
+            "edwards",
+            "green",
+            "hall",
+            "wood",
+            "harris",
+            "martin",
+            "jackson",
+            "clarke",
+            "turner",
+            "hill",
+            "scott",
+            "cooper",
+            "morris",
+            "ward",
+            "moore",
+            "clark",
+            "king",
+            "baker",
+            "harrison",
+            "morgan",
+            "allen",
+            "campbell",
+            "anderson",
+            "mitchell",
+            "phillips",
+            "patel",
+            "adams",
+            "watson",
+            "brooks",
+            "kelly",
+            "price",
+            "bennett",
+            "wood",
+            "barnes",
+            "ross",
+            "murray",
+            "powell",
+            "palmer",
+            "cook",
+            "bell",
+            "atkinson",
+            "lee",
+            "grant",
+            "owen",
+            "fleming",
+            "marsh",
+            "doyle",
+            "mccarthy",
+            "walsh",
+            "byrne",
+            "kennedy",
+            "lynch",
+            "quinn",
+            "reid",
+            "gray",
+            "hunter",
+            "simpson",
+            "ellis",
+            "boyd",
+            "fleming",
+            "gibson",
+            "miller",
+            "davis",
+            "garcia",
+            "rodriguez",
+            "martinez",
+            "lopez",
+            "gonzalez",
+            "perez",
+            "sanchez",
+            "ramirez",
+            "torres",
+            "flores",
+            "rivera",
+            "cruz",
+            "morales",
+            "nguyen",
+            "tran",
+            "le",
+            "pham",
+            "chen",
+            "wang",
+            "li",
+            "zhang",
+            "liu",
+            "yang",
+            "singh",
+            "kumar",
+            "sharma",
+            "gupta",
+            "kaur",
+            "ahmed",
+            "ali",
+            "hassan",
+            "hussain",
+            "ibrahim",
+            "mansour",
+            "okafor",
+            "adeyemi",
+            "mensah",
+            "moyo",
+            "dlamini"
+          ],
+          "names": [
+            "aaron",
+            "abigail",
+            "adam",
+            "adrian",
+            "aiden",
+            "alice",
+            "amelia",
+            "amy",
+            "andrew",
+            "anna",
+            "anthony",
+            "arthur",
+            "audrey",
+            "ava",
+            "ben",
+            "benjamin",
+            "betty",
+            "blake",
+            "brandon",
+            "brian",
+            "brooke",
+            "bruce",
+            "caleb",
+            "cameron",
+            "carl",
+            "carlos",
+            "carol",
+            "caroline",
+            "catherine",
+            "charles",
+            "charlie",
+            "charlotte",
+            "chloe",
+            "chris",
+            "christopher",
+            "claire",
+            "colin",
+            "connor",
+            "craig",
+            "cynthia",
+            "daisy",
+            "daniel",
+            "david",
+            "dean",
+            "deborah",
+            "dennis",
+            "derek",
+            "diana",
+            "diane",
+            "dominic",
+            "donald",
+            "donna",
+            "dorothy",
+            "douglas",
+            "dylan",
+            "edward",
+            "eleanor",
+            "elijah",
+            "elizabeth",
+            "ella",
+            "ellen",
+            "emily",
+            "emma",
+            "eric",
+            "ethan",
+            "eva",
+            "evan",
+            "evelyn",
+            "felix",
+            "fiona",
+            "frances",
+            "frank",
+            "fred",
+            "gabriel",
+            "gary",
+            "gavin",
+            "george",
+            "gerald",
+            "gloria",
+            "gordon",
+            "grace",
+            "graham",
+            "greg",
+            "hannah",
+            "harold",
+            "harry",
+            "harvey",
+            "hazel",
+            "heather",
+            "helen",
+            "henry",
+            "holly",
+            "howard",
+            "hugh",
+            "ian",
+            "isaac",
+            "isabel",
+            "isabella",
+            "ivan",
+            "jack",
+            "jacob",
+            "james",
+            "jamie",
+            "jane",
+            "janet",
+            "jason",
+            "jasper",
+            "jay",
+            "jeff",
+            "jennifer",
+            "jenny",
+            "jeremy",
+            "jesse",
+            "jessica",
+            "jill",
+            "jim",
+            "joan",
+            "joe",
+            "joel",
+            "john",
+            "jonathan",
+            "jordan",
+            "jose",
+            "joseph",
+            "josh",
+            "joshua",
+            "joyce",
+            "juan",
+            "judith",
+            "judy",
+            "julia",
+            "julian",
+            "julie",
+            "justin",
+            "karen",
+            "kate",
+            "katherine",
+            "katie",
+            "keith",
+            "kelly",
+            "ken",
+            "kenneth",
+            "kevin",
+            "kim",
+            "kyle",
+            "laura",
+            "lauren",
+            "lee",
+            "leo",
+            "leon",
+            "leslie",
+            "lewis",
+            "liam",
+            "lily",
+            "linda",
+            "lisa",
+            "logan",
+            "louis",
+            "louise",
+            "lucas",
+            "lucy",
+            "luke",
+            "lydia",
+            "malcolm",
+            "marcus",
+            "margaret",
+            "maria",
+            "mark",
+            "martin",
+            "mary",
+            "mason",
+            "matthew",
+            "max",
+            "megan",
+            "melanie",
+            "melissa",
+            "michael",
+            "michelle",
+            "mike",
+            "molly",
+            "monica",
+            "morgan",
+            "nancy",
+            "naomi",
+            "natalie",
+            "nathan",
+            "neil",
+            "nicholas",
+            "nicole",
+            "nigel",
+            "noah",
+            "nora",
+            "norman",
+            "oliver",
+            "olivia",
+            "oscar",
+            "owen",
+            "pamela",
+            "patricia",
+            "patrick",
+            "paul",
+            "paula",
+            "peter",
+            "philip",
+            "phoebe",
+            "polly",
+            "rachel",
+            "ralph",
+            "randy",
+            "raymond",
+            "rebecca",
+            "richard",
+            "rita",
+            "robert",
+            "roger",
+            "ronald",
+            "rose",
+            "ross",
+            "ruby",
+            "russell",
+            "ruth",
+            "ryan",
+            "samantha",
+            "samuel",
+            "sandra",
+            "sarah",
+            "scott",
+            "sean",
+            "sebastian",
+            "sharon",
+            "sheila",
+            "shirley",
+            "simon",
+            "sophie",
+            "spencer",
+            "stanley",
+            "stephanie",
+            "stephen",
+            "steve",
+            "steven",
+            "stuart",
+            "susan",
+            "sydney",
+            "taylor",
+            "ted",
+            "teresa",
+            "terry",
+            "thomas",
+            "tim",
+            "timothy",
+            "tina",
+            "toby",
+            "todd",
+            "tom",
+            "tommy",
+            "tony",
+            "tracy",
+            "trevor",
+            "tyler",
+            "valerie",
+            "vanessa",
+            "vera",
+            "vernon",
+            "victor",
+            "victoria",
+            "vincent",
+            "violet",
+            "virginia",
+            "vivian",
+            "walter",
+            "warren",
+            "wayne",
+            "wendy",
+            "wesley",
+            "william",
+            "willow",
+            "xavier",
+            "yvonne",
+            "zachary",
+            "zoe"
+          ]
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "Mr / Mrs / Dr / Captain / Professor / Prof plus a known first name or surname: \"dr james\", \"mrs smith\". The title supplies the letter (D, M, C, P), the base must be a name the game knows, and two words after the title are allowed (\"dr james bond\")."
+      },
+      {
+        "id": "theArticle",
+        "displayName": "The Article",
+        "codexHint": "The article knows where the title starts.",
+        "codexDescription": "\"The\" supplies the T when the rest is a title the category already accepts under another letter.",
+        "type": "article",
+        "categories": [],
+        "families": [
+          "titles"
+        ],
+        "letters": [
+          "T"
+        ],
+        "params": {
+          "articles": [
+            "the"
+          ],
+          "knownBase": "answer",
+          "confidence": 0.7
+        },
+        "costDelta": 0,
+        "maxPerRun": 2,
+        "status": "enabled",
+        "notes": "A leading \"The\" supplies the letter T for title categories when the rest is a title the category already accepts under its own letter: \"the matrix\" works because \"matrix\" is an M answer. Core matching already treats a leading article as optional, so this method only bridges letters; it is the one loophole enabled per answer letter rather than per prefix list."
+      }
+    ]
+  });
+
+// A run's use counter. The engine never owns it: the caller keeps it (and saves
+// it with a daily run), which keeps validation pure and lets a test start from
+// any cap state it likes.
+function loopholeCtx() {
+  return { total: 0, byMethod: {} };
+}
+
+function loopholeMethodList() {
+  const cfg = CONFIG.loopholes || {};
+  if (cfg.enabled === false) return [];
+  return (LOOPHOLES.methods || []).filter((method) => method && method.status === "enabled");
+}
+
+// A method names either explicit prompt ids or families; a family is just a
+// list of prompt ids that share the kind of noun the category asks for.
+function loopholeApplies(method, prompt) {
+  if (!method || !prompt || !prompt.id) return false;
+  const categories = Array.isArray(method.categories) ? method.categories : [];
+  if (categories.includes("*") || categories.includes(prompt.id)) return true;
+  const families = LOOPHOLES.families || {};
+  for (const family of method.families || []) {
+    if ((families[family] || []).includes(prompt.id)) return true;
+  }
+  return false;
+}
+
+// null means "any letter"; a list is a hard lock.
+function loopholeLetters(method) {
+  if (!Array.isArray(method.letters)) return null;
+  return new Set(method.letters.map((letter) => String(letter).toUpperCase()));
+}
+
+function loopholeCap(method) {
+  const cfg = CONFIG.loopholes || {};
+  const hard = Number.isFinite(Number(cfg.maxPerMethodPerRun)) ? Number(cfg.maxPerMethodPerRun) : 2;
+  const soft = Number.isFinite(Number(method.maxPerRun)) ? Number(method.maxPerRun) : hard;
+  return Math.max(0, Math.min(hard, soft));
+}
+
+// Silent: a capped method is simply not offered, exactly like a method whose
+// pattern does not match. The caller must never be able to tell the difference.
+function loopholeRoom(method, ctx) {
+  const cfg = CONFIG.loopholes || {};
+  const used = ctx && typeof ctx === "object" ? ctx : loopholeCtx();
+  const runCap = Number.isFinite(Number(cfg.maxPerRun)) ? Number(cfg.maxPerRun) : 6;
+  const total = Math.max(0, Number(used.total) || 0);
+  if (total >= Math.max(0, runCap)) return false;
+  const count = Math.max(0, Number(used.byMethod && used.byMethod[method.id]) || 0);
+  return count < loopholeCap(method);
+}
+
+// What a shell may stand on:
+//   "answer" — the base is itself an accepted answer in this category
+//   "token"  — a word seen inside one of its answers
+//   "list"   — a curated base list on the method (the place gazetteer)
+//   "any"    — any alphabetic phrase (the loosest, and the least honest)
+const loopholePoolCache = new WeakMap();
+function loopholeAnswerPool(prompt) {
+  const empty = { answers: new Set(), tokens: new Set() };
+  if (!prompt || typeof prompt !== "object" || !prompt.letters) return empty;
+  const cached = loopholePoolCache.get(prompt);
+  if (cached) return cached;
+  const answers = new Set();
+  const tokens = new Set();
+  for (const data of Object.values(prompt.letters)) {
+    const list = data && Array.isArray(data.accepted) ? data.accepted : [];
+    for (const answer of list) {
+      for (const variant of wordVariants(answer)) {
+        answers.add(variant);
+        for (const token of variant.split(" ")) if (token) tokens.add(token);
+      }
+    }
+  }
+  const pool = { answers, tokens };
+  loopholePoolCache.set(prompt, pool);
+  return pool;
+}
+
+const LOOPHOLE_ALPHA = /^[a-z]+(?: [a-z]+)*$/;
+
+function loopholeKnownBase(method, prompt, base) {
+  const params = method.params || {};
+  const mode = params.knownBase || "answer";
+  if (mode === "any") return LOOPHOLE_ALPHA.test(base);
+  if (!LOOPHOLE_ALPHA.test(base)) return false;
+  const forms = wordVariants(base);
+  if (mode === "list") {
+    const list = new Set((params.bases || []).map(normalize));
+    return forms.some((form) => list.has(form));
+  }
+  const pool = loopholeAnswerPool(prompt);
+  if (mode === "token") return forms.some((form) => form.split(" ").some((token) => pool.tokens.has(token)));
+  return forms.some((form) => pool.answers.has(form));
+}
+
+function loopholeConfidence(method) {
+  const value = Number(method.params && method.params.confidence);
+  return Number.isFinite(value) && value > 0 && value <= 1 ? value : 0.6;
+}
+
+// namePattern — the whole answer is a known first name (plus up to two words,
+// so "james bond" and "james van der beek" both count).
+function loopholeNameMatch(method, prompt, letter, target) {
+  const params = method.params || {};
+  const names = new Set((params.names || []).map(normalize));
+  const tokens = target.split(" ").filter(Boolean);
+  const max = Number(params.maxWords) || 3;
+  if (!tokens.length || tokens.length > max) return null;
+  if (!tokens.every((token) => /^[a-z]+$/.test(token))) return null;
+  if (!names.has(tokens[0])) return null;
+  if (tokens[0][0].toUpperCase() !== letter) return null;
+  return { confidence: loopholeConfidence(method) };
+}
+
+// prefixShell — "<prefix> <base>", the prefix supplies the letter.
+function loopholePrefixMatch(method, prompt, letter, target) {
+  const prefixes = (method.params && method.params.prefixes ? method.params.prefixes : [])
+    .map(normalize)
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  for (const prefix of prefixes) {
+    if (!target.startsWith(prefix + " ")) continue;
+    if (prefix[0].toUpperCase() !== letter) continue;
+    const base = target.slice(prefix.length + 1).trim();
+    if (!loopholeKnownBase(method, prompt, base)) continue;
+    return { confidence: loopholeConfidence(method) };
+  }
+  return null;
+}
+
+// suffixShell — "<base> <suffix>", the base supplies the letter. Implemented
+// for the generic type; no starter method uses it yet.
+function loopholeSuffixMatch(method, prompt, letter, target) {
+  const suffixes = (method.params && method.params.suffixes ? method.params.suffixes : [])
+    .map(normalize)
+    .filter(Boolean);
+  for (const suffix of suffixes) {
+    if (!target.endsWith(" " + suffix)) continue;
+    const base = target.slice(0, -(suffix.length + 1)).trim();
+    if (!loopholeKnownBase(method, prompt, base)) continue;
+    if (!base || base[0].toUpperCase() !== letter) continue;
+    return { confidence: loopholeConfidence(method) };
+  }
+  return null;
+}
+
+// article — a leading "The" is the letter, and the rest must be a title the
+// category already accepts. Configurable through params.articles.
+function loopholeArticleMatch(method, prompt, letter, target) {
+  const params = method.params || {};
+  for (const raw of params.articles || []) {
+    const article = normalize(raw);
+    if (!article || !target.startsWith(article + " ")) continue;
+    if (article[0].toUpperCase() !== letter) continue;
+    const base = target.slice(article.length + 1).trim();
+    if (!loopholeKnownBase(method, prompt, base)) continue;
+    return { confidence: loopholeConfidence(method) };
+  }
+  return null;
+}
+
+// honorific — a title supplies the letter and the base must be a known name.
+function loopholeHonorificMatch(method, prompt, letter, target) {
+  const params = method.params || {};
+  const titles = (params.titles || []).map(normalize).filter(Boolean).sort((a, b) => b.length - a.length);
+  const names = new Set([...(params.names || []), ...(params.surnames || [])].map(normalize));
+  for (const title of titles) {
+    if (!target.startsWith(title + " ")) continue;
+    if (title[0].toUpperCase() !== letter) continue;
+    const tokens = target.slice(title.length + 1).trim().split(" ").filter(Boolean);
+    if (!tokens.length || tokens.length > 2) continue;
+    if (!tokens.every((token) => /^[a-z]+$/.test(token))) continue;
+    if (!names.has(tokens[0])) continue;
+    return { confidence: loopholeConfidence(method) };
+  }
+  return null;
+}
+
+// fuzzy, umbrella, latin and brandGeneric are declared in the registry schema
+// but land with their own tuning phase; until then they match nothing.
+function loopholeMatches(method, prompt, letter, target) {
+  switch (method.type) {
+    case "namePattern": return loopholeNameMatch(method, prompt, letter, target);
+    case "prefixShell": return loopholePrefixMatch(method, prompt, letter, target);
+    case "suffixShell": return loopholeSuffixMatch(method, prompt, letter, target);
+    case "article": return loopholeArticleMatch(method, prompt, letter, target);
+    case "honorific": return loopholeHonorificMatch(method, prompt, letter, target);
+    default: return null;
+  }
+}
+
+// The one entry point. Called only after core validation has rejected an
+// answer, and never allowed to change a core result (it has no way to: it only
+// returns a verdict of its own). A null answer is the ordinary rejection.
+function tryLoophole(prompt, letter, value, ctx) {
+  const methods = loopholeMethodList();
+  if (!methods.length) return null;
+  const L = String(letter || "").toUpperCase();
+  const target = normalize(value);
+  if (!target) return null;
+  const used = ctx && typeof ctx === "object" ? ctx : loopholeCtx();
+  for (const method of methods) {
+    if (!loopholeApplies(method, prompt)) continue;
+    const letters = loopholeLetters(method);
+    if (letters && !letters.has(L)) continue;
+    if (!loopholeRoom(method, used)) continue;
+    const match = loopholeMatches(method, prompt, L, target);
+    if (!match) continue;
+    return {
+      accepted: true,
+      via: "loophole",
+      methodId: method.id,
+      displayName: method.displayName,
+      confidence: match.confidence,
+      costDelta: Math.max(0, Number(method.costDelta) || 0)
+    };
+  }
+  return null;
+}
+
+// The caller records the success; the engine stays free of run state.
+function noteLoopholeUse(ctx, methodId) {
+  const used = ctx && typeof ctx === "object" ? ctx : loopholeCtx();
+  if (!used.byMethod || typeof used.byMethod !== "object") used.byMethod = {};
+  used.total = Math.max(0, Number(used.total) || 0) + 1;
+  used.byMethod[methodId] = Math.max(0, Number(used.byMethod[methodId]) || 0) + 1;
+  return used;
+}
+
+/* ----------------------------------------------------------------------------
+   THE METHODS CODEX — what a player has discovered.
+
+   The record is deliberately small and versioned on its own clock:
+     { version: 1, methods: { james: { firstAt, count }, ... } }
+   A missing, older or corrupt record migrates to an empty Codex instead of
+   throwing; the game is never allowed to break because of a bad localStorage
+   value. Discoveries are the collection, not a score: they never touch cost,
+   streaks or personal bests.
+   -------------------------------------------------------------------------- */
+const CODEX_SCHEMA = 1;
+
+function codexEmpty() {
+  return { version: CODEX_SCHEMA, methods: {} };
+}
+
+// v0 was a bare array of ids; v1 is the versioned map above. Anything that is
+// not an object, or has a shape we cannot read, becomes an empty Codex.
+function migrateCodex(raw) {
+  const empty = codexEmpty();
+  if (!raw || typeof raw !== "object") return empty;
+  const out = codexEmpty();
+  if (Array.isArray(raw)) {
+    for (const id of raw) if (typeof id === "string" && id) out.methods[id] = { firstAt: null, count: 1 };
+    return out;
+  }
+  const source = raw.methods && typeof raw.methods === "object" ? raw.methods : {};
+  const entries = Array.isArray(source) ? source.map((id) => [id, null]) : Object.entries(source);
+  for (const [id, value] of entries) {
+    if (typeof id !== "string" || !id) continue;
+    const row = value && typeof value === "object" ? value : {};
+    const at = Number(row.firstAt);
+    out.methods[id] = {
+      firstAt: Number.isFinite(at) ? at : null,
+      count: Math.max(1, Math.floor(Number(row.count)) || 1)
+    };
+  }
+  return out;
+}
+
+// Add one use. `first` is true only the first time this player meets a method,
+// which is when the stamp is allowed to fire.
+function discoverMethod(codex, methodId, at) {
+  const next = migrateCodex(codex);
+  if (typeof methodId !== "string" || !methodId) return { codex: next, first: false };
+  const known = next.methods[methodId];
+  const when = Number.isFinite(Number(at)) ? Number(at) : null;
+  next.methods[methodId] = known
+    ? { firstAt: known.firstAt, count: known.count + 1 }
+    : { firstAt: when, count: 1 };
+  return { codex: next, first: !known };
+}
+
+function codexFoundCount(codex, methods) {
+  const record = migrateCodex(codex);
+  return (Array.isArray(methods) ? methods : []).filter((method) => method && record.methods[method.id]).length;
+}
+
+// Letters solved through the layer. A loophole is not help: the letter keeps
+// the cost it had, and a clean run stays clean (the umbrella costDelta, when it
+// lands, is charged in acceptAnswer as help).
+function countLoopholes(letters) {
+  let total = 0;
+  for (const L of LETTERS) {
+    const ls = letters && letters[L];
+    if (ls && ls.status === "solved" && ls.loophole) total += 1;
+  }
+  return total;
+}
+
+// "By a thread": nearly paid for, and mostly held together by loopholes.
+function byThread(cost, loopholes) {
+  const value = Number(cost);
+  const count = Number(loopholes);
+  return Number.isFinite(value) && value <= 1 && Number.isFinite(count) && count >= 3;
+}
+
+// One history row, pure so a test can read exactly what a run records. The
+// registry version travels with the run: the same page build applies the same
+// rules to every player, and a stored run says which rules it was played under.
+function buildHistoryEntry(result, info, promptId, letters) {
+  return {
+    dateKey: info ? info.dateKey : null,
+    dayNumber: info ? info.dayNumber : null,
+    promptId,
+    cost: Number(result.cost) || 0,
+    timeMs: Number(result.timeMs) || 0,
+    solved: Number(result.solved) || 0,
+    skipped: Number(result.skipped) || 0,
+    bonusCount: Number(result.bonusCount) || 0,
+    unaided: Number(result.unaided) || 0,
+    unaidedTotal: Number(result.unaidedTotal) || 0,
+    deepCuts: Number(result.deepCuts) || 0,
+    loopholes: countLoopholes(letters),
+    loopholeVersion: LOOPHOLES.version,
+    outcomes: result.outcomes || encodeOutcomes(letters || {}),
+    clean: !!result.clean
+  };
+}
 
 /* ============================================================================
    NORMALISATION & VALIDATION (pure)
@@ -2302,12 +4195,15 @@ function disputesForRun(list, run) {
   });
 }
 
-// Small words get one edit, longer ones up to three; the tie rule below keeps a
-// correction from ever guessing between two neighbours.
+// A correction may carry more typos the longer the word is: one edit for three
+// letters, two to six, three to eleven, four beyond. Shorter words keep their
+// old leash because an extra edit there is a large share of the word. The tie
+// rule below still refuses to guess between two neighbours.
 function autocorrectLeash(length) {
   if (length <= 3) return 1;
-  if (length <= 7) return 2;
-  return 3;
+  if (length <= 6) return 2;
+  if (length <= 11) return 3;
+  return 4;
 }
 
 // A single clear near-spelling is snapped to the accepted word; a tie, a far
@@ -2420,7 +4316,7 @@ function nearMiss(prompt, letter, value) {
    ========================================================================== */
 function blankLetters() {
   const out = {};
-  for (const L of LETTERS) out[L] = { status: "empty", tier: 0, answer: null, nudged: false, hinted: false };
+  for (const L of LETTERS) out[L] = { status: "empty", tier: 0, answer: null, nudged: false, hinted: false, loophole: null };
   return out;
 }
 
@@ -2463,6 +4359,12 @@ function computeScore(letters, freeSkipLetters) {
     deepCuts,
     clean: cost === 0
   };
+}
+
+// A letter is accounted for once it is solved, revealed or skipped; anything
+// else is "empty", so the run is still waiting on it and the board is not full.
+function boardComplete(letters = state.letters) {
+  return LETTERS.every((L) => letters[L] && letters[L].status !== "empty");
 }
 
 // Turn every unfilled letter into a skip (free) or a full bailout.
@@ -2611,10 +4513,16 @@ function nudgePattern(answer) {
   return (letters[0].toUpperCase() + " " + "_ ".repeat(Math.max(0, letters.length - 1))).trim();
 }
 
+// The 26-square grid, spoiler-free. A letter solved through an unpatched method
+// is its own colour (🟧) whatever help it also took, because the interesting
+// fact is how it was solved; cost and time still carry the help.
 function resultEmoji(letters, freeSkipLetters) {
   return LETTERS.map((L) => {
     const ls = letters[L] || {};
-    if (ls.status === "solved") return Number(ls.tier) > 0 ? "🟨" : "🟩";
+    if (ls.status === "solved") {
+      if (ls.loophole) return "🟧";
+      return Number(ls.tier) > 0 ? "🟨" : "🟩";
+    }
     if (ls.status === "revealed" || ls.status === "bailed") return "🟥";
     return "⬜"; // free skips, used or not
   });
@@ -2717,8 +4625,11 @@ function buildShareText({ mode, dayNumber, promptTitle, cost, timeMs, letters, f
   const emoji = resultEmoji(letters, freeSkipLetters);
   const rows = [emoji.slice(0, 9).join(""), emoji.slice(9, 18).join(""), emoji.slice(18).join("")].filter(Boolean);
   const deep = Number(deepCuts) > 0 ? `\nDeep cuts: ${Number(deepCuts)}` : "";
+  // Never a method name: the count is the whole story a friend may see.
+  const unpatched = countLoopholes(letters);
+  const thread = unpatched > 0 ? `\nLoopholes: ${unpatched}` : "";
   const link = mode === "daily" && challengeHref ? challengeUrl(challengeHref, dayNumber, cost, timeMs) : null;
-  return `${title}\nCost ${formatCost(cost)} - ${formatTime(timeMs)}${deep}\n${rows.join("\n")}${link ? `\n${link}` : ""}`;
+  return `${title}\nCost ${formatCost(cost)} - ${formatTime(timeMs)}${deep}\n${rows.join("\n")}${thread}${link ? `\n${link}` : ""}`;
 }
 
 /* ============================================================================
@@ -2760,6 +4671,16 @@ function runSelfTests() {
     }
   };
   const animals = PROMPTS.find((p) => p.id === "animals");
+  const foods = PROMPTS.find((p) => p.id === "foods");
+  const screen = PROMPTS.find((p) => p.id === "screen");
+  // Self-tests about the layer must hold while the layer is on, even when the
+  // suite itself is run with it switched off (the LH1 regression check does).
+  const withLoopholesOn = (fn) => {
+    const cfg = CONFIG.loopholes;
+    const before = cfg.enabled;
+    cfg.enabled = true;
+    try { fn(); } finally { cfg.enabled = before; }
+  };
 
   check("normalize: lowercase, accents, punctuation, spacing", () => {
     eq(normalize("  Café,  AU LAIT!!  "), "cafe au lait", "normalize");
@@ -2775,6 +4696,19 @@ function runSelfTests() {
     eq(res.ok, true, "rabbit valid for R");
     eq(validateAnswer(animals, "R", "bear").reason, "start", "bear must fail the R check");
     eq(validateAnswer(animals, "R", "rzzz").reason, "unknown", "rzzz must be unknown");
+  });
+
+  check("auto-finish: the board is complete only when no letter is left empty", () => {
+    const letters = blankLetters();
+    eq(boardComplete(letters), false, "a blank board is not complete");
+    for (const L of LETTERS) letters[L].status = "solved";
+    eq(boardComplete(letters), true, "all solved");
+    letters.Q.status = "empty";
+    eq(boardComplete(letters), false, "one empty letter keeps the run open");
+    letters.Q.status = "revealed";
+    eq(boardComplete(letters), true, "a reveal counts as accounted for");
+    letters.Q.status = "skipped";
+    eq(boardComplete(letters), true, "a free skip counts too");
   });
 
   check("scoring: tiers are the highest used and cap at 1.0", () => {
@@ -2907,6 +4841,10 @@ function runSelfTests() {
   check("validation: one clear near-spelling is corrected, a tie is not", () => {
     const animals = PROMPTS.find((p) => p.id === "animals");
     eq(autocorrectAnswer(animals, "G", "girrafe"), "giraffe", "one clear match");
+    eq(autocorrectLeash(6), 2, "a six-letter word keeps a two-edit leash");
+    eq(autocorrectLeash(7), 3, "a seven-letter word may carry three typos");
+    eq(autocorrectLeash(12), 4, "a long word gets one more edit");
+    eq(autocorrectAnswer(animals, "A", "alapcas"), "alpaca", "three typos in seven letters");
     eq(autocorrectAnswer(animals, "B", "ber"), null, "bee and bear tie");
     eq(autocorrectAnswer(animals, "B", "cat"), null, "wrong first letter");
     eq(autocorrectAnswer(animals, "B", "be"), null, "too short to guess");
@@ -3000,6 +4938,105 @@ function runSelfTests() {
     eq(nearMiss(animals, "A", "asp"), false, "short words get a one-edit leash");
     eq(nearMiss(animals, "A", "anr"), true, "ant with a typo is close");
     eq(validateAnswer(animals, "E", "elefant").ok, false, "a near miss is still rejected");
+  });
+
+  check("unpatched: the switch really turns the layer off", () => {
+    const cfg = CONFIG.loopholes;
+    const before = cfg.enabled;
+    try {
+      cfg.enabled = false;
+      eq(tryLoophole(animals, "G", "giant panda", loopholeCtx()), null, "no method runs while the layer is off");
+      eq(validateAnswer(animals, "G", "goat").ok, true, "core still accepts a real answer");
+    } finally {
+      cfg.enabled = before;
+    }
+    eq(cfg.enabled, before, "the switch is restored");
+  });
+
+  check("unpatched: letter-locked and category-locked", () => withLoopholesOn(() => {
+    const giant = tryLoophole(animals, "G", "giant panda", loopholeCtx());
+    eq(giant && giant.via, "loophole", "giant + a known animal solves G");
+    eq(giant && giant.methodId, "giantShell", "the shell is named");
+    eq(tryLoophole(animals, "P", "giant panda", loopholeCtx()), null, "the same answer cannot solve P");
+    eq(tryLoophole(foods, "G", "giant panda", loopholeCtx()), null, "a creature shell does not fire in Foods");
+    eq(tryLoophole(animals, "G", "giant tractor", loopholeCtx()), null, "the base has to be a real animal");
+    eq(tryLoophole(animals, "G", "giant", loopholeCtx()), null, "a prefix alone is not an answer");
+  }));
+
+  check("unpatched: caps reject silently", () => withLoopholesOn(() => {
+    eq(tryLoophole(screen, "J", "james", { total: 6, byMethod: {} }), null, "the per-run cap is a plain rejection");
+    eq(tryLoophole(screen, "J", "james", { total: 1, byMethod: { james: 2 } }), null, "the per-method cap is a plain rejection");
+    const ok = tryLoophole(screen, "J", "james", { total: 1, byMethod: { james: 1 } });
+    eq(ok && ok.methodId, "james", "one use below the cap still works");
+  }));
+
+  check("unpatched: orange tiles, share line and no spoilers", () => {
+    const letters = blankLetters();
+    letters.A = { ...letters.A, status: "solved", tier: 0 };
+    letters.B = { ...letters.B, status: "solved", tier: 0.5 };
+    letters.C = { ...letters.C, status: "revealed", tier: 1 };
+    letters.D = { ...letters.D, status: "skipped", tier: 0 };
+    letters.E = { ...letters.E, status: "solved", tier: 0, answer: "james", loophole: { methodId: "james" } };
+    letters.F = { ...letters.F, status: "solved", tier: 0.5, answer: "panda", loophole: { methodId: "giantShell" } };
+    letters.G = { ...letters.G, status: "solved", tier: 0, answer: "grapes", loophole: { methodId: "james" } };
+    const emoji = resultEmoji(letters, ["D"]);
+    eq(emoji[0], "🟩", "clean solve");
+    eq(emoji[1], "🟨", "helped solve");
+    eq(emoji[2], "🟥", "revealed");
+    eq(emoji[3], "⬜", "free skip");
+    eq(emoji[4], "🟧", "unpatched solve");
+    eq(emoji[5], "🟧", "orange wins over yellow");
+    eq(emoji[6], "🟧");
+    eq(emoji[7], "⬜");
+    const text = buildShareText({ mode: "daily", dayNumber: 4, promptTitle: "Animals", cost: 1, timeMs: 61000, letters, freeSkipLetters: ["D"], deepCuts: 1, challengeHref: null });
+    eq(text.includes("Loopholes: 3"), true, "the count line");
+    eq(text.split("\n").filter((line) => line === "Loopholes: 3").length, 1, "exactly one count line");
+    eq(/james|panda|giant|first-name/i.test(text), false, "no answers and no method names");
+    const none = buildShareText({ mode: "practice", dayNumber: null, promptTitle: "Animals", cost: 0, timeMs: 61000, letters: blankLetters(), freeSkipLetters: [] });
+    eq(none.includes("Loopholes"), false, "no line at zero");
+  });
+
+  check("unpatched: By a thread needs a cheap run and three of them", () => {
+    eq(byThread(1, 3), true);
+    eq(byThread(0.5, 3), true);
+    eq(byThread(1, 2), false);
+    eq(byThread(1.5, 3), false);
+    eq(byThread(0, 0), false);
+    eq(byThread(0, 4), true);
+  });
+
+  check("codex: migration, first discovery and corrupt values", () => {
+    eq(codexEmpty().version, 1);
+    const legacy = migrateCodex(["james", "giantShell"]);
+    eq(legacy.version, 1);
+    eq(codexFoundCount(legacy, LOOPHOLES.methods), 2, "a v0 list migrates");
+    const first = discoverMethod(codexEmpty(), "james", 50);
+    eq(first.first, true, "the first use is a discovery");
+    eq(first.codex.methods.james.count, 1);
+    const again = discoverMethod(first.codex, "james", 60);
+    eq(again.first, false, "the second is not");
+    eq(again.codex.methods.james.count, 2);
+    eq(again.codex.methods.james.firstAt, 50, "the first timestamp is kept");
+    for (const junk of [null, 0, "x", { version: 99, methods: "nope" }, { methods: { james: null } }]) {
+      const out = migrateCodex(junk);
+      eq(out.version, 1);
+      eq(typeof out.methods, "object");
+    }
+  });
+
+  check("unpatched: a history row records the registry version", () => {
+    const letters = blankLetters();
+    letters.E = { ...letters.E, status: "solved", tier: 0, loophole: { methodId: "james" } };
+    const entry = buildHistoryEntry(
+      { cost: 0.5, timeMs: 1000, solved: 2, skipped: 0, bonusCount: 0, unaided: 2, unaidedTotal: 26, deepCuts: 0, clean: false },
+      { dateKey: "2026-12-08", dayNumber: 7 },
+      "animals",
+      letters
+    );
+    eq(entry.loopholeVersion, LOOPHOLES.version);
+    eq(entry.loopholes, 1);
+    eq(entry.dateKey, "2026-12-08");
+    eq(entry.outcomes.length, 26);
   });
 
   check("results: so close only within half a point", () => {
@@ -3432,8 +5469,8 @@ async function submitCustomAnswer(L, raw) {
     renderInput();
     popTile(L);
     if (!next) {
-      setFeedback("Every letter is filled — press Finish.", "good");
       els.answerInput.blur();
+      autoFinish();
     }
   } else if (verdict.verdict === "unsure") {
     shakeInput();
@@ -3544,6 +5581,33 @@ function openStats() {
   add("Best streak", `${stats.bestStreak} day${stats.bestStreak === 1 ? "" : "s"}`);
   add("Nemesis letter", stats.nemesis ? `${stats.nemesis.letter} · ${percent(stats.nemesis.rate)}% bailed` : "—");
 
+  els.codex.innerHTML = "";
+  els.codexDetail.textContent = "";
+  const codexMethods = (LOOPHOLES.methods || []).filter((method) => method && method.status === "enabled");
+  const codex = loadCodex();
+  const found = codexFoundCount(codex, codexMethods);
+  els.codexCount.textContent = `Found ${found} / ${codexMethods.length}`;
+  for (const method of codexMethods) {
+    const known = !!codex.methods[method.id];
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "codex-cell" + (known ? " found" : " locked");
+    cell.setAttribute("aria-label", known
+      ? `${method.displayName}, found. ${method.codexDescription}`
+      : `Unknown method. Hint: ${method.codexHint}. Not found yet.`);
+    const name = document.createElement("b");
+    name.textContent = known ? method.displayName : "???";
+    const copy = document.createElement("span");
+    copy.textContent = known ? method.codexDescription : method.codexHint;
+    cell.append(name, copy);
+    cell.addEventListener("click", () => {
+      els.codexDetail.textContent = known
+        ? `${method.displayName} — ${method.codexDescription}`
+        : `??? — ${method.codexHint} It has not worked yet.`;
+    });
+    els.codex.appendChild(cell);
+  }
+
   els.heatMap.innerHTML = "";
   for (const L of LETTERS) {
     const row = stats.per[L];
@@ -3577,7 +5641,10 @@ const state = {
   lastRejected: null,
   shareText: "",
   challenge: null,
-  judging: null
+  judging: null,
+  // Use counts for the loophole layer. Saved with a daily run so reloading
+  // cannot buy extra uses, and reset with every new run.
+  loophole: loopholeCtx()
 };
 
 const $ = (id) => document.getElementById(id);
@@ -3606,6 +5673,35 @@ function toast(message) {
   els.toast.classList.add("show");
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => els.toast.classList.remove("show"), 2000);
+}
+
+// The first-success stamp. It is a rubber stamp, not a notification: hard ink
+// box, one line, no fill or motion, and it leaves after a few seconds.
+let methodStampTimer = null;
+function showMethodStamp(displayName) {
+  if (!els.methodStamp) return;
+  els.methodStamp.textContent = `Unpatched method found: ${displayName}`;
+  els.methodStamp.hidden = false;
+  window.clearTimeout(methodStampTimer);
+  methodStampTimer = window.setTimeout(() => { els.methodStamp.hidden = true; }, 3600);
+}
+
+// Codex storage — every read is total: a bad value becomes an empty Codex.
+function loadCodex() {
+  try {
+    return migrateCodex(Store.get("codex", null));
+  } catch (err) {
+    return codexEmpty();
+  }
+}
+
+// Record one discovery. `first` decides whether the stamp may fire; practice
+// obeys CONFIG.loopholes.practiceCountsTowardCodex.
+function recordDiscovery(methodId, at = Date.now()) {
+  if (state.mode === "practice" && CONFIG.loopholes.practiceCountsTowardCodex === false) return false;
+  const result = discoverMethod(loadCodex(), methodId, at);
+  Store.set("codex", result.codex);
+  return result.first;
 }
 function shakeInput() {
   els.answerForm.classList.remove("shake");
@@ -3674,6 +5770,8 @@ function resetRun({ mode, info, prompt }) {
   state.lastRejected = null;
   state.shareText = "";
   state.judging = null;
+  state.loophole = loopholeCtx();
+  if (els.methodStamp) els.methodStamp.hidden = true;
   lexiconPrefetch(prompt);
   els.feedback.textContent = "";
   els.feedback.className = "feedback";
@@ -3684,8 +5782,8 @@ function serializeLetters() {
   const out = {};
   for (const L of LETTERS) {
     const s = state.letters[L];
-    if (s && (s.status !== "empty" || s.tier || s.nudged || s.hinted)) {
-      out[L] = { status: s.status, tier: s.tier, answer: s.answer || null, nudged: !!s.nudged, hinted: !!s.hinted, deepCut: !!s.deepCut };
+    if (s && (s.status !== "empty" || s.tier || s.nudged || s.hinted || s.loophole)) {
+      out[L] = { status: s.status, tier: s.tier, answer: s.answer || null, nudged: !!s.nudged, hinted: !!s.hinted, deepCut: !!s.deepCut, loophole: s.loophole || null };
     }
   }
   return out;
@@ -3705,7 +5803,8 @@ function hydrateLetters(saved) {
         answer: typeof s.answer === "string" ? s.answer : null,
         nudged: !!s.nudged,
         hinted: !!s.hinted,
-        deepCut: !!s.deepCut
+        deepCut: !!s.deepCut,
+        loophole: s.loophole && typeof s.loophole === "object" && typeof s.loophole.methodId === "string" ? s.loophole : null
       };
     }
   }
@@ -3720,7 +5819,8 @@ function saveDailyRun() {
     letters: serializeLetters(),
     startedAt: state.startedAt,
     finished: state.finished,
-    result: state.result
+    result: state.result,
+    loophole: state.loophole
   });
 }
 
@@ -3738,19 +5838,7 @@ function recordDailyResult(result) {
   if (exists) return;
 
   const entry = {
-    dateKey: state.info.dateKey,
-    dayNumber: state.info.dayNumber,
-    promptId: state.prompt.id,
-    cost: result.cost,
-    timeMs: result.timeMs,
-    solved: result.solved,
-    skipped: result.skipped,
-    bonusCount: result.bonusCount,
-    unaided: Number(result.unaided) || 0,
-    unaidedTotal: Number(result.unaidedTotal) || 0,
-    deepCuts: Number(result.deepCuts) || 0,
-    outcomes: result.outcomes || encodeOutcomes(state.letters),
-    clean: result.clean,
+    ...buildHistoryEntry(result, state.info, state.prompt.id, state.letters),
     lexiconVersion: lexiconEnabled() ? CONFIG.lexicon.version : null,
     finishedAt: Date.now()
   };
@@ -3784,6 +5872,14 @@ function recordDailyResult(result) {
   if (result.clean) Store.set("cleanCount", (Number(Store.get("cleanCount", 0)) || 0) + 1);
 }
 
+// The run ends by itself the moment the board is complete; Finish stays only for
+// bailing out early.
+function autoFinish() {
+  if (state.finished || !state.prompt || !boardComplete()) return false;
+  finishRun();
+  return true;
+}
+
 function finishRun() {
   if (state.finished) return;
   const now = Date.now();
@@ -3804,6 +5900,7 @@ function finishRun() {
     unaided: score.unaided,
     unaidedTotal: score.unaidedTotal,
     deepCuts: score.deepCuts,
+    loopholes: countLoopholes(resolved),
     outcomes: encodeOutcomes(resolved),
     clean: score.clean,
     rank: rankFor(score.cost).label,
@@ -3848,7 +5945,7 @@ function buildGrid() {
     tile.className = "tile";
     tile.dataset.letter = L;
     tile.setAttribute("aria-label", `${L}, empty`);
-    tile.innerHTML = `<span class="lt">${L}</span><span class="sub"></span>`;
+    tile.innerHTML = `<span class="unpatched-mark" aria-hidden="true">◆</span><span class="lt">${L}</span><span class="sub"></span>`;
 
     const skip = document.createElement("button");
     skip.type = "button";
@@ -3906,10 +6003,14 @@ function renderGrid() {
       tile.appendChild(tag);
     }
 
+    const unpatched = status === "solved" && !!ls.loophole;
+    tile.dataset.unpatched = String(unpatched);
     const labels = {
       empty: isFree ? "free skip or answer" : "empty",
       selected: "selected",
-      solved: Number(ls.tier) > 0 ? `solved after help, cost ${formatCost(ls.tier)}` : "solved",
+      solved: unpatched
+        ? `accepted via an unpatched method${Number(ls.tier) > 0 ? `, cost ${formatCost(ls.tier)}` : ""}`
+        : Number(ls.tier) > 0 ? `solved after help, cost ${formatCost(ls.tier)}` : "solved",
       hinted: "hint used",
       revealed: "revealed, bailed",
       bailed: "bailed",
@@ -4174,6 +6275,12 @@ function renderResults() {
     : "";
   els.milestoneStamp.hidden = !milestone;
 
+  // Recomputed from the board, so a stored result without the field still reads true.
+  const unpatchedNow = countLoopholes(state.letters);
+  const thread = byThread(r.cost, unpatchedNow);
+  els.threadStamp.textContent = thread ? `By a thread · ${unpatchedNow} unpatched` : "";
+  els.threadStamp.hidden = !thread;
+
   const matchLine = isDaily && state.challenge ? challengeLine(r, state.challenge) : null;
   els.resChallenge.textContent = matchLine || "";
   els.resChallenge.hidden = !matchLine;
@@ -4295,6 +6402,15 @@ function submitAnswer() {
     acceptAnswer(L, raw);
     return;
   }
+  // Core has declined. A matching unpatched method is tried next, before
+  // autocorrect: a player who names a character means the name, not the word
+  // its spelling happens to sit near. With the layer off this line does
+  // nothing and autocorrect behaves exactly as it always has.
+  const unpatched = tryLoophole(state.prompt, L, raw, state.loophole);
+  if (unpatched) {
+    acceptAnswer(L, raw, "", unpatched);
+    return;
+  }
   const fixed = autocorrectAnswer(state.prompt, L, raw);
   if (fixed) {
     acceptAnswer(L, fixed, `Corrected to “${fixed}”. `);
@@ -4313,11 +6429,28 @@ function submitAnswer() {
 }
 
 // One place for "this letter is now solved": normal answers and autocorrect.
-function acceptAnswer(L, raw, prefix) {
+// `unpatched` is the loophole verdict, when this solve came through the layer.
+function acceptAnswer(L, raw, prefix, unpatched) {
   startTimerIfNeeded();
   const ls = state.letters[L];
   ls.status = "solved";
   ls.answer = String(raw || "").trim();
+  let discovered = null;
+  if (unpatched && unpatched.via === "loophole") {
+    ls.loophole = { methodId: unpatched.methodId, confidence: unpatched.confidence };
+    // A costDelta (the umbrella method, later) is help, never a discount: the
+    // letter keeps the highest tier it has reached.
+    const delta = Number(unpatched.costDelta) || 0;
+    if (delta > 0) ls.tier = Math.max(Number(ls.tier) || 0, Math.min(1, delta));
+    noteLoopholeUse(state.loophole, unpatched.methodId);
+    // The Codex records it; only a first find earns the stamp, and practice
+    // stays quiet unless the flag says otherwise.
+    const first = recordDiscovery(unpatched.methodId);
+    if (first && (state.mode !== "practice" || CONFIG.loopholes.stampInPractice)) {
+      discovered = unpatched.displayName;
+      showMethodStamp(unpatched.displayName);
+    }
+  }
   state.lastRejected = null;
   els.answerInput.value = "";
   const bonus = isFreeSkip(L);
@@ -4325,7 +6458,6 @@ function acceptAnswer(L, raw, prefix) {
   ls.deepCut = deep;
   const cost = Number(ls.tier) > 0 ? ` · cost ${formatCost(ls.tier)}` : "";
   setFeedback(`${prefix || ""}${L} locked${cost}.${bonus ? " Bonus answer!" : ""}${deep ? " Deep cut!" : ""}`, "good");
-  if (!prefix) announce(`${L} solved.`);
   const next = nextEditable(L);
   state.selected = next;
   saveDailyRun();
@@ -4335,9 +6467,11 @@ function acceptAnswer(L, raw, prefix) {
   if (bonus) bonusFlourish(L);
   if (deep) deepFlourish(L);
   if (!next) {
-    setFeedback("Every letter is filled — press Finish.", "good");
     els.answerInput.blur();
+    autoFinish();
   }
+  if (discovered) announce(`Unpatched method found: ${discovered}.`);
+  else if (!prefix) announce(`${L} solved.`);
 }
 
 function nextEditable(after) {
@@ -4437,6 +6571,7 @@ function useReveal() {
   renderAll();
   setFeedback(`Revealed ${L}: “${data.reveal}” · cost 1.0`, "bad");
   announce(`${L} revealed.`);
+  autoFinish();
 }
 
 function toggleFreeSkip(letter) {
@@ -4460,6 +6595,7 @@ function toggleFreeSkip(letter) {
   saveDailyRun();
   renderAll();
   renderInput();
+  autoFinish();
 }
 
 function logDispute() {
@@ -4600,6 +6736,15 @@ function loadDailyRun() {
   state.finished = !!saved.finished && !!saved.result;
   state.result = saved.result || null;
   state.selected = null;
+  const used = saved.loophole;
+  state.loophole = {
+    total: used && Number.isFinite(Number(used.total)) ? Math.max(0, Number(used.total)) : 0,
+    byMethod: used && used.byMethod && typeof used.byMethod === "object" ? { ...used.byMethod } : {}
+  };
+  // A saved board can already be full: an older save from before auto-finish,
+  // or a tab closed between the last answer and the finish write. Close it out
+  // on load instead of waiting for a Finish click.
+  if (!state.finished && autoFinish()) return;
   if (state.finished && state.result) {
     state.shareText = buildShareText({
       mode: "daily",
@@ -4845,6 +6990,11 @@ function init() {
   els.answerInput = $("answerInput");
   els.prefix = $("prefix");
   els.feedback = $("feedback");
+  els.methodStamp = $("methodStamp");
+  els.threadStamp = $("threadStamp");
+  els.codex = $("codex");
+  els.codexCount = $("codexCount");
+  els.codexDetail = $("codexDetail");
   els.btnNudge = $("btnNudge");
   els.btnHint = $("btnHint");
   els.btnReveal = $("btnReveal");
@@ -4939,6 +7089,9 @@ else init();
   if (!/[?&]debug=1(?:&|$)/.test(location.search)) return;
   const stats = { interactions: 0, modalsOpened: 0, lastAction: "load" };
   window.__atoz = stats;
+  // Test hook: the game's own validation, so a build-time harness can prove it
+  // agrees with the page instead of reimplementing the rules. Debug flag only.
+  window.__atozCore = { PROMPTS, validateAnswer, isAccepted, normalize, LOOPHOLES, tryLoophole, loopholeCtx, noteLoopholeUse, CONFIG };
   addEventListener("pointerdown", (event) => {
     const control = event.target && event.target.closest && event.target.closest("button, a, [role='button']");
     if (!control) return;

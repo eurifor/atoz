@@ -1,0 +1,355 @@
+{
+  "id": "mathematics",
+  "title": "Mathematics",
+  "subtitle": "Numbers, shapes, proofs and the tools for solving problems.",
+  "family": "theme",
+  "parents": [
+    "subjects"
+  ],
+  "status": "needs-review",
+  "freeSkipLetters": [],
+  "freeSkipReasons": {},
+  "letters": {
+    "A": {
+      "accepted": [
+        "addition",
+        "algebra",
+        "angle",
+        "area",
+        "arithmetic",
+        "absolute value",
+        "asymptote",
+        "axiom"
+      ],
+      "nudge": "addition",
+      "hint": "putting numbers together",
+      "reveal": "addition"
+    },
+    "B": {
+      "accepted": [
+        "binary",
+        "bisect",
+        "base",
+        "bracket",
+        "binomial"
+      ],
+      "nudge": "binary",
+      "hint": "a number system with two digits",
+      "reveal": "binary"
+    },
+    "C": {
+      "accepted": [
+        "circle",
+        "calculus",
+        "coefficient",
+        "chord",
+        "circumference",
+        "combination",
+        "congruent",
+        "cosine"
+      ],
+      "nudge": "circle",
+      "hint": "a perfectly round shape",
+      "reveal": "circle"
+    },
+    "D": {
+      "accepted": [
+        "division",
+        "decimal",
+        "derivative",
+        "diameter",
+        "diagonal",
+        "denominator",
+        "distribution",
+        "domain"
+      ],
+      "nudge": "division",
+      "hint": "splitting into equal parts",
+      "reveal": "division"
+    },
+    "E": {
+      "accepted": [
+        "equation",
+        "exponent",
+        "ellipse",
+        "equilateral",
+        "estimate",
+        "even number",
+        "eigenvalue"
+      ],
+      "nudge": "equation",
+      "hint": "a statement that two amounts are equal",
+      "reveal": "equation"
+    },
+    "F": {
+      "accepted": [
+        "fraction",
+        "function",
+        "factor",
+        "factorial",
+        "fibonacci",
+        "formula"
+      ],
+      "nudge": "fraction",
+      "hint": "a part of a whole",
+      "reveal": "fraction"
+    },
+    "G": {
+      "accepted": [
+        "geometry",
+        "graph",
+        "gradient",
+        "geometric series",
+        "golden ratio",
+        "group"
+      ],
+      "nudge": "geometry",
+      "hint": "the maths of shape and space",
+      "reveal": "geometry"
+    },
+    "H": {
+      "accepted": [
+        "hypotenuse",
+        "hexagon",
+        "hyperbola",
+        "histogram",
+        "harmonic",
+        "heptagon"
+      ],
+      "nudge": "hypotenuse",
+      "hint": "the longest side of a right triangle",
+      "reveal": "hypotenuse"
+    },
+    "I": {
+      "accepted": [
+        "integer",
+        "infinity",
+        "inequality",
+        "intersection",
+        "integral",
+        "imaginary number",
+        "identity"
+      ],
+      "nudge": "integer",
+      "hint": "a whole number",
+      "reveal": "integer"
+    },
+    "J": {
+      "accepted": [
+        "jacobian",
+        "j-invariant",
+        "joint variation"
+      ],
+      "nudge": "jacobian",
+      "hint": "a matrix of partial derivatives",
+      "reveal": "jacobian"
+    },
+    "K": {
+      "accepted": [
+        "kite",
+        "knot",
+        "kurtosis",
+        "kernel"
+      ],
+      "nudge": "kite",
+      "hint": "a quadrilateral with two pairs of equal sides",
+      "reveal": "kite"
+    },
+    "L": {
+      "accepted": [
+        "line",
+        "length",
+        "logarithm",
+        "limit",
+        "linear",
+        "locus",
+        "least common multiple"
+      ],
+      "nudge": "line",
+      "hint": "a straight one-dimensional path",
+      "reveal": "line"
+    },
+    "M": {
+      "accepted": [
+        "multiplication",
+        "matrix",
+        "median",
+        "mode",
+        "mean",
+        "modulus",
+        "monomial",
+        "midpoint"
+      ],
+      "nudge": "multiplication",
+      "hint": "repeated addition",
+      "reveal": "multiplication"
+    },
+    "N": {
+      "accepted": [
+        "number",
+        "numerator",
+        "negative",
+        "natural number",
+        "normal distribution",
+        "nonagon",
+        "node"
+      ],
+      "nudge": "number",
+      "hint": "a value used for counting or measuring",
+      "reveal": "number"
+    },
+    "O": {
+      "accepted": [
+        "octagon",
+        "oval",
+        "odd number",
+        "origin",
+        "operator",
+        "ordinate",
+        "obtuse angle"
+      ],
+      "nudge": "octagon",
+      "hint": "an eight-sided shape",
+      "reveal": "octagon"
+    },
+    "P": {
+      "accepted": [
+        "percentage",
+        "perimeter",
+        "prime number",
+        "polynomial",
+        "probability",
+        "parallel",
+        "perpendicular",
+        "pi"
+      ],
+      "nudge": "percentage",
+      "hint": "a part per hundred",
+      "reveal": "percentage"
+    },
+    "Q": {
+      "accepted": [
+        "quadratic",
+        "quotient",
+        "quadrilateral",
+        "quartile",
+        "quotient rule",
+        "quadratic formula"
+      ],
+      "nudge": "quadratic",
+      "hint": "an equation with a squared term",
+      "reveal": "quadratic"
+    },
+    "R": {
+      "accepted": [
+        "ratio",
+        "radius",
+        "rectangle",
+        "remainder",
+        "rhombus",
+        "rotation",
+        "real number",
+        "range"
+      ],
+      "nudge": "ratio",
+      "hint": "a comparison of two quantities",
+      "reveal": "ratio"
+    },
+    "S": {
+      "accepted": [
+        "subtraction",
+        "square",
+        "sum",
+        "slope",
+        "sphere",
+        "sequence",
+        "sine",
+        "statistics",
+        "symmetry"
+      ],
+      "nudge": "subtraction",
+      "hint": "taking one amount from another",
+      "reveal": "subtraction"
+    },
+    "T": {
+      "accepted": [
+        "triangle",
+        "tangent",
+        "trapezoid",
+        "theorem",
+        "trigonometry",
+        "translation",
+        "tessellation",
+        "tensor"
+      ],
+      "nudge": "triangle",
+      "hint": "a three-sided shape",
+      "reveal": "triangle"
+    },
+    "U": {
+      "accepted": [
+        "union",
+        "unit",
+        "unknown",
+        "uniform distribution"
+      ],
+      "nudge": "union",
+      "hint": "combining two sets",
+      "reveal": "union"
+    },
+    "V": {
+      "accepted": [
+        "variable",
+        "vector",
+        "vertex",
+        "volume",
+        "venn diagram",
+        "variance",
+        "vertical"
+      ],
+      "nudge": "variable",
+      "hint": "a letter standing in for a value",
+      "reveal": "variable"
+    },
+    "W": {
+      "accepted": [
+        "whole number",
+        "width",
+        "weighted average"
+      ],
+      "nudge": "whole number",
+      "hint": "a counting number with no fraction",
+      "reveal": "whole number"
+    },
+    "X": {
+      "accepted": [
+        "x-axis",
+        "x-intercept",
+        "x-coordinate"
+      ],
+      "nudge": "x-axis",
+      "hint": "the horizontal line on a graph",
+      "reveal": "x-axis"
+    },
+    "Y": {
+      "accepted": [
+        "y-axis",
+        "y-intercept",
+        "y-coordinate"
+      ],
+      "nudge": "y-axis",
+      "hint": "the vertical line on a graph",
+      "reveal": "y-axis"
+    },
+    "Z": {
+      "accepted": [
+        "zero",
+        "z-score",
+        "zeno's paradox"
+      ],
+      "nudge": "zero",
+      "hint": "the number for nothing",
+      "reveal": "zero"
+    }
+  }
+}

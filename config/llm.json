@@ -1,0 +1,103 @@
+{
+  "$comment": "One OpenAI-compatible endpoint for every role. The endpoint and key come ONLY from ATOZ_LLM_BASE_URL and ATOZ_LLM_API_KEY; nothing secret lives here. Models below are Groq chat model ids sent as plain strings through that endpoint. `ignore` lists non-chat models (speech, TTS, prompt guards, safety classifiers) that must never be assigned to a role.",
+  "ignore": [
+    "whisper-large-v3",
+    "whisper-large-v3-turbo",
+    "canopylabs/orpheus-*",
+    "meta-llama/llama-prompt-guard-*",
+    "openai/gpt-oss-safeguard-20b",
+    "allam-2-7b"
+  ],
+  "modelParams": {
+    "$comment": "Parameters sent with this model's request, and only with it. Groq gpt-oss: include_reasoning defaults to true, so reasoning arrives in message.reasoning and counts toward the completion budget; reasoning_format 'hidden' returns only the final answer, and reasoning_effort is low|medium|high (default medium). Sending these to qwen would be rejected, so they are per model id.",
+    "openai/gpt-oss-20b": { "reasoning_effort": "low", "reasoning_format": "hidden" },
+    "openai/gpt-oss-120b": { "reasoning_effort": "low", "reasoning_format": "hidden" }
+  },
+  "verification": {
+    "confidenceThreshold": 0.8,
+    "minFamilies": 2,
+    "$comment": "A judge verdict counts only when the served model id maps to a known family. With two families available, a word is proposed as valid only when both judges say valid at or above the threshold; the third slot stays UNVERIFIED."
+  },
+  "roles": {
+    "player": {
+      "family": "gpt-oss+qwen",
+      "models": ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+      "requestsPerMinute": 30,
+      "dailyRequestBudget": 400,
+      "concurrency": 3,
+      "maxTokens": 4096,
+      "checkMaxTokens": 1024,
+      "temperature": 0.85,
+      "timeoutMs": 90000
+    },
+    "judgeA": {
+      "family": "gpt-oss",
+      "models": ["openai/gpt-oss-120b"],
+      "requestsPerMinute": 20,
+      "dailyRequestBudget": 600,
+      "concurrency": 3,
+      "maxTokens": 4096,
+      "checkMaxTokens": 1024,
+      "temperature": 0,
+      "timeoutMs": 90000
+    },
+    "judgeB": {
+      "family": "qwen",
+      "models": ["qwen/qwen3.8-27b"],
+      "requestsPerMinute": 20,
+      "dailyRequestBudget": 600,
+      "concurrency": 3,
+      "maxTokens": 4096,
+      "checkMaxTokens": 1024,
+      "temperature": 0,
+      "timeoutMs": 90000
+    },
+    "judgeC": {
+      "family": null,
+      "status": "UNVERIFIED",
+      "$comment": "No third model family is available on this gateway. Kept empty on purpose: the slot is UNVERIFIED and must never be reported as PASS.",
+      "models": [],
+      "requestsPerMinute": 20,
+      "dailyRequestBudget": 600,
+      "concurrency": 3,
+      "maxTokens": 4096,
+      "checkMaxTokens": 1024,
+      "temperature": 0,
+      "timeoutMs": 120000
+    },
+    "creator": {
+      "family": "gpt-oss",
+      "models": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+      "requestsPerMinute": 12,
+      "dailyRequestBudget": 80,
+      "concurrency": 2,
+      "maxTokens": 4096,
+      "checkMaxTokens": 1024,
+      "temperature": 1,
+      "timeoutMs": 120000
+    },
+    "termFinder": {
+      "family": "qwen",
+      "models": ["qwen/qwen3.8-27b", "openai/gpt-oss-20b"],
+      "requestsPerMinute": 20,
+      "dailyRequestBudget": 150,
+      "concurrency": 3,
+      "maxTokens": 4096,
+      "checkMaxTokens": 1024,
+      "temperature": 0.4,
+      "timeoutMs": 90000
+    }
+  },
+  "settings": {
+    "retries": 3,
+    "backoffBaseMs": 500,
+    "backoffMaxMs": 8000,
+    "breakerThreshold": 3,
+    "breakerCooldownMs": 60000,
+    "demoteAfterAttempts": 4,
+    "demoteParseFailureRate": 0.5,
+    "judgeBatchSize": 30,
+    "dbPath": "out/machine.db",
+    "logDir": "out/logs"
+  }
+}

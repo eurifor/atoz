@@ -26,8 +26,21 @@ const HEAD_N = Number(goalsDoc.lexiconHeadN) || 250000;
 
 /* ------------------------------------------------------------------ build */
 const buildRoot = join(ROOT, "out", "lexicon");
-const versions = existsSync(buildRoot) ? readdirSync(buildRoot).filter((name) => /^v1-[0-9a-f]+$/.test(name)).sort() : [];
-const version = value("version") || versions[versions.length - 1];
+const versions = existsSync(buildRoot) ? readdirSync(buildRoot).filter((name) => /^v1-[0-9a-f]+$/.test(name)) : [];
+// Version ids are content hashes, so sorting them by name picks an arbitrary
+// build: f2c… sorts after 6dd…. The newest build is the one generated last.
+const builtAt = (name) => {
+  try {
+    return JSON.parse(readFileSync(join(buildRoot, name, "manifest.json"), "utf8")).generatedAt || "";
+  } catch {
+    return "";
+  }
+};
+const newest = versions
+  .map((name) => ({ name, at: builtAt(name) }))
+  .sort((a, b) => a.at.localeCompare(b.at) || a.name.localeCompare(b.name))
+  .pop()?.name;
+const version = value("version") || newest;
 if (!version) {
   console.error("No lexicon build found in out/lexicon. Run node tools/build-lexicon.mjs first.");
   process.exit(2);
@@ -155,21 +168,58 @@ function binarySearch(sorted, target) {
   const familyByCat = new Map(JSON.parse(readFileSync(join(ROOT, "lexicon", "categories.yaml"), "utf8")).categories.map((c) => [c.id, c.family]));
   const assignmentsList = [];
   for (const item of items) for (const cat of item.cats) assignmentsList.push({ item: item.label, category: cat, family: familyByCat.get(cat) || "type", memberships: item.cats.length });
-  const sample = [];
-  for (const family of [...new Set(assignmentsList.map((row) => row.family))]) {
-    const rows = assignmentsList.filter((row) => row.family === family);
-    const step = Math.max(1, Math.floor(rows.length / 300));
-    sample.push(...rows.filter((_, index) => index % step === 0).slice(0, 300));
-  }
-  sample.push(...assignmentsList.filter((row, index) => row.memberships === 5 && index % 5 === 0));
-  writeFileSync(join(dir, "audit-sample.json"), `${JSON.stringify({ version, sample }, null, 2)}\n`);
+  const pairOf = (row) => `${row.item}\u0000${row.category}`;
+  const buildPairs = new Map(assignmentsList.map((row) => [pairOf(row), row]));
+  // The sample used to be a stride over items.json, so adding 11 items shifted
+  // every later row and retired 203 of 1,111 reviewed pairs. A verdict is about an
+  // (item, category) pair and does not go stale when the build or its route
+  // changes, so the pair itself decides membership: one pair in SAMPLE_ONE_IN is
+  // drawn, the same pairs on every rebuild, and only new pairs join.
+  const SAMPLE_ONE_IN = 13; // ≈ 1,111 of 14,462, the density the panel already had
+  const sampled = new Set(
+    [...buildPairs.keys()].filter((pair) => createHash("sha256").update(`sample/${pair}`).digest()[0] % SAMPLE_ONE_IN === 0)
+  );
+  const sampleRows = [...sampled].sort().map((pair) => buildPairs.get(pair));
+  writeFileSync(
+    join(dir, "audit-sample.json"),
+    `${JSON.stringify({ version, drawnFrom: `sha256(sample/<item>\\u0000<category>)[0] % ${SAMPLE_ONE_IN} === 0`, sample: sampleRows }, null, 2)}\n`
+  );
   if (!existsSync(reviewedPath)) {
     unverified(goal, "no lexicon/audit-reviewed.json: no human-reviewed sample yet (self-judged precision needs a labelled sample)");
   } else {
-    const reviewed = JSON.parse(readFileSync(reviewedPath, "utf8")).judgements || [];
-    const ok = reviewed.filter((row) => row.correct).length;
-    const rate = reviewed.length ? (100 * ok) / reviewed.length : 0;
-    record(goal, rate, `${rate.toFixed(1)}% precise`, `${ok}/${reviewed.length} hand-reviewed assignments correct (self-judged) · sample written to out/lexicon/${version}/audit-sample.json`);
+    const reviewedDoc = JSON.parse(readFileSync(reviewedPath, "utf8"));
+    const reviewed = Array.isArray(reviewedDoc.judgements) ? reviewedDoc.judgements : [];
+    // Precision of the rows someone chose to judge is not precision of the sample.
+    // Coverage is the goal: every drawn pair needs exactly one verdict. Verdicts
+    // for pairs this build no longer has are retired, not scored, and not a gap —
+    // the sample is drawn from the build, so a removed assignment leaves it. An
+    // audit that belongs to another lexicon is still refused: none of its pairs are
+    // drawn here, so every drawn pair comes back unjudged.
+    const judged = new Map();
+    let malformed = 0;
+    const contradicted = [];
+    for (const row of reviewed) {
+      const pair = typeof row?.item === "string" && typeof row?.category === "string" ? pairOf(row) : null;
+      if (!pair || typeof row.correct !== "boolean") { malformed += 1; continue; }
+      const prev = judged.get(pair);
+      if (prev && prev.correct !== row.correct) contradicted.push(pair.replace("\u0000", "/"));
+      else judged.set(pair, row);
+    }
+    const missing = [...sampled].filter((pair) => !judged.has(pair));
+    const retired = [...judged.keys()].filter((pair) => !sampled.has(pair));
+    const shown = (list) => `${list.slice(0, 5).map((pair) => pair.replace("\u0000", "/")).join(", ")}${list.length > 5 ? ", …" : ""}`;
+    if (missing.length || malformed || contradicted.length) {
+      const gaps = [
+        missing.length ? `${missing.length} of ${sampled.size} sample rows unjudged (${shown(missing)})` : "",
+        malformed ? `${malformed} malformed verdicts (need item, category and a boolean correct)` : "",
+        contradicted.length ? `${contradicted.length} pairs judged both ways (${shown(contradicted)})` : "",
+      ].filter(Boolean);
+      unverified(goal, `judgement set does not cover the sample: ${gaps.join(" · ")} — re-review out/lexicon/${version}/audit-sample.json`);
+    } else {
+      const ok = [...sampled].filter((pair) => judged.get(pair).correct).length;
+      const rate = (100 * ok) / sampled.size;
+      record(goal, rate, `${rate.toFixed(1)}% precise`, `${ok}/${sampled.size} hand-reviewed assignments correct (self-judged) · ${retired.length} verdicts retired with their assignment${retired.length === 1 ? "" : "s"} · sample written to out/lexicon/${version}/audit-sample.json`);
+    }
   }
 }
 

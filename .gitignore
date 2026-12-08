@@ -5,6 +5,7 @@
 .impeccable/
 
 # Environment
+.env
 node_modules/
 # The goal loop's own run ledger is evidence, not source.
 verify-history.jsonl
@@ -14,6 +15,8 @@ verify-history.jsonl
 Thumbs.db
 desktop.ini
 
-# Downloaded dumps (475 MB) and generated lexicon builds.
+# Downloaded dumps (475 MB ConceptNet, 7.2 GB Wikipedia, 43.8 GB Wikidata) and builds.
 data/conceptnet/
+data/wikipedia/
+data/wikidata/
 out/

@@ -1,0 +1,233 @@
+{
+  "id": "storms",
+  "title": "Storms",
+  "subtitle": "Big weather systems, one name each.",
+  "family": "theme",
+  "parents": [
+    "weather"
+  ],
+  "status": "needs-review",
+  "freeSkipLetters": [
+    "E",
+    "F",
+    "G",
+    "I",
+    "J",
+    "K",
+    "L",
+    "O",
+    "Q",
+    "U",
+    "V",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "freeSkipReasons": {
+    "A": "no storm begins with A apart from the vague 'Atlantic storm'",
+    "D": "dust storm is the only one",
+    "E": "no storm name begins with E",
+    "F": "no storm name begins with F",
+    "G": "no storm name begins with G",
+    "I": "no storm name begins with I",
+    "J": "no storm name begins with J",
+    "K": "no storm name begins with K",
+    "L": "no storm name begins with L",
+    "O": "no storm name begins with O",
+    "Q": "no storm name begins with Q",
+    "U": "no storm name begins with U",
+    "V": "no storm name begins with V",
+    "X": "no storm name begins with X",
+    "Y": "no storm name begins with Y",
+    "Z": "no storm name begins with Z"
+  },
+  "letters": {
+    "A": {
+      "accepted": [
+        "atlantic storm"
+      ],
+      "nudge": "atlantic storm",
+      "hint": "a storms answer",
+      "reveal": "atlantic storm"
+    },
+    "B": {
+      "accepted": [
+        "blizzard"
+      ],
+      "nudge": "blizzard",
+      "hint": "a storms answer",
+      "reveal": "blizzard"
+    },
+    "C": {
+      "accepted": [
+        "cyclone"
+      ],
+      "nudge": "cyclone",
+      "hint": "a storms answer",
+      "reveal": "cyclone"
+    },
+    "D": {
+      "accepted": [
+        "dust storm"
+      ],
+      "nudge": "dust storm",
+      "hint": "a storms answer",
+      "reveal": "dust storm"
+    },
+    "E": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "F": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "G": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "H": {
+      "accepted": [
+        "hurricane",
+        "hailstorm"
+      ],
+      "nudge": "hurricane",
+      "hint": "a storms answer",
+      "reveal": "hurricane"
+    },
+    "I": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "J": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "K": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "L": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "M": {
+      "accepted": [
+        "monsoon"
+      ],
+      "nudge": "monsoon",
+      "hint": "a storms answer",
+      "reveal": "monsoon"
+    },
+    "N": {
+      "accepted": [
+        "nor'easter"
+      ],
+      "nudge": "nor'easter",
+      "hint": "a storms answer",
+      "reveal": "nor'easter"
+    },
+    "O": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "P": {
+      "accepted": [
+        "polar low"
+      ],
+      "nudge": "polar low",
+      "hint": "a storms answer",
+      "reveal": "polar low"
+    },
+    "Q": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "R": {
+      "accepted": [
+        "rainstorm"
+      ],
+      "nudge": "rainstorm",
+      "hint": "a storms answer",
+      "reveal": "rainstorm"
+    },
+    "S": {
+      "accepted": [
+        "storm",
+        "snowstorm",
+        "sandstorm",
+        "squall"
+      ],
+      "nudge": "storm",
+      "hint": "a storms answer",
+      "reveal": "storm"
+    },
+    "T": {
+      "accepted": [
+        "tornado",
+        "thunderstorm",
+        "typhoon"
+      ],
+      "nudge": "tornado",
+      "hint": "a storms answer",
+      "reveal": "tornado"
+    },
+    "U": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "V": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "W": {
+      "accepted": [
+        "windstorm",
+        "waterspout"
+      ],
+      "nudge": "windstorm",
+      "hint": "a storms answer",
+      "reveal": "windstorm"
+    },
+    "X": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "Y": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    },
+    "Z": {
+      "accepted": [],
+      "nudge": null,
+      "hint": null,
+      "reveal": null
+    }
+  }
+}

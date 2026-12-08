@@ -16,7 +16,13 @@ export function loadGameText(html) {
   const sandbox = { console: { log() {}, info() {}, error() {} } };
   vm.runInNewContext(
     `${html.slice(start, end)}\nglobalThis.__P = PROMPTS; globalThis.__ok = isAccepted; globalThis.__n = normalize;\n` +
-      "globalThis.__v = wordVariants; globalThis.__val = validateAnswer;",
+      "globalThis.__v = wordVariants; globalThis.__val = validateAnswer; globalThis.__cfg = CONFIG;\n" +
+      "globalThis.__auto = autocorrectAnswer; globalThis.__lh = LOOPHOLES;\n" +
+      "globalThis.__start = startsWithLetter; globalThis.__near = nearMiss;\n" +
+      "globalThis.__try = tryLoophole; globalThis.__ctx = loopholeCtx; globalThis.__note = noteLoopholeUse;\n" +
+      "globalThis.__emoji = resultEmoji; globalThis.__count = countLoopholes; globalThis.__share = buildShareText;\n" +
+      "globalThis.__thread = byThread; globalThis.__hist = buildHistoryEntry; globalThis.__mig = migrateCodex;\n" +
+      "globalThis.__disc = discoverMethod; globalThis.__found = codexFoundCount; globalThis.__empty = codexEmpty;",
     sandbox
   );
   return {
@@ -25,6 +31,23 @@ export function loadGameText(html) {
     normalize: sandbox.__n,
     wordVariants: sandbox.__v,
     validateAnswer: sandbox.__val,
+    autocorrectAnswer: sandbox.__auto,
+    startsWithLetter: sandbox.__start,
+    nearMiss: sandbox.__near,
+    config: sandbox.__cfg,
+    loopholes: sandbox.__lh,
+    tryLoophole: sandbox.__try,
+    loopholeCtx: sandbox.__ctx,
+    noteLoopholeUse: sandbox.__note,
+    resultEmoji: sandbox.__emoji,
+    countLoopholes: sandbox.__count,
+    buildShareText: sandbox.__share,
+    byThread: sandbox.__thread,
+    buildHistoryEntry: sandbox.__hist,
+    migrateCodex: sandbox.__mig,
+    discoverMethod: sandbox.__disc,
+    codexFoundCount: sandbox.__found,
+    codexEmpty: sandbox.__empty,
   };
 }
 

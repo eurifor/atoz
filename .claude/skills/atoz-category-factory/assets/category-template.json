@@ -1,0 +1,50 @@
+{
+  "_comment": "Copy this file to data/<id>.json and replace every placeholder. Letters A and B show the shape of a finished letter; C-Z carry 'TODO-' placeholders on purpose, so the linter fails loudly until every letter is written. Do not leave any TODO in a file you hand to the gates, and do not invent an answer to clear one: if a letter genuinely has nothing, move it to freeSkipLetters with a reason in freeSkipReasons.",
+  "id": "replace-with-kebab-case-id",
+  "title": "Replace with a short house-style title",
+  "subtitle": "One sentence that fixes the boundary and settles the obvious argument.",
+  "family": "theme",
+  "parents": [],
+  "status": "needs-review",
+  "freeSkipLetters": [],
+  "freeSkipReasons": {},
+  "letters": {
+    "A": {
+      "accepted": ["answer-one", "answer-two", "answer-three"],
+      "nudge": "answer-one",
+      "hint": "a short sub-category phrase that does not name the answer",
+      "reveal": "answer-one",
+      "rare": []
+    },
+    "B": {
+      "accepted": ["another-one", "another-two", "another-three"],
+      "nudge": "another-one",
+      "hint": "a short sub-category phrase",
+      "reveal": "another-one"
+    },
+    "C": { "accepted": ["TODO-c-1"], "nudge": "TODO-c-1", "hint": "TODO-c-hint", "reveal": "TODO-c-1" },
+    "D": { "accepted": ["TODO-d-1"], "nudge": "TODO-d-1", "hint": "TODO-d-hint", "reveal": "TODO-d-1" },
+    "E": { "accepted": ["TODO-e-1"], "nudge": "TODO-e-1", "hint": "TODO-e-hint", "reveal": "TODO-e-1" },
+    "F": { "accepted": ["TODO-f-1"], "nudge": "TODO-f-1", "hint": "TODO-f-hint", "reveal": "TODO-f-1" },
+    "G": { "accepted": ["TODO-g-1"], "nudge": "TODO-g-1", "hint": "TODO-g-hint", "reveal": "TODO-g-1" },
+    "H": { "accepted": ["TODO-h-1"], "nudge": "TODO-h-1", "hint": "TODO-h-hint", "reveal": "TODO-h-1" },
+    "I": { "accepted": ["TODO-i-1"], "nudge": "TODO-i-1", "hint": "TODO-i-hint", "reveal": "TODO-i-1" },
+    "J": { "accepted": ["TODO-j-1"], "nudge": "TODO-j-1", "hint": "TODO-j-hint", "reveal": "TODO-j-1" },
+    "K": { "accepted": ["TODO-k-1"], "nudge": "TODO-k-1", "hint": "TODO-k-hint", "reveal": "TODO-k-1" },
+    "L": { "accepted": ["TODO-l-1"], "nudge": "TODO-l-1", "hint": "TODO-l-hint", "reveal": "TODO-l-1" },
+    "M": { "accepted": ["TODO-m-1"], "nudge": "TODO-m-1", "hint": "TODO-m-hint", "reveal": "TODO-m-1" },
+    "N": { "accepted": ["TODO-n-1"], "nudge": "TODO-n-1", "hint": "TODO-n-hint", "reveal": "TODO-n-1" },
+    "O": { "accepted": ["TODO-o-1"], "nudge": "TODO-o-1", "hint": "TODO-o-hint", "reveal": "TODO-o-1" },
+    "P": { "accepted": ["TODO-p-1"], "nudge": "TODO-p-1", "hint": "TODO-p-hint", "reveal": "TODO-p-1" },
+    "Q": { "accepted": ["TODO-q-1"], "nudge": "TODO-q-1", "hint": "TODO-q-hint", "reveal": "TODO-q-1" },
+    "R": { "accepted": ["TODO-r-1"], "nudge": "TODO-r-1", "hint": "TODO-r-hint", "reveal": "TODO-r-1" },
+    "S": { "accepted": ["TODO-s-1"], "nudge": "TODO-s-1", "hint": "TODO-s-hint", "reveal": "TODO-s-1" },
+    "T": { "accepted": ["TODO-t-1"], "nudge": "TODO-t-1", "hint": "TODO-t-hint", "reveal": "TODO-t-1" },
+    "U": { "accepted": ["TODO-u-1"], "nudge": "TODO-u-1", "hint": "TODO-u-hint", "reveal": "TODO-u-1" },
+    "V": { "accepted": ["TODO-v-1"], "nudge": "TODO-v-1", "hint": "TODO-v-hint", "reveal": "TODO-v-1" },
+    "W": { "accepted": ["TODO-w-1"], "nudge": "TODO-w-1", "hint": "TODO-w-hint", "reveal": "TODO-w-1" },
+    "X": { "accepted": ["TODO-x-1"], "nudge": "TODO-x-1", "hint": "TODO-x-hint", "reveal": "TODO-x-1" },
+    "Y": { "accepted": ["TODO-y-1"], "nudge": "TODO-y-1", "hint": "TODO-y-hint", "reveal": "TODO-y-1" },
+    "Z": { "accepted": ["TODO-z-1"], "nudge": "TODO-z-1", "hint": "TODO-z-hint", "reveal": "TODO-z-1" }
+  }
+}

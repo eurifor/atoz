@@ -1,0 +1,245 @@
+{
+  "id": "fixtures-other",
+  "title": "Fixture other",
+  "subtitle": "Fixture category fixture other.",
+  "family": "attribute",
+  "parents": [],
+  "status": "needs-review",
+  "freeSkipLetters": [],
+  "letters": {
+    "A": {
+      "accepted": [
+        "aather",
+        "aeacon"
+      ],
+      "nudge": "aather",
+      "hint": "a fixture word",
+      "reveal": "aather"
+    },
+    "B": {
+      "accepted": [
+        "bather",
+        "beacon"
+      ],
+      "nudge": "bather",
+      "hint": "a fixture word",
+      "reveal": "bather"
+    },
+    "C": {
+      "accepted": [
+        "cather",
+        "ceacon"
+      ],
+      "nudge": "cather",
+      "hint": "a fixture word",
+      "reveal": "cather"
+    },
+    "D": {
+      "accepted": [
+        "dather",
+        "deacon"
+      ],
+      "nudge": "dather",
+      "hint": "a fixture word",
+      "reveal": "dather"
+    },
+    "E": {
+      "accepted": [
+        "eather",
+        "eeacon"
+      ],
+      "nudge": "eather",
+      "hint": "a fixture word",
+      "reveal": "eather"
+    },
+    "F": {
+      "accepted": [
+        "father",
+        "feacon"
+      ],
+      "nudge": "father",
+      "hint": "a fixture word",
+      "reveal": "father"
+    },
+    "G": {
+      "accepted": [
+        "gather",
+        "geacon"
+      ],
+      "nudge": "gather",
+      "hint": "a fixture word",
+      "reveal": "gather"
+    },
+    "H": {
+      "accepted": [
+        "hather",
+        "heacon"
+      ],
+      "nudge": "hather",
+      "hint": "a fixture word",
+      "reveal": "hather"
+    },
+    "I": {
+      "accepted": [
+        "iather",
+        "ieacon"
+      ],
+      "nudge": "iather",
+      "hint": "a fixture word",
+      "reveal": "iather"
+    },
+    "J": {
+      "accepted": [
+        "jather",
+        "jeacon"
+      ],
+      "nudge": "jather",
+      "hint": "a fixture word",
+      "reveal": "jather"
+    },
+    "K": {
+      "accepted": [
+        "kather",
+        "keacon"
+      ],
+      "nudge": "kather",
+      "hint": "a fixture word",
+      "reveal": "kather"
+    },
+    "L": {
+      "accepted": [
+        "lather",
+        "leacon"
+      ],
+      "nudge": "lather",
+      "hint": "a fixture word",
+      "reveal": "lather"
+    },
+    "M": {
+      "accepted": [
+        "mather",
+        "meacon"
+      ],
+      "nudge": "mather",
+      "hint": "a fixture word",
+      "reveal": "mather"
+    },
+    "N": {
+      "accepted": [
+        "nather",
+        "neacon"
+      ],
+      "nudge": "nather",
+      "hint": "a fixture word",
+      "reveal": "nather"
+    },
+    "O": {
+      "accepted": [
+        "oather",
+        "oeacon"
+      ],
+      "nudge": "oather",
+      "hint": "a fixture word",
+      "reveal": "oather"
+    },
+    "P": {
+      "accepted": [
+        "pather",
+        "peacon"
+      ],
+      "nudge": "pather",
+      "hint": "a fixture word",
+      "reveal": "pather"
+    },
+    "Q": {
+      "accepted": [
+        "qather",
+        "qeacon"
+      ],
+      "nudge": "qather",
+      "hint": "a fixture word",
+      "reveal": "qather"
+    },
+    "R": {
+      "accepted": [
+        "rather",
+        "reacon"
+      ],
+      "nudge": "rather",
+      "hint": "a fixture word",
+      "reveal": "rather"
+    },
+    "S": {
+      "accepted": [
+        "sather",
+        "seacon"
+      ],
+      "nudge": "sather",
+      "hint": "a fixture word",
+      "reveal": "sather"
+    },
+    "T": {
+      "accepted": [
+        "tather",
+        "teacon"
+      ],
+      "nudge": "tather",
+      "hint": "a fixture word",
+      "reveal": "tather"
+    },
+    "U": {
+      "accepted": [
+        "uather",
+        "ueacon"
+      ],
+      "nudge": "uather",
+      "hint": "a fixture word",
+      "reveal": "uather"
+    },
+    "V": {
+      "accepted": [
+        "vather",
+        "veacon"
+      ],
+      "nudge": "vather",
+      "hint": "a fixture word",
+      "reveal": "vather"
+    },
+    "W": {
+      "accepted": [
+        "wather",
+        "weacon"
+      ],
+      "nudge": "wather",
+      "hint": "a fixture word",
+      "reveal": "wather"
+    },
+    "X": {
+      "accepted": [
+        "xather",
+        "xeacon"
+      ],
+      "nudge": "xather",
+      "hint": "a fixture word",
+      "reveal": "xather"
+    },
+    "Y": {
+      "accepted": [
+        "yather",
+        "yeacon"
+      ],
+      "nudge": "yather",
+      "hint": "a fixture word",
+      "reveal": "yather"
+    },
+    "Z": {
+      "accepted": [
+        "zather",
+        "zeacon"
+      ],
+      "nudge": "zather",
+      "hint": "a fixture word",
+      "reveal": "zather"
+    }
+  }
+}

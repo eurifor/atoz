@@ -1,0 +1,334 @@
+{
+  "id": "biology",
+  "title": "Biology",
+  "subtitle": "Cells, genes, organs and the living world.",
+  "family": "theme",
+  "parents": [
+    "subjects"
+  ],
+  "status": "needs-review",
+  "freeSkipLetters": [],
+  "freeSkipReasons": {},
+  "letters": {
+    "A": {
+      "accepted": [
+        "adaptation",
+        "allele",
+        "artery",
+        "algae",
+        "amino acid",
+        "amphibian",
+        "antibiotic",
+        "autotroph"
+      ],
+      "nudge": "adaptation",
+      "hint": "a trait that helps an organism survive",
+      "reveal": "adaptation"
+    },
+    "B": {
+      "accepted": [
+        "bacteria",
+        "biology",
+        "biome",
+        "biodiversity",
+        "botany",
+        "bacteriophage"
+      ],
+      "nudge": "bacteria",
+      "hint": "single-celled life without a nucleus",
+      "reveal": "bacteria"
+    },
+    "C": {
+      "accepted": [
+        "cell",
+        "chromosome",
+        "cytoplasm",
+        "chloroplast",
+        "carnivore",
+        "capillary",
+        "cell membrane"
+      ],
+      "nudge": "cell",
+      "hint": "the basic unit of life",
+      "reveal": "cell"
+    },
+    "D": {
+      "accepted": [
+        "DNA",
+        "diffusion",
+        "digestion",
+        "dendrite",
+        "decomposer",
+        "dominant",
+        "diploid"
+      ],
+      "nudge": "DNA",
+      "hint": "the molecule that carries genes",
+      "reveal": "DNA"
+    },
+    "E": {
+      "accepted": [
+        "ecosystem",
+        "enzyme",
+        "evolution",
+        "embryo",
+        "ecology",
+        "epidermis",
+        "excretion"
+      ],
+      "nudge": "ecosystem",
+      "hint": "a community and its physical surroundings",
+      "reveal": "ecosystem"
+    },
+    "F": {
+      "accepted": [
+        "fungi",
+        "fertilization",
+        "fossil",
+        "flagellum",
+        "food chain"
+      ],
+      "nudge": "fungi",
+      "hint": "mushrooms, moulds and yeasts",
+      "reveal": "fungi"
+    },
+    "G": {
+      "accepted": [
+        "gene",
+        "genetics",
+        "germination",
+        "gills",
+        "glucose",
+        "gamete",
+        "genome"
+      ],
+      "nudge": "gene",
+      "hint": "a unit of heredity",
+      "reveal": "gene"
+    },
+    "H": {
+      "accepted": [
+        "hormone",
+        "hemoglobin",
+        "herbivore",
+        "habitat",
+        "homeostasis",
+        "haploid"
+      ],
+      "nudge": "hormone",
+      "hint": "a chemical messenger in the blood",
+      "reveal": "hormone"
+    },
+    "I": {
+      "accepted": [
+        "immunity",
+        "insulin",
+        "inheritance",
+        "invertebrate",
+        "instinct",
+        "incisor"
+      ],
+      "nudge": "immunity",
+      "hint": "the body's defence against infection",
+      "reveal": "immunity"
+    },
+    "J": {
+      "accepted": [
+        "joint",
+        "jejunum",
+        "jugular vein"
+      ],
+      "nudge": "joint",
+      "hint": "where two bones meet",
+      "reveal": "joint"
+    },
+    "K": {
+      "accepted": [
+        "kidney",
+        "keratin",
+        "karyotype",
+        "kingdom"
+      ],
+      "nudge": "kidney",
+      "hint": "the organ that filters blood",
+      "reveal": "kidney"
+    },
+    "L": {
+      "accepted": [
+        "leaf",
+        "liver",
+        "lipid",
+        "lysosome",
+        "larva",
+        "ligament"
+      ],
+      "nudge": "leaf",
+      "hint": "the flat green part of a plant",
+      "reveal": "leaf"
+    },
+    "M": {
+      "accepted": [
+        "mitosis",
+        "muscle",
+        "membrane",
+        "meiosis",
+        "mitochondria",
+        "mutation"
+      ],
+      "nudge": "mitosis",
+      "hint": "cell division that copies a cell",
+      "reveal": "mitosis"
+    },
+    "N": {
+      "accepted": [
+        "nucleus",
+        "neuron",
+        "natural selection",
+        "nucleic acid",
+        "nephron",
+        "nucleotide"
+      ],
+      "nudge": "nucleus",
+      "hint": "the control centre of a cell",
+      "reveal": "nucleus"
+    },
+    "O": {
+      "accepted": [
+        "organ",
+        "osmosis",
+        "ovary",
+        "organism",
+        "omnivore"
+      ],
+      "nudge": "organ",
+      "hint": "a body part with a specialised job",
+      "reveal": "organ"
+    },
+    "P": {
+      "accepted": [
+        "photosynthesis",
+        "protein",
+        "predator",
+        "pollination",
+        "plasma",
+        "parasite",
+        "pathogen"
+      ],
+      "nudge": "photosynthesis",
+      "hint": "how plants build food from light",
+      "reveal": "photosynthesis"
+    },
+    "Q": {
+      "accepted": [
+        "quorum sensing",
+        "quaternary structure",
+        "quiescence"
+      ],
+      "nudge": "quorum sensing",
+      "hint": "bacteria coordinating by chemical signals",
+      "reveal": "quorum sensing"
+    },
+    "R": {
+      "accepted": [
+        "ribosome",
+        "respiration",
+        "receptor",
+        "reproduction",
+        "reflex"
+      ],
+      "nudge": "ribosome",
+      "hint": "where proteins are assembled",
+      "reveal": "ribosome"
+    },
+    "S": {
+      "accepted": [
+        "species",
+        "stomach",
+        "skeleton",
+        "stimulus",
+        "symbiosis",
+        "stem cell",
+        "spore"
+      ],
+      "nudge": "species",
+      "hint": "a group of organisms that can interbreed",
+      "reveal": "species"
+    },
+    "T": {
+      "accepted": [
+        "tissue",
+        "trachea",
+        "tendon",
+        "taxonomy",
+        "transpiration"
+      ],
+      "nudge": "tissue",
+      "hint": "a group of similar cells working together",
+      "reveal": "tissue"
+    },
+    "U": {
+      "accepted": [
+        "unicellular",
+        "urea",
+        "understory"
+      ],
+      "nudge": "unicellular",
+      "hint": "made of a single cell",
+      "reveal": "unicellular"
+    },
+    "V": {
+      "accepted": [
+        "vein",
+        "vacuole",
+        "vertebrate",
+        "vaccine",
+        "virus",
+        "variation"
+      ],
+      "nudge": "vein",
+      "hint": "a vessel returning blood to the heart",
+      "reveal": "vein"
+    },
+    "W": {
+      "accepted": [
+        "white blood cell",
+        "warm-blooded",
+        "wind pollination"
+      ],
+      "nudge": "white blood cell",
+      "hint": "a cell that fights infection",
+      "reveal": "white blood cell"
+    },
+    "X": {
+      "accepted": [
+        "xylem",
+        "xenograft",
+        "xenopus"
+      ],
+      "nudge": "xylem",
+      "hint": "the tissue that lifts water up a plant",
+      "reveal": "xylem"
+    },
+    "Y": {
+      "accepted": [
+        "yeast",
+        "y chromosome",
+        "yolk sac"
+      ],
+      "nudge": "yeast",
+      "hint": "a fungus used in baking",
+      "reveal": "yeast"
+    },
+    "Z": {
+      "accepted": [
+        "zygote",
+        "zoology",
+        "zooplankton",
+        "zoospore"
+      ],
+      "nudge": "zygote",
+      "hint": "the first cell of an embryo",
+      "reveal": "zygote"
+    }
+  }
+}

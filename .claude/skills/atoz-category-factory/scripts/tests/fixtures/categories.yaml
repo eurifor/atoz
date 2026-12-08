@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "families": {
+    "type": "kind",
+    "theme": "context",
+    "place": "geography",
+    "attribute": "quality"
+  },
+  "categories": [
+    {
+      "id": "fixtures-clean",
+      "title": "Fixture clean",
+      "family": "type",
+      "parents": [],
+      "status": "pilot"
+    },
+    {
+      "id": "fixtures-other",
+      "title": "Fixture other",
+      "family": "attribute",
+      "parents": [],
+      "status": "pilot"
+    }
+  ]
+}

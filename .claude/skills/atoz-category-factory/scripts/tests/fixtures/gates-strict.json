@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "g2": {
+    "minPlayableLetters": 22,
+    "playableLetterMinAccepted": 2,
+    "maxFreeSkipLetters": 1,
+    "freeSkipMaxValidAnswers": 0,
+    "minTotalAccepted": 60
+  },
+  "g3": {
+    "maxJaccard": 0.2
+  },
+  "g4": {
+    "sampleSize": 10,
+    "minRejectionRate": 0.99,
+    "seed": 7
+  },
+  "g7": {
+    "depthFor2Stars": 3,
+    "depthFor3Stars": 6
+  }
+}

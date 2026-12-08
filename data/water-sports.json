@@ -1,0 +1,42 @@
+{
+  "id": "water-sports",
+  "title": "Water sports",
+  "subtitle": "Sports played on, in or under the water.",
+  "family": "theme",
+  "parents": ["sports"],
+  "status": "needs-review",
+  "freeSkipLetters": ["Q", "X", "Z"],
+  "freeSkipReasons": {
+    "Q": "no water sport begins with Q",
+    "X": "no water sport begins with X",
+    "Z": "no water sport begins with Z; zorbing happens on water but is not a water sport"
+  },
+  "letters": {
+    "A": {"accepted": ["aquatics", "artistic swimming", "aqua jogging"], "nudge": "aquatics", "hint": "the umbrella for pool sports", "reveal": "aquatics"},
+    "B": {"accepted": ["boating", "bodyboarding", "barefoot skiing"], "nudge": "boating", "hint": "moving a boat", "reveal": "boating"},
+    "C": {"accepted": ["canoeing", "cave diving"], "nudge": "canoeing", "hint": "kneeling with a single blade", "reveal": "canoeing"},
+    "D": {"accepted": ["diving", "dragon boat racing"], "nudge": "diving", "hint": "off a board into the pool", "reveal": "diving"},
+    "E": {"accepted": ["e-foiling", "endurance swimming"], "nudge": "e-foiling", "hint": "an electric hydrofoil board", "reveal": "e-foiling"},
+    "F": {"accepted": ["fishing", "freediving", "flowboarding"], "nudge": "fishing", "hint": "angling", "reveal": "fishing"},
+    "G": {"accepted": ["gig rowing"], "nudge": "gig rowing", "hint": "racing a traditional rowing boat", "reveal": "gig rowing"},
+    "H": {"accepted": ["hydrofoiling"], "nudge": "hydrofoiling", "hint": "riding above the surface", "reveal": "hydrofoiling"},
+    "I": {"accepted": ["ice swimming"], "nudge": "ice swimming", "hint": "cold-water racing", "reveal": "ice swimming"},
+    "J": {"accepted": ["jet skiing"], "nudge": "jet skiing", "hint": "riding a personal watercraft", "reveal": "jet skiing"},
+    "K": {"accepted": ["kayaking", "kitesurfing"], "nudge": "kayaking", "hint": "a double-bladed paddle", "reveal": "kayaking"},
+    "L": {"accepted": ["longboarding"], "nudge": "longboarding", "hint": "surfing on a long board", "reveal": "longboarding"},
+    "M": {"accepted": ["marathon swimming"], "nudge": "marathon swimming", "hint": "open-water distance racing", "reveal": "marathon swimming"},
+    "N": {"accepted": ["noodling"], "nudge": "noodling", "hint": "catching catfish by hand", "reveal": "noodling"},
+    "O": {"accepted": ["open water swimming"], "nudge": "open water swimming", "hint": "swimming outside a pool", "reveal": "open water swimming"},
+    "P": {"accepted": ["paddleboarding", "parasailing"], "nudge": "paddleboarding", "hint": "standing with a paddle", "reveal": "paddleboarding"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["rowing", "riverboarding"], "nudge": "rowing", "hint": "oars, backwards", "reveal": "rowing"},
+    "S": {"accepted": ["surfing", "swimming", "sailing", "snorkelling", "scuba diving"], "nudge": "surfing", "hint": "riding waves", "reveal": "surfing"},
+    "T": {"accepted": ["treading water"], "nudge": "treading water", "hint": "staying afloat in place", "reveal": "treading water"},
+    "U": {"accepted": ["underwater hockey", "underwater rugby"], "nudge": "underwater hockey", "hint": "played on the pool floor", "reveal": "underwater hockey"},
+    "V": {"accepted": ["volleyball"], "nudge": "volleyball", "hint": "beach volleyball counts", "reveal": "volleyball"},
+    "W": {"accepted": ["windsurfing", "wakeboarding", "water polo"], "nudge": "windsurfing", "hint": "a sail on a board", "reveal": "windsurfing"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": ["yachting"], "nudge": "yachting", "hint": "racing sailboats", "reveal": "yachting"},
+    "Z": {"accepted": [], "nudge": null, "hint": null, "reveal": null}
+  }
+}

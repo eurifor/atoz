@@ -1,0 +1,30 @@
+{
+  "$comment": "Sanitized gpt-oss reply of the shape llm-check reported as 'unparsable': the 32-token health check was spent on reasoning, so content is empty and finish_reason is 'length'. It is a reconstruction of Groq's documented Chat Completions envelope (console.groq.com/docs/reasoning, console.groq.com/docs/api-reference) because no API key was available in this workspace; ids, timings and the reasoning prose are invented. Replace body and usage with a real captured reply once --debug-raw has one.",
+  "id": "chatcmpl-replay-000000000000",
+  "object": "chat.completion",
+  "created": 1765000000,
+  "model": "openai/gpt-oss-20b",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning": "We need to return exactly {\"ok\": true} and nothing else. The schema is an object with a boolean. Keep the reply minimal, no prose, no fences. The user is a health check, so the value is true. I should not add explanation..."
+      },
+      "finish_reason": "length"
+    }
+  ],
+  "usage": {
+    "queue_time": 0.004,
+    "prompt_tokens": 78,
+    "completion_tokens": 32,
+    "total_tokens": 110,
+    "completion_tokens_details": {
+      "reasoning_tokens": 32
+    }
+  },
+  "x_groq": {
+    "id": "req_replay_000000000000"
+  }
+}

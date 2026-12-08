@@ -1,0 +1,41 @@
+{
+  "id": "beach-gear",
+  "title": "Things you bring to the beach",
+  "subtitle": "What goes in the bag or the boot for a day by the water.",
+  "family": "theme",
+  "parents": ["beach"],
+  "status": "needs-review",
+  "freeSkipLetters": ["Q", "X"],
+  "freeSkipReasons": {
+    "Q": "no beach item begins with Q; quilt is not beach-specific",
+    "X": "no beach item begins with X"
+  },
+  "letters": {
+    "A": {"accepted": ["after-sun lotion", "awning"], "nudge": "after-sun lotion", "hint": "for a burnt back", "reveal": "after-sun lotion"},
+    "B": {"accepted": ["bucket", "beach towel", "ball", "boogie board", "blanket"], "nudge": "bucket", "hint": "for sandcastles", "reveal": "bucket"},
+    "C": {"accepted": ["cooler", "chair", "camera"], "nudge": "cooler", "hint": "keeps drinks cold", "reveal": "cooler"},
+    "D": {"accepted": ["dry bag", "deck chair"], "nudge": "dry bag", "hint": "keeps kit dry", "reveal": "dry bag"},
+    "E": {"accepted": ["esky", "earplugs"], "nudge": "esky", "hint": "an Australian cooler", "reveal": "esky"},
+    "F": {"accepted": ["frisbee", "float", "flippers", "flask"], "nudge": "frisbee", "hint": "a throwing disc", "reveal": "frisbee"},
+    "G": {"accepted": ["goggles", "gazebo"], "nudge": "goggles", "hint": "for swimming", "reveal": "goggles"},
+    "H": {"accepted": ["hat", "hammock"], "nudge": "hat", "hint": "for the sun", "reveal": "hat"},
+    "I": {"accepted": ["ice pack", "inflatable"], "nudge": "ice pack", "hint": "keeps the esky cold", "reveal": "ice pack"},
+    "J": {"accepted": ["jandals"], "nudge": "jandals", "hint": "New Zealand flip-flops", "reveal": "jandals"},
+    "K": {"accepted": ["kite", "kayak"], "nudge": "kite", "hint": "flies on the breeze", "reveal": "kite"},
+    "L": {"accepted": ["lotion", "lounger", "lilo"], "nudge": "lotion", "hint": "sun cream", "reveal": "lotion"},
+    "M": {"accepted": ["mat", "mask", "moisturiser"], "nudge": "mat", "hint": "to sit on", "reveal": "mat"},
+    "N": {"accepted": ["noodle", "net"], "nudge": "noodle", "hint": "a foam float", "reveal": "noodle"},
+    "O": {"accepted": ["one-piece"], "nudge": "one-piece", "hint": "a swimsuit style", "reveal": "one-piece"},
+    "P": {"accepted": ["picnic", "parasol", "paddle"], "nudge": "picnic", "hint": "a packed lunch", "reveal": "picnic"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["rug", "radio", "rash vest"], "nudge": "rug", "hint": "to lie on", "reveal": "rug"},
+    "S": {"accepted": ["sunscreen", "sunglasses", "sandals", "spade", "snorkel", "sun hat"], "nudge": "sunscreen", "hint": "SPF", "reveal": "sunscreen"},
+    "T": {"accepted": ["towel", "trunks", "thermos"], "nudge": "towel", "hint": "for drying off", "reveal": "towel"},
+    "U": {"accepted": ["umbrella", "underwater camera"], "nudge": "umbrella", "hint": "for shade", "reveal": "umbrella"},
+    "V": {"accepted": ["visor", "volleyball"], "nudge": "visor", "hint": "a sun cap", "reveal": "visor"},
+    "W": {"accepted": ["water bottle", "wetsuit", "windbreak"], "nudge": "water bottle", "hint": "for thirst", "reveal": "water bottle"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": ["yoga mat"], "nudge": "yoga mat", "hint": "doubles as a beach mat", "reveal": "yoga mat"},
+    "Z": {"accepted": ["zinc cream"], "nudge": "zinc cream", "hint": "the white nose stripe", "reveal": "zinc cream"}
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "percussion",
+  "title": "Percussion instruments",
+  "subtitle": "Things you hit, shake or scrape to make a sound.",
+  "family": "type",
+  "parents": ["instruments"],
+  "status": "needs-review",
+  "freeSkipLetters": ["I", "N", "Q", "Y"],
+  "freeSkipReasons": {
+    "I": "no English percussion name begins with I; idiophone is a class, not an instrument",
+    "N": "no common percussion instrument begins with N; naqus is too obscure to be a fair answer",
+    "Q": "no percussion instrument begins with Q",
+    "Y": "no percussion instrument begins with Y"
+  },
+  "letters": {
+    "A": {"accepted": ["agogo bells", "anvil", "afuche"], "nudge": "agogo bells", "hint": "a two-tone metal bell", "reveal": "agogo bells"},
+    "B": {"accepted": ["bongos", "bass drum", "bell", "bodhran", "bell tree"], "nudge": "bongos", "hint": "a pair of hand drums", "reveal": "bongos"},
+    "C": {"accepted": ["cymbals", "castanets", "congas", "cowbell", "chimes", "claves"], "nudge": "cymbals", "hint": "two metal plates", "reveal": "cymbals"},
+    "D": {"accepted": ["drum", "djembe", "doumbek", "darbuka", "drum kit"], "nudge": "drum", "hint": "the oldest instrument", "reveal": "drum"},
+    "E": {"accepted": ["egg shaker"], "nudge": "egg shaker", "hint": "a small shaken percussion", "reveal": "egg shaker"},
+    "F": {"accepted": ["frame drum", "flexatone", "friction drum"], "nudge": "frame drum", "hint": "a shallow hand drum", "reveal": "frame drum"},
+    "G": {"accepted": ["gong", "guiro", "glockenspiel", "guira"], "nudge": "gong", "hint": "a large hanging metal disc", "reveal": "gong"},
+    "H": {"accepted": ["hi-hat", "handpan"], "nudge": "hi-hat", "hint": "two cymbals on a stand", "reveal": "hi-hat"},
+    "I": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "J": {"accepted": ["jawbone", "jingle bell"], "nudge": "jawbone", "hint": "a rattling quijada", "reveal": "jawbone"},
+    "K": {"accepted": ["kettle drum", "kalimba"], "nudge": "kettle drum", "hint": "a tuned orchestral drum", "reveal": "kettle drum"},
+    "L": {"accepted": ["log drum", "lithophone"], "nudge": "log drum", "hint": "a slit drum of wood", "reveal": "log drum"},
+    "M": {"accepted": ["marimba", "maracas", "mbira"], "nudge": "marimba", "hint": "a wooden bar xylophone", "reveal": "marimba"},
+    "N": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "O": {"accepted": ["ocean drum", "octoban"], "nudge": "ocean drum", "hint": "a drum that sounds like surf", "reveal": "ocean drum"},
+    "P": {"accepted": ["piano", "pandeiro"], "nudge": "piano", "hint": "struck strings in a frame", "reveal": "piano"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["rainstick", "ratchet", "rototom"], "nudge": "rainstick", "hint": "it sounds like falling rain", "reveal": "rainstick"},
+    "S": {"accepted": ["snare drum", "steelpan", "shaker", "slit drum", "spoons"], "nudge": "snare drum", "hint": "the marching drum", "reveal": "snare drum"},
+    "T": {"accepted": ["timpani", "tambourine", "triangle", "tabla", "tom-tom"], "nudge": "timpani", "hint": "orchestral kettledrums", "reveal": "timpani"},
+    "U": {"accepted": ["udu"], "nudge": "udu", "hint": "a clay pot drum", "reveal": "udu"},
+    "V": {"accepted": ["vibraphone", "vibraslap"], "nudge": "vibraphone", "hint": "metal bars with motorised discs", "reveal": "vibraphone"},
+    "W": {"accepted": ["woodblock", "washboard", "whip"], "nudge": "woodblock", "hint": "a hollow wooden block", "reveal": "woodblock"},
+    "X": {"accepted": ["xylophone"], "nudge": "xylophone", "hint": "wooden bars on a frame", "reveal": "xylophone"},
+    "Y": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Z": {"accepted": ["zabumba", "zills"], "nudge": "zabumba", "hint": "a Brazilian bass drum", "reveal": "zabumba"}
+  }
+}

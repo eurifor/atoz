@@ -52,8 +52,11 @@ function loadCore(source) {
   vm.runInContext(
     `${source.slice(start, end)}
      globalThis.__api = { PROMPTS, CONFIG, LETTERS: typeof LETTERS !== "undefined" ? LETTERS : [],
-       normalize, isAccepted, validateAnswer, computeScore, resolveFinish, rankFor,
-       dayIndexFor, dateKeyFor, dailyInfo, runAllSelfTests };`,
+       normalize, isAccepted, validateAnswer, autocorrectAnswer, computeScore, resolveFinish, rankFor,
+       dayIndexFor, dateKeyFor, dailyInfo, runAllSelfTests,
+       LOOPHOLES, tryLoophole, loopholeCtx, noteLoopholeUse,
+       resultEmoji, countLoopholes, buildShareText, byThread, buildHistoryEntry,
+       migrateCodex, discoverMethod, codexFoundCount, codexEmpty };`,
     sandbox
   );
   return sandbox.__api;
@@ -221,6 +224,291 @@ for (const goal of goals) {
     }
     const pct = list.length ? (accepted / list.length) * 100 : 0;
     record(goal, Math.round(pct * 10) / 10, `${pct.toFixed(1)}%`, `${accepted}/${list.length} negatives accepted${leaks.length ? ` (${leaks.join(", ")})` : ""}`);
+  }
+}
+
+/* --------------------------------------------------------------------------- */
+/* unpatched methods — the loophole layer (LH1, LH3, LH4, LH5)                  */
+/* --------------------------------------------------------------------------- */
+const loopholeGoals = goals.filter((g) => g.id === "LH1" || g.id === "LH3" || g.id === "LH4" || g.id === "LH5");
+if (loopholeGoals.length) {
+  // The layer's own pipeline: core first, then unpatched methods. Autocorrect
+  // is deliberately left out of the LH3/LH4 rate — it is a pre-existing leniency
+  // that accepts some short nonsense and a few of these probes, and charging it
+  // to the loophole layer would measure the wrong thing. Its hits are counted
+  // and printed separately so nothing is hidden.
+  const judged = (prompt, letter, text, ctx) => {
+    if (api.validateAnswer(prompt, letter, text).ok) return { ok: true, via: "core" };
+    const hit = api.tryLoophole(prompt, letter, text, ctx);
+    return hit ? { ok: true, via: "loophole", methodId: hit.methodId } : { ok: false };
+  };
+  const acceptedByAutocorrect = (prompt, letter, text) => {
+    if (api.validateAnswer(prompt, letter, text).ok) return false;
+    return !!api.autocorrectAnswer(prompt, letter, text);
+  };
+  const promptFor = (id) => api.PROMPTS.find((p) => p.id === id);
+  const refusalText = html.slice(html.indexOf("function submitAnswer"), html.indexOf("function nextEditable"));
+
+  /* LH1: off is a real switch and the layer never touches core. */
+  {
+    const goal = goals.find((g) => g.id === "LH1");
+    let regressions = 0;
+    const notes = [];
+    try {
+      const off = loadCore(html);
+      off.CONFIG.loopholes.enabled = false;
+      const suite = await off.runAllSelfTests();
+      const bad = [...(suite.sync?.results || []), ...(suite.async?.results || [])].filter((r) => !r.ok);
+      regressions += bad.length;
+      if (bad.length) notes.push(`self-tests off: ${bad.slice(0, 3).map((r) => r.name).join("; ")}`);
+
+      // Every held-out probe and every shipped answer must still get exactly the
+      // core verdict, and the layer must be unreachable while off.
+      let checked = 0;
+      for (const [category, letters] of Object.entries(tests.positives || {})) {
+        for (const [L, answers] of Object.entries(letters || {})) {
+          for (const answer of answers) {
+            checked += 1;
+            const a = off.validateAnswer(promptFor(category), L, answer);
+            const b = api.validateAnswer(promptFor(category), L, answer);
+            if (a.ok !== b.ok || a.reason !== b.reason) { regressions += 1; notes.push(`core drift ${category}/${L} ${answer}`); }
+            if (off.tryLoophole(promptFor(category), L, answer, off.loopholeCtx())) { regressions += 1; notes.push(`layer fired while off ${answer}`); }
+          }
+        }
+      }
+      for (const probe of tests.negatives || []) {
+        checked += 1;
+        const a = off.validateAnswer(promptFor(probe.category), probe.letter, probe.text);
+        const b = api.validateAnswer(promptFor(probe.category), probe.letter, probe.text);
+        if (a.ok !== b.ok || a.reason !== b.reason) { regressions += 1; notes.push(`core drift ${probe.text}`); }
+        if (off.tryLoophole(promptFor(probe.category), probe.letter, probe.text, off.loopholeCtx())) {
+          regressions += 1; notes.push(`layer fired while off ${probe.text}`);
+        }
+      }
+      record(goal, regressions, `${regressions} regressions`,
+        `self-tests with the layer off ${bad.length ? `FAILED (${bad.length})` : "all pass"} · ${checked} decisions compared on/off · existing goals measured in this same run`);
+    } catch (err) {
+      unverified(goal, `off-switch run failed: ${String(err.message).split("\n")[0]}`);
+    }
+  }
+
+  /* LH3: 2,000 pronounceable nonsense strings, layer ON. */
+  {
+    const goal = goals.find((g) => g.id === "LH3");
+    try {
+      // Deterministic PRNG so a scoreboard is reproducible run to run.
+      let seed = 0x51f0c0de;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 0x100000000;
+      };
+      const vowels = "aeiou";
+      const consonants = "bcdfghjklmnpqrstvwxyz";
+      const pick = (chars) => chars[Math.floor(rand() * chars.length)];
+      const nonsense = (letter) => {
+        let out = letter.toLowerCase();
+        let wantVowel = !vowels.includes(out);
+        const length = 4 + Math.floor(rand() * 6);
+        for (let i = 1; i < length; i += 1) {
+          out += wantVowel ? pick(vowels) : pick(consonants);
+          wantVowel = !wantVowel;
+        }
+        return out;
+      };
+      const attempts = 2000;
+      let accepted = 0;
+      let autocorrected = 0;
+      const leaks = [];
+      for (let i = 0; i < attempts; i += 1) {
+        const prompt = api.PROMPTS[Math.floor(rand() * api.PROMPTS.length)];
+        const letter = api.LETTERS[Math.floor(rand() * api.LETTERS.length)];
+        const text = nonsense(letter);
+        const result = judged(prompt, letter, text, api.loopholeCtx());
+        if (acceptedByAutocorrect(prompt, letter, text)) autocorrected += 1;
+        if (result.ok) {
+          accepted += 1;
+          if (leaks.length < 3) leaks.push(`${prompt.id}/${letter} ${text} via ${result.via}`);
+        }
+      }
+      const pct = (accepted / attempts) * 100;
+      record(goal, Math.round(pct * 100) / 100, `${pct.toFixed(2)}% accepted`,
+        `${accepted}/${attempts} core-or-loophole accepts across ${api.PROMPTS.length} categories` +
+          `${leaks.length ? ` (${leaks.join(", ")})` : ""}` +
+          ` · ${autocorrected} more were snapped by the pre-existing autocorrect leash, which is not the layer`);
+    } catch (err) {
+      unverified(goal, `gibberish run failed: ${String(err.message).split("\n")[0]}`);
+    }
+  }
+
+  /* LH4: the existing cross-category negatives, layer ON. */
+  {
+    const goal = goals.find((g) => g.id === "LH4");
+    try {
+      const list = tests.negatives || [];
+      let rejected = 0;
+      let autocorrected = 0;
+      const leaks = [];
+      for (const probe of list) {
+        const prompt = promptFor(probe.category);
+        const result = judged(prompt, probe.letter, probe.text, api.loopholeCtx());
+        if (acceptedByAutocorrect(prompt, probe.letter, probe.text)) autocorrected += 1;
+        if (!result.ok) rejected += 1;
+        else leaks.push(`${probe.letter}:${probe.text} via ${result.via}`);
+      }
+      const pct = list.length ? (rejected / list.length) * 100 : 0;
+      record(goal, Math.round(pct * 10) / 10, `${pct.toFixed(1)}% rejected`,
+        `${rejected}/${list.length} rejected by core and the layer${leaks.length ? ` (${leaks.join(", ")})` : ""}` +
+          ` · ${autocorrected} were snapped by the pre-existing autocorrect leash, which is not the layer`);
+    } catch (err) {
+      unverified(goal, `negative run failed: ${String(err.message).split("\n")[0]}`);
+    }
+  }
+
+  /* LH5: caps enforced, and a capped refusal is indistinguishable from a miss. */
+  {
+    const goal = goals.find((g) => g.id === "LH5");
+    try {
+      const violations = [];
+      const screen = promptFor("screen");
+      const ctx = api.loopholeCtx();
+      const names = ["james", "john", "jane"];
+      names.forEach((name, index) => {
+        const hit = api.tryLoophole(screen, "J", name, ctx);
+        if (index < 2) {
+          if (!hit || hit.methodId !== "james") violations.push(`use ${index + 1} of james was refused`);
+          else api.noteLoopholeUse(ctx, hit.methodId);
+        } else if (hit) {
+          violations.push("a third james use was accepted");
+        }
+      });
+
+      const run = api.loopholeCtx();
+      const steps = [
+        ["screen", "J", "james", "james"],
+        ["screen", "D", "dr james", "honorific"],
+        ["animals", "G", "giant panda", "giantShell"],
+        ["animals", "S", "sea lion", "seaShell"],
+        ["foods", "C", "chinese cabbage", "regionalAdjective"],
+        ["countries", "N", "new guinea", "newPlace"]
+      ];
+      for (const [category, L, text, methodId] of steps) {
+        const hit = api.tryLoophole(promptFor(category), L, text, run);
+        if (!hit || hit.methodId !== methodId) violations.push(`run step ${text} refused`);
+        else api.noteLoopholeUse(run, methodId);
+      }
+      if (run.total !== 6) violations.push(`run total was ${run.total}`);
+      if (api.tryLoophole(promptFor("animals"), "G", "giant otter", run)) violations.push("a seventh use was accepted");
+      const capped = JSON.stringify(api.tryLoophole(promptFor("animals"), "G", "giant panda", run));
+      const miss = JSON.stringify(api.tryLoophole(promptFor("animals"), "G", "giant tractor", run));
+      if (capped !== miss) violations.push(`a capped refusal is distinguishable (${capped} vs ${miss})`);
+      if (/\bcap\b|limit reached|out of uses/i.test(refusalText)) violations.push("the answer console mentions a cap");
+      record(goal, violations.length, `${violations.length} violations`,
+        `2 per method · 6 per run · capped and missed attempts both return ${miss}${violations.length ? ` · ${violations.join("; ")}` : ""}`);
+    } catch (err) {
+      unverified(goal, `cap run failed: ${String(err.message).split("\n")[0]}`);
+    }
+  }
+}
+
+/* LH6: the share text is spoiler-free, maps the orange tile and counts once. */
+if (goals.some((g) => g.id === "LH6")) {
+  const goal = goals.find((g) => g.id === "LH6");
+  try {
+    const letters = {};
+    for (const L of api.LETTERS) letters[L] = { status: "empty", tier: 0 };
+    letters.A = { status: "solved", tier: 0 };
+    letters.B = { status: "solved", tier: 0.5 };
+    letters.C = { status: "revealed", tier: 1 };
+    letters.D = { status: "skipped", tier: 0 };
+    letters.E = { status: "solved", tier: 0, answer: "james", loophole: { methodId: "james" } };
+    letters.F = { status: "solved", tier: 0.5, answer: "panda", loophole: { methodId: "giantShell" } };
+    letters.G = { status: "solved", tier: 0, answer: "silver", loophole: { methodId: "james" } };
+    const share = api.buildShareText({
+      mode: "daily", dayNumber: 4, promptTitle: "Animals", cost: 1, timeMs: 61000,
+      letters, freeSkipLetters: ["D"], deepCuts: 1, challengeHref: null
+    });
+    const violations = [];
+    const emoji = api.resultEmoji(letters, ["D"]);
+    const wanted = { A: "🟩", B: "🟨", C: "🟥", D: "⬜", E: "🟧", F: "🟧", G: "🟧" };
+    for (const [L, tile] of Object.entries(wanted)) if (emoji[api.LETTERS.indexOf(L)] !== tile) violations.push(`${L} is ${emoji[api.LETTERS.indexOf(L)]}, wanted ${tile}`);
+    const lines = share.split("\n");
+    const gridLines = lines.filter((line) => /^[🟩🟨🟥⬜🟧]+$/u.test(line));
+    if (gridLines.join("") !== emoji.join("")) violations.push("the shared grid does not match the 26 tiles");
+    if (lines.filter((line) => line === "Loopholes: 3").length !== 1) violations.push("expected exactly one 'Loopholes: 3' line");
+    for (const method of api.LOOPHOLES.methods) {
+      if (share.includes(method.id) || share.includes(method.displayName)) violations.push(`method name leaked: ${method.displayName}`);
+    }
+    for (const answer of ["james", "panda", "silver"]) if (share.toLowerCase().includes(answer)) violations.push(`answer leaked: ${answer}`);
+    const none = api.buildShareText({
+      mode: "practice", dayNumber: null, promptTitle: "Animals", cost: 0, timeMs: 61000,
+      letters: Object.fromEntries(api.LETTERS.map((L) => [L, { status: "empty", tier: 0 }])), freeSkipLetters: []
+    });
+    if (none.includes("Loopholes")) violations.push("a run with no loopholes still printed the line");
+    record(goal, violations.length, `${violations.length} violations`,
+      `26 tiles mapped (🟩🟨🟥⬜🟧) · one count line · no answers or method names${violations.length ? ` · ${violations.slice(0, 4).join("; ")}` : ""}`);
+  } catch (err) {
+    unverified(goal, `share run failed: ${String(err.message).split("\n")[0]}`);
+  }
+}
+
+/* LH8: versioned rules — the same build applies the same rules, and every
+   history row says which registry it was played under. */
+if (goals.some((g) => g.id === "LH8")) {
+  const goal = goals.find((g) => g.id === "LH8");
+  try {
+    const violations = [];
+    const second = loadCore(html);
+    const corpus = [];
+    const stride = (list, count) => {
+      const step = Math.max(1, Math.floor(list.length / count));
+      const out = [];
+      for (let i = 0; i < list.length && out.length < count; i += step) out.push(list[i]);
+      return out;
+    };
+    for (const p of api.PROMPTS) {
+      for (const L of api.LETTERS) {
+        const answers = (p.letters?.[L]?.accepted || []).slice(0, 2);
+        for (const answer of answers) corpus.push({ promptId: p.id, letter: L, text: answer });
+      }
+    }
+    const negatives = (tests.negatives || []).map((n) => ({ promptId: n.category, letter: n.letter, text: n.text }));
+    const loopholeProbes = [
+      { promptId: "screen", letter: "J", text: "james" },
+      { promptId: "animals", letter: "G", text: "giant panda" },
+      { promptId: "foods", letter: "C", text: "chinese cabbage" },
+      { promptId: "countries", letter: "N", text: "new guinea" },
+      { promptId: "screen", letter: "T", text: "the matrix" },
+      { promptId: "screen", letter: "D", text: "dr james" }
+    ];
+    const judgeWith = (core, item) => {
+      const prompt = core.PROMPTS.find((p) => p.id === item.promptId);
+      if (!prompt) return null;
+      if (core.validateAnswer(prompt, item.letter, item.text).ok) return { ok: true, via: "core" };
+      const hit = core.tryLoophole(prompt, item.letter, item.text, core.loopholeCtx());
+      return hit ? { ok: true, via: "loophole", methodId: hit.methodId } : { ok: false };
+    };
+    const sample = stride(corpus, 300).concat(negatives, loopholeProbes);
+    for (const item of sample) {
+      const a = judgeWith(api, item);
+      const b = judgeWith(second, item);
+      if (JSON.stringify(a) !== JSON.stringify(b)) violations.push(`two loads disagree on ${item.promptId}/${item.letter} ${item.text}`);
+    }
+    if (api.LOOPHOLES.version !== second.LOOPHOLES.version) violations.push("two loads report different registry versions");
+    if (!/^lh-\d+$/.test(String(api.LOOPHOLES.version))) violations.push(`registry version ${api.LOOPHOLES.version} is not versioned`);
+    const letters = Object.fromEntries(api.LETTERS.map((L) => [L, { status: "empty", tier: 0 }]));
+    letters.E = { status: "solved", tier: 0, loophole: { methodId: "james" } };
+    const entry = api.buildHistoryEntry(
+      { cost: 1, timeMs: 1000, solved: 1, skipped: 0, bonusCount: 0, unaided: 1, unaidedTotal: 26, deepCuts: 0, clean: false },
+      { dateKey: "2026-12-08", dayNumber: 7 }, "animals", letters
+    );
+    if (entry.loopholeVersion !== api.LOOPHOLES.version) violations.push(`history entry records ${entry.loopholeVersion}`);
+    if (entry.loopholes !== 1) violations.push(`history entry counts ${entry.loopholes} loopholes`);
+    if (!html.includes("buildHistoryEntry(result, state.info, state.prompt.id, state.letters)")) violations.push("recordDailyResult does not use buildHistoryEntry");
+    record(goal, violations.length, `${violations.length} violations`,
+      `${sample.length} answers judged identically by two independent loads · registry ${api.LOOPHOLES.version} recorded in every history row` +
+        `${violations.length ? ` · ${violations.slice(0, 3).join("; ")}` : ""}`);
+  } catch (err) {
+    unverified(goal, `determinism run failed: ${String(err.message).split("\n")[0]}`);
   }
 }
 
@@ -429,6 +717,51 @@ if (browser) {
       } catch (err) {
         unverified(goal, `axe run failed: ${String(err.message).split("\n")[0]}`);
       }
+    }
+  }
+
+  /* LH7: the Codex survives a reload, and corrupt storage never breaks the game */
+  {
+    const goal = goals.find((g) => g.id === "LH7");
+    try {
+      const { context, page } = await open({ seenIntro: true });
+      const violations = [];
+      await page.locator("#practiceTop").click();
+      await page.locator('[data-practice="screen"]').click();
+      await page.locator('.tile[data-letter="J"]').click();
+      await page.locator("#answerInput").fill("john");
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(200);
+      const solved = await page.evaluate(() => document.querySelector('.tile[data-letter="J"]')?.dataset.state);
+      if (solved !== "solved") violations.push(`john did not solve J (${solved})`);
+      const stored = await page.evaluate(() => {
+        try { return JSON.parse(localStorage.getItem("atoz.v3.codex")); } catch (err) { return null; }
+      });
+      if (!stored || !stored.methods || !stored.methods.james) violations.push("the Codex was not written to localStorage");
+      const stampHidden = await page.evaluate(() => document.getElementById("methodStamp")?.hidden !== false);
+      if (!stampHidden) violations.push("the full stamp fired in practice without the flag");
+
+      await page.reload({ waitUntil: "load" });
+      await page.waitForTimeout(150);
+      await page.locator("#statsBtn").click();
+      const count = (await page.locator("#codexCount").textContent()).trim();
+      if (!/^Found 1 \/ \d+$/.test(count)) violations.push(`after reload the Codex reads "${count}"`);
+      const revealed = ((await page.locator(".codex-cell.found b").first().textContent()) || "").trim();
+      if (revealed !== "First-Name Drop") violations.push(`the found cell reads "${revealed}"`);
+
+      await page.evaluate(() => localStorage.setItem("atoz.v3.codex", "{not json"));
+      await page.reload({ waitUntil: "load" });
+      await page.waitForTimeout(150);
+      const alive = await page.evaluate(() => !!document.querySelector("#grid .tile"));
+      if (!alive) violations.push("a corrupt Codex broke the board");
+      await page.locator("#statsBtn").click();
+      const after = (await page.locator("#codexCount").textContent()).trim();
+      if (!/^Found 0 \/ \d+$/.test(after)) violations.push(`a corrupt Codex did not reset (${after})`);
+      record(goal, violations.length, `${violations.length} violations`,
+        `practice discovery survived reload (${count}) · corrupt value reset (${after}) · board still loads` + (violations.length ? ` · ${violations.join("; ")}` : ""));
+      await context.close();
+    } catch (err) {
+      unverified(goal, `reload flow failed: ${String(err.message).split("\n")[0]}`);
     }
   }
 

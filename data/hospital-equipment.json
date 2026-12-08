@@ -1,0 +1,43 @@
+{
+  "id": "hospital-equipment",
+  "title": "Hospital equipment",
+  "subtitle": "The machines, tools and kit found on a hospital ward.",
+  "family": "theme",
+  "parents": ["hospital"],
+  "status": "needs-review",
+  "freeSkipLetters": ["J", "Q", "Y", "Z"],
+  "freeSkipReasons": {
+    "J": "no hospital equipment begins with J",
+    "Q": "no hospital equipment begins with Q",
+    "Y": "no hospital equipment begins with Y",
+    "Z": "no hospital equipment begins with Z"
+  },
+  "letters": {
+    "A": {"accepted": ["aspirator", "autoclave"], "nudge": "aspirator", "hint": "sucks fluids away", "reveal": "aspirator"},
+    "B": {"accepted": ["bedpan", "bandage"], "nudge": "bedpan", "hint": "for a bedbound patient", "reveal": "bedpan"},
+    "C": {"accepted": ["catheter", "crutches", "cardiac monitor"], "nudge": "catheter", "hint": "a drainage tube", "reveal": "catheter"},
+    "D": {"accepted": ["defibrillator", "drip"], "nudge": "defibrillator", "hint": "restarts a heart", "reveal": "defibrillator"},
+    "E": {"accepted": ["ecg machine", "endoscope"], "nudge": "ecg machine", "hint": "traces the heartbeat", "reveal": "ecg machine"},
+    "F": {"accepted": ["forceps", "foetal monitor"], "nudge": "forceps", "hint": "gripping tongs", "reveal": "forceps"},
+    "G": {"accepted": ["gloves", "gown", "glucose meter"], "nudge": "gloves", "hint": "worn for hygiene", "reveal": "gloves"},
+    "H": {"accepted": ["hospital bed", "heart monitor"], "nudge": "hospital bed", "hint": "it has rails and wheels", "reveal": "hospital bed"},
+    "I": {"accepted": ["iv drip", "infusion pump"], "nudge": "iv drip", "hint": "fluid into a vein", "reveal": "iv drip"},
+    "J": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "K": {"accepted": ["kidney dish"], "nudge": "kidney dish", "hint": "a curved steel bowl", "reveal": "kidney dish"},
+    "L": {"accepted": ["laryngoscope"], "nudge": "laryngoscope", "hint": "for putting in a breathing tube", "reveal": "laryngoscope"},
+    "M": {"accepted": ["monitor", "mask"], "nudge": "monitor", "hint": "shows the vital signs", "reveal": "monitor"},
+    "N": {"accepted": ["needle", "nebuliser"], "nudge": "needle", "hint": "for injections", "reveal": "needle"},
+    "O": {"accepted": ["oxygen tank", "operating table"], "nudge": "oxygen tank", "hint": "gas on a trolley", "reveal": "oxygen tank"},
+    "P": {"accepted": ["pulse oximeter", "peak flow meter"], "nudge": "pulse oximeter", "hint": "clips on a finger", "reveal": "pulse oximeter"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["respirator", "resuscitation trolley"], "nudge": "respirator", "hint": "breathes for the patient", "reveal": "respirator"},
+    "S": {"accepted": ["syringe", "scalpel", "stethoscope", "surgical lamp"], "nudge": "syringe", "hint": "for injections and draws", "reveal": "syringe"},
+    "T": {"accepted": ["tourniquet", "thermometer"], "nudge": "tourniquet", "hint": "stops the bleeding", "reveal": "tourniquet"},
+    "U": {"accepted": ["ultrasound", "urine bag"], "nudge": "ultrasound", "hint": "imaging from sound", "reveal": "ultrasound"},
+    "V": {"accepted": ["ventilator", "vital signs monitor"], "nudge": "ventilator", "hint": "a breathing machine", "reveal": "ventilator"},
+    "W": {"accepted": ["wheelchair", "wound dressing"], "nudge": "wheelchair", "hint": "wheels for a patient", "reveal": "wheelchair"},
+    "X": {"accepted": ["x-ray machine"], "nudge": "x-ray machine", "hint": "images bones", "reveal": "x-ray machine"},
+    "Y": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Z": {"accepted": [], "nudge": null, "hint": null, "reveal": null}
+  }
+}

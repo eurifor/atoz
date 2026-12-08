@@ -1,0 +1,150 @@
+{
+  "version": "lh-2",
+  "updated": "2026-12-08",
+  "changes": ["lh-2 adds codexDescription copy for the Methods Codex; no rule or parameter changed since lh-1"],
+  "note": "Unpatched methods: deliberate, letter-locked loopholes beside core validation. Design rules live in docs/UNPATCHED_METHODS.md and at the top of the engine block in atoz.html. This file is the source of truth; atoz.html embeds the same object and tools/check.mjs refuses a drift. Bump version whenever a method or its parameters change — a run records the version it was played under.",
+  "families": {
+    "characters": ["screen", "literature", "mythology"],
+    "food": ["foods", "desserts", "drinks", "produce"],
+    "creatures": ["animals", "birds", "sealife", "insects", "plants"],
+    "places": ["countries"],
+    "titles": ["screen", "literature"]
+  },
+  "methods": [
+    {
+      "id": "james",
+      "displayName": "First-Name Drop",
+      "codexHint": "Even a background extra has a first name.",
+      "codexDescription": "A common first name standing in for a character. Any letter, in Film and TV, Books or Mythology, as long as the name is one the game knows.",
+      "type": "namePattern",
+      "categories": [],
+      "families": ["characters"],
+      "letters": "*",
+      "params": {
+        "maxWords": 3,
+        "confidence": 0.6,
+        "names": ["aaron", "abigail", "adam", "adrian", "aiden", "alice", "amelia", "amy", "andrew", "anna", "anthony", "arthur", "audrey", "ava", "barbara", "ben", "benjamin", "betty", "blake", "brandon", "brian", "brooke", "bruce", "bryan", "caleb", "cameron", "carl", "carlos", "carol", "caroline", "catherine", "charles", "charlie", "charlotte", "chloe", "chris", "christopher", "claire", "colin", "connor", "craig", "cynthia", "daisy", "daniel", "daniela", "david", "dean", "deborah", "dennis", "derek", "diana", "diane", "dominic", "donald", "donna", "dorothy", "douglas", "dylan", "edward", "eleanor", "elijah", "elizabeth", "ella", "ellen", "emily", "emma", "eric", "ethan", "eugene", "eva", "evan", "evelyn", "fatima", "felix", "fiona", "frances", "frank", "fred", "frederick", "gabriel", "gail", "gary", "gavin", "george", "gerald", "gloria", "gordon", "grace", "graham", "greg", "gregory", "gwen", "hannah", "harold", "harry", "harvey", "hazel", "heather", "helen", "henry", "holly", "howard", "hugh", "ian", "ibrahim", "imogen", "irene", "isaac", "isabel", "isabella", "ivan", "jack", "jacob", "james", "jamie", "jane", "janet", "jason", "jasper", "jay", "jeff", "jeffrey", "jennifer", "jenny", "jeremy", "jesse", "jessica", "jill", "jim", "joan", "joe", "joel", "john", "jonathan", "jordan", "jose", "joseph", "josh", "joshua", "joyce", "juan", "judith", "judy", "julia", "julian", "julie", "justin", "karen", "kate", "katherine", "kathleen", "katie", "keith", "kelly", "ken", "kenneth", "kevin", "kim", "kirsty", "kyle", "laura", "lauren", "lee", "leo", "leon", "leslie", "lewis", "liam", "lily", "linda", "lisa", "logan", "louis", "louise", "lucas", "lucy", "luke", "lydia", "madeline", "malcolm", "marcus", "margaret", "maria", "mark", "martin", "mary", "mason", "matthew", "max", "megan", "melanie", "melissa", "michael", "michelle", "mike", "molly", "monica", "morgan", "nancy", "naomi", "natalie", "nathan", "neil", "nicholas", "nicola", "nicole", "nigel", "noah", "nora", "norman", "olga", "oliver", "olivia", "oscar", "owen", "pamela", "patricia", "patrick", "paul", "paula", "peter", "philip", "phoebe", "polly", "quentin", "queenie", "rachel", "ralph", "randy", "raymond", "rebecca", "richard", "rita", "rob", "robert", "roger", "ronald", "rose", "ross", "ruby", "russell", "ruth", "ryan", "samantha", "samuel", "sandra", "sarah", "scott", "sean", "sebastian", "sharon", "sheila", "shirley", "simon", "sophie", "spencer", "stanley", "stephanie", "stephen", "steve", "steven", "stuart", "susan", "sydney", "tamara", "tara", "taylor", "ted", "teresa", "terry", "thelma", "thomas", "tim", "timothy", "tina", "toby", "todd", "tom", "tommy", "tony", "tracy", "trevor", "tyler", "uma", "ursula", "valerie", "vanessa", "vera", "vernon", "victor", "victoria", "vincent", "violet", "virginia", "vivian", "walter", "warren", "wayne", "wendy", "wesley", "wilfred", "william", "willow", "xander", "xavier", "yasmin", "yolanda", "yvonne", "yusuf", "zachary", "zane", "zara", "zelda", "zoe"]
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "Answer is 1-3 alphabetic words whose first word is a common first name (US/UK), and that name starts with the chosen letter. It is a gamble: the name has to belong to a character the player has in mind, but the game cannot know which one, so it accepts the shape. Only the characters family (Film and TV, Books, Mythology) knows people."
+    },
+    {
+      "id": "regionalAdjective",
+      "displayName": "Passport Dish",
+      "codexHint": "Some dishes wear a passport.",
+      "codexDescription": "A nationality plus something the category already accepts: chinese cabbage, french bread, african elephant.",
+      "type": "prefixShell",
+      "categories": [],
+      "families": ["food", "creatures"],
+      "letters": ["A", "B", "C", "D", "E", "F", "G", "I", "J", "K", "L", "M", "N", "P", "R", "S", "T", "V", "W"],
+      "params": {
+        "knownBase": "answer",
+        "confidence": 0.55,
+        "prefixes": ["african", "american", "argentinian", "australian", "austrian", "belgian", "brazilian", "british", "canadian", "caribbean", "chinese", "cuban", "danish", "dutch", "egyptian", "english", "ethiopian", "filipino", "french", "german", "greek", "indian", "indonesian", "irish", "israeli", "italian", "jamaican", "japanese", "korean", "lebanese", "malaysian", "mediterranean", "mexican", "middle eastern", "moroccan", "nigerian", "peruvian", "polish", "portuguese", "russian", "scandinavian", "scottish", "sicilian", "spanish", "swedish", "swiss", "thai", "tibetan", "turkish", "vietnamese", "welsh"]
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "A nationality or region plus a base that is already an accepted answer somewhere in the same category: \"chinese cabbage\", \"french bread\", \"african elephant\". The brief asks only for a non-empty alphabetic second word; requiring a known base is the anti-cheat tightening that keeps \"chinese banana\" out while still rewarding a real compound. \"middle eastern\" is the only two-word prefix."
+    },
+    {
+      "id": "newPlace",
+      "displayName": "Found a Place",
+      "codexHint": "Add a word to a place and it becomes another.",
+      "codexDescription": "New, Saint, Mount, Lake or Fort plus a real place word: new guinea, mount lebanon, lake chad.",
+      "type": "prefixShell",
+      "categories": [],
+      "families": ["places"],
+      "letters": ["N", "S", "M", "L", "F"],
+      "params": {
+        "knownBase": "list",
+        "confidence": 0.5,
+        "prefixes": ["new", "saint", "st", "mount", "mt", "lake", "fort"],
+        "bases": ["york", "delhi", "orleans", "zealand", "guinea", "lebanon", "chad", "mexico", "england", "jersey", "hampshire", "scotland", "ireland", "haven", "london", "lynn", "castle", "berlin", "braunfels", "paltz", "rochelle", "smyrna", "windsor", "brighton", "westminster", "plymouth", "boston", "paris", "madrid", "bern", "iberia", "ulm", "hope", "everest", "fuji", "kilimanjaro", "olympus", "sinai", "etna", "vesuvius", "rushmore", "blanc", "whitney", "rainier", "hood", "denali", "elbrus", "ararat", "vernon", "cook", "doom", "ida", "parnassus", "athos", "victoria", "superior", "michigan", "huron", "erie", "ontario", "baikal", "tanganyika", "malawi", "geneva", "como", "garda", "constance", "tahoe", "mead", "powell", "placid", "grande", "titicaca", "nicaragua", "albert", "edward", "george", "worth", "knox", "lauderdale", "meyers", "myers", "dix", "lee", "bragg", "benning", "campbell", "riley", "stewart", "jackson", "gibson", "sumter", "ticonderoga", "william", "williams", "nelson", "nassau", "louis", "paul", "petersburg", "tropez", "moritz", "lucia", "kitts", "vincent", "helena", "john", "johns", "andrews", "david", "denis", "etienne", "malo", "remy", "croix", "thomas", "barts", "barths", "martin", "pierre", "michel"]
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "New / Saint / St / Mount / Mt / Lake / Fort plus a base whose full answer is an accepted answer in the same category, or a base from the shipped gazetteer of real place words: \"new guinea\", \"lake chad\", \"mount lebanon\", \"saint tropez\". The gazetteer is the gamble: \"new banana\" stays rejected."
+    },
+    {
+      "id": "giantShell",
+      "displayName": "Bigger Animal",
+      "codexHint": "Big animals come in bigger words.",
+      "codexDescription": "A size word plus an animal the category already accepts. It only works because the animal does.",
+      "type": "prefixShell",
+      "categories": [],
+      "families": ["creatures"],
+      "letters": ["A", "B", "C", "D", "G", "L", "P"],
+      "params": {
+        "knownBase": "answer",
+        "confidence": 0.65,
+        "prefixes": ["giant", "common", "lesser", "pygmy", "arctic", "baby", "little", "great", "dwarf"]
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "A size word plus a base that is itself an accepted creature: \"giant panda\" works only because \"panda\" is valid in that category. \"giant tractor\" does not. Sea lives in seaShell so the two never claim the same answer."
+    },
+    {
+      "id": "seaShell",
+      "displayName": "Sea Prefix",
+      "codexHint": "The sea has a prefix all its own.",
+      "codexDescription": "Sea, ocean, marine, deep sea or saltwater plus a creature the category already accepts.",
+      "type": "prefixShell",
+      "categories": [],
+      "families": ["creatures"],
+      "letters": ["D", "M", "O", "S"],
+      "params": {
+        "knownBase": "answer",
+        "confidence": 0.65,
+        "prefixes": ["sea", "ocean", "marine", "deep sea", "saltwater", "salt water"]
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "Sea / ocean / marine / deep sea / saltwater plus a base that is already an accepted creature: \"sea lion\", \"ocean sunfish\", \"marine iguana\". Same known-base rule as giantShell."
+    },
+    {
+      "id": "honorific",
+      "displayName": "By Appointment",
+      "codexHint": "Titles do the introductions for you.",
+      "codexDescription": "A title plus a known name: mr jones, dr james, professor smith. The title supplies the letter.",
+      "type": "honorific",
+      "categories": [],
+      "families": ["characters"],
+      "letters": ["C", "D", "M", "P"],
+      "params": {
+        "confidence": 0.6,
+        "titles": ["mr", "mrs", "dr", "captain", "professor", "prof"],
+        "surnames": ["smith", "jones", "brown", "taylor", "wilson", "davies", "evans", "thomas", "johnson", "roberts", "walker", "wright", "robinson", "thompson", "white", "hughes", "edwards", "green", "hall", "wood", "harris", "martin", "jackson", "clarke", "turner", "hill", "scott", "cooper", "morris", "ward", "moore", "clark", "king", "baker", "harrison", "morgan", "allen", "campbell", "anderson", "mitchell", "phillips", "patel", "adams", "watson", "brooks", "kelly", "price", "bennett", "wood", "barnes", "ross", "murray", "powell", "palmer", "cook", "bell", "atkinson", "lee", "grant", "owen", "fleming", "marsh", "doyle", "mccarthy", "walsh", "byrne", "kennedy", "lynch", "quinn", "reid", "gray", "hunter", "simpson", "ellis", "boyd", "fleming", "gibson", "miller", "davis", "garcia", "rodriguez", "martinez", "lopez", "gonzalez", "perez", "sanchez", "ramirez", "torres", "flores", "rivera", "cruz", "morales", "nguyen", "tran", "le", "pham", "chen", "wang", "li", "zhang", "liu", "yang", "singh", "kumar", "sharma", "gupta", "kaur", "ahmed", "ali", "hassan", "hussain", "ibrahim", "mansour", "okafor", "adeyemi", "mensah", "moyo", "dlamini"],
+        "names": ["aaron", "abigail", "adam", "adrian", "aiden", "alice", "amelia", "amy", "andrew", "anna", "anthony", "arthur", "audrey", "ava", "ben", "benjamin", "betty", "blake", "brandon", "brian", "brooke", "bruce", "caleb", "cameron", "carl", "carlos", "carol", "caroline", "catherine", "charles", "charlie", "charlotte", "chloe", "chris", "christopher", "claire", "colin", "connor", "craig", "cynthia", "daisy", "daniel", "david", "dean", "deborah", "dennis", "derek", "diana", "diane", "dominic", "donald", "donna", "dorothy", "douglas", "dylan", "edward", "eleanor", "elijah", "elizabeth", "ella", "ellen", "emily", "emma", "eric", "ethan", "eva", "evan", "evelyn", "felix", "fiona", "frances", "frank", "fred", "gabriel", "gary", "gavin", "george", "gerald", "gloria", "gordon", "grace", "graham", "greg", "hannah", "harold", "harry", "harvey", "hazel", "heather", "helen", "henry", "holly", "howard", "hugh", "ian", "isaac", "isabel", "isabella", "ivan", "jack", "jacob", "james", "jamie", "jane", "janet", "jason", "jasper", "jay", "jeff", "jennifer", "jenny", "jeremy", "jesse", "jessica", "jill", "jim", "joan", "joe", "joel", "john", "jonathan", "jordan", "jose", "joseph", "josh", "joshua", "joyce", "juan", "judith", "judy", "julia", "julian", "julie", "justin", "karen", "kate", "katherine", "katie", "keith", "kelly", "ken", "kenneth", "kevin", "kim", "kyle", "laura", "lauren", "lee", "leo", "leon", "leslie", "lewis", "liam", "lily", "linda", "lisa", "logan", "louis", "louise", "lucas", "lucy", "luke", "lydia", "malcolm", "marcus", "margaret", "maria", "mark", "martin", "mary", "mason", "matthew", "max", "megan", "melanie", "melissa", "michael", "michelle", "mike", "molly", "monica", "morgan", "nancy", "naomi", "natalie", "nathan", "neil", "nicholas", "nicole", "nigel", "noah", "nora", "norman", "oliver", "olivia", "oscar", "owen", "pamela", "patricia", "patrick", "paul", "paula", "peter", "philip", "phoebe", "polly", "rachel", "ralph", "randy", "raymond", "rebecca", "richard", "rita", "robert", "roger", "ronald", "rose", "ross", "ruby", "russell", "ruth", "ryan", "samantha", "samuel", "sandra", "sarah", "scott", "sean", "sebastian", "sharon", "sheila", "shirley", "simon", "sophie", "spencer", "stanley", "stephanie", "stephen", "steve", "steven", "stuart", "susan", "sydney", "taylor", "ted", "teresa", "terry", "thomas", "tim", "timothy", "tina", "toby", "todd", "tom", "tommy", "tony", "tracy", "trevor", "tyler", "valerie", "vanessa", "vera", "vernon", "victor", "victoria", "vincent", "violet", "virginia", "vivian", "walter", "warren", "wayne", "wendy", "wesley", "william", "willow", "xavier", "yvonne", "zachary", "zoe"]
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "Mr / Mrs / Dr / Captain / Professor / Prof plus a known first name or surname: \"dr james\", \"mrs smith\". The title supplies the letter (D, M, C, P), the base must be a name the game knows, and two words after the title are allowed (\"dr james bond\")."
+    },
+    {
+      "id": "theArticle",
+      "displayName": "The Article",
+      "codexHint": "The article knows where the title starts.",
+      "codexDescription": "\"The\" supplies the T when the rest is a title the category already accepts under another letter.",
+      "type": "article",
+      "categories": [],
+      "families": ["titles"],
+      "letters": ["T"],
+      "params": {
+        "articles": ["the"],
+        "knownBase": "answer",
+        "confidence": 0.7
+      },
+      "costDelta": 0,
+      "maxPerRun": 2,
+      "status": "enabled",
+      "notes": "A leading \"The\" supplies the letter T for title categories when the rest is a title the category already accepts under its own letter: \"the matrix\" works because \"matrix\" is an M answer. Core matching already treats a leading article as optional, so this method only bridges letters; it is the one loophole enabled per answer letter rather than per prefix list."
+    }
+  ]
+}

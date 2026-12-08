@@ -1,0 +1,43 @@
+Build the "AtoZ Content Machine": an offline, build-time pipeline that uses AI models to improve the content of my solo daily A-Z word game "AtoZ". I'm attaching the product brief, atoz.html, DESIGN.md, and (if they exist) categories.yaml, data/, goals.json, tools/ and tools/testing/. Reuse anything that already exists instead of rebuilding it. Treat the brief as the spec of current game behavior; this project never changes game behavior, it only produces proposals and versioned content releases.
+
+## Core principles
+- The machine runs at BUILD time and produces static, versioned lexicon releases. The shipped game never calls an AI at runtime, and its daily rules stay identical for every player.
+- AIs propose; evidence and a human approve. Nothing is auto-approved, ever.
+- Every model call goes through ONE OpenAI-compatible Chat Completions endpoint, configured only by environment variables: ATOZ_LLM_BASE_URL and ATOZ_LLM_API_KEY (the key may be a placeholder for keyless gateways). Do not use any provider-specific SDK or feature.
+- Never write keys to files, logs, reports or commits. Add .env and out/ to .gitignore. Only game data (category names, answer words, letters) is ever sent to a model, never source code or personal information.
+
+## Endpoint and model layer
+1. The endpoint may be freellmpool, a third-party open-source gateway that pools many providers' free tiers behind one OpenAI-compatible /v1 endpoint with failover and quota tracking, or any single provider (NVIDIA NIM, OpenRouter, Groq, ...). Read its documentation to learn how to start it and which model names it accepts; do not guess commands or model names. Support gateway-style names (such as an automatic/default model) as well as explicit model ids.
+2. config/llm.json defines roles (player, judgeA, judgeB, judgeC, creator, termFinder), each with an ordered list of model ids, a "family" tag (judges must come from three different families whenever possible), and settings: requestsPerMinute, concurrency (default 3), maxTokens (default 2048), temperature, timeoutMs.
+3. Build tools/llm-check: lists models if GET /v1/models is available, then sends one tiny test request per role and prints latency, success, and JSON-parse success. Run it first and show me the output.
+4. Robust client: exponential backoff with jitter on 429/5xx, honor Retry-After, per-model circuit breaker after repeated failures, automatic demotion of models with high parse-failure rates, and a defensive JSON parser (strict JSON requested in the prompt, schema validation, one repair retry, then logged as "unparsable"). Not every model supports JSON mode, so never rely on it.
+5. Quota ledger (SQLite): count requests and tokens per role, model and UTC day, with configurable daily request budgets per role. A cycle stops cleanly when a budget is spent. The gateway may do failover, but the ledger and logs must record the model that actually answered whenever the response includes it.
+6. A mock mode: a local fake OpenAI-compatible server (or in-process stub) with deterministic scripted behavior, so every test and a full dry-run cycle works with no network and no key.
+
+## Data store and queue
+SQLite database out/machine.db with resumable jobs: runs, answers, disputes, verdicts (cached by category + letter + normalized answer + model, so nothing is judged twice), proposals, releases. A crash must lose nothing; rerunning resumes.
+
+## Roles and pipelines
+1. PLAYERS: personas (reuse config/personas.json if it exists, else create 12 including a typo-prone typist, kid, non-native speaker, trivia obsessive, British speaker, slang user, and an adversarial persona that tries to break validation). One request returns all 26 answers as JSON for a category. Validate every answer with the REAL game validation function (extract it from atoz.html or reuse the existing debug export; add a test proving agreement with the live page on 200 sampled cases). Split runs 70/30 TRAIN/TEST by run id; only TRAIN may feed proposals.
+2. DISPUTES: every rejected answer is normalized and deduplicated into the disputes table with counts, personas, and the rejection reason. Wording variants (plural, articles, abbreviations, spelling, typos) are routed to matching-rule proposals, not list entries.
+3. VERIFIERS: judge disputes in batches (default 30 per request) with three judges from different families, each returning strict JSON per item: verdict (valid | invalid | unsure), confidence 0-1, short reason. Add an EVIDENCE interface; implement a local-lexicon/Wikidata-label lookup if those datasets exist, otherwise a stub that returns "no evidence". Acceptance rule (configurable): propose as valid only if at least 2 of 3 judges say valid with average confidence at or above the threshold AND (evidence found OR all 3 agree); majority invalid goes to the rejected list and becomes a future negative; everything else goes to the human review queue. Every proposal stores provenance: judges, models, confidences, evidence, source runs.
+4. TERM FINDERS: for existing categories, ask the termFinder role to propose missing valid members per letter (batched, with a request to avoid listing ones already accepted), then send them through the same verifiers. Never accept a term on one model's say-so.
+5. CATEGORY CREATORS: propose new categories and generate per-letter data using the existing atoz-category-factory skill and gates if present; otherwise implement these gates: schema valid; at least 22 playable letters; free-skip letters at most 4 and justified; overlap with existing categories at most 0.6 unless parent/child; cross-category negatives rejected at 99% or better; sensitivity screen; difficulty rating. New categories are status "needs-review" and are never added to the daily schedule by the machine.
+6. HUMAN REVIEW: a CLI (and a static HTML report) to approve, reject, or skip proposals in bulk, with a random audit sample (default 30) forced into every release. Only items I approve become part of a release.
+7. RELEASE MANAGER: builds a versioned lexicon release (reuse the existing lexicon format and manifest if present) from approved proposals only, then runs verification goals and REFUSES to publish if any regress: recall on held-out TEST runs, false-accept rate on the fixed negatives file, precision of a random audit sample, shard and total size budgets, and unchanged SHA-256 of the human probe files. Enforce a cap on additions per category per release (config). Write a changelog and keep every previous release for rollback.
+
+## Verification and anti-gaming
+goals.json plus a verify command that prints a scoreboard (PASS/FAIL/UNVERIFIED), appends to verify-history.jsonl, and flags regressions. You may not edit thresholds, delete tests, tune on TEST runs or human probes, or label UNVERIFIED as PASS. If a threshold looks wrong, stop and show me data. Required measurements: valid-answer rejection rate per 1,000 answers (train and test separately), the discovery curve (new valid rejections found as runs accumulate), judge agreement matrix by model, parse-failure rate by model, requests used vs budget, and precision of the audit sample.
+
+## Phases (stop after each one, show the scoreboard, and wait for me to say "next")
+Phase 1: LLM client, mock backend, llm-check, SQLite store and ledger, PLAYERS and DISPUTES, tests. Acceptance: a full dry-run cycle works with no network, resumes after a simulated crash, and reproducible seeds give identical logs.
+Phase 2: VERIFIERS, evidence interface, human review CLI and report. Acceptance: scripted mock judges produce expected accept/reject/queue outcomes.
+Phase 3: RELEASE MANAGER with the regression gates, changelog and rollback. Acceptance: a deliberately bad proposal makes the release fail.
+Phase 4: TERM FINDERS and CATEGORY CREATORS.
+Phase 5: a "run-cycle" command that executes one budget-limited cycle end to end, an optional nightly scheduler (documented, OFF by default), and a telemetry report including drift monitors (acceptance rate over time and false-accept on fixed negatives per release).
+
+## Working rules
+- Make targeted edits; follow existing project conventions and DESIGN.md. Do not modify atoz.html except for a flag-gated debug export if one is needed.
+- Ask me nothing mid-phase unless a requirement truly conflicts; pick the most reasonable option, state it, and continue.
+- Never claim something works without running it and showing the output. Report anything you could not verify.
+- Write a README with exact commands to set up, run the dry-run, run llm-check, and run a real cycle.

@@ -1,0 +1,53 @@
+{
+  "$comment": "Numeric gates for the AtoZ category factory. IMMUTABLE during a run: no agent, script or iteration may edit these values. If a measured value looks wrong, stop and show the data to the owner instead of moving the line.",
+  "$policy": "v2 (2026-12-07, owner request): a free-skip letter must carry no answers at all. A letter with an answer is played and shows green, never skipped. This follows the game's own data test, which has always rejected answers on a free-skip letter.",
+  "version": 2,
+  "g1": {
+    "name": "schema and data integrity",
+    "requiredLetters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "requireClues": ["nudge", "hint", "reveal"],
+    "revealMustBeAccepted": true,
+    "answersMustStartWithLetter": true,
+    "maxDuplicateAnswers": 0,
+    "freeSkipNeedsReason": true
+  },
+  "g2": {
+    "name": "letter playability",
+    "minPlayableLetters": 22,
+    "playableLetterMinAccepted": 1,
+    "maxFreeSkipLetters": 4,
+    "freeSkipMaxValidAnswers": 0,
+    "minTotalAccepted": 25
+  },
+  "g3": {
+    "name": "overlap with existing categories",
+    "maxJaccard": 0.6,
+    "exemptDeclaredAncestry": true
+  },
+  "g4": {
+    "name": "cross-category negatives",
+    "sampleSize": 50,
+    "minRejectionRate": 0.99,
+    "seed": 20240101
+  },
+  "g5": {
+    "name": "sensitivity screen",
+    "requireCleanOrFlagged": true
+  },
+  "g6": {
+    "name": "lexicon verification",
+    "lexiconToolsOptional": true,
+    "unverifiedIsNotPass": true
+  },
+  "g7": {
+    "name": "difficulty rating",
+    "minStars": 1,
+    "maxStars": 3,
+    "depthFor2Stars": 3,
+    "depthFor3Stars": 6
+  },
+  "g8": {
+    "name": "script self-tests",
+    "unitTestsMustPass": true
+  }
+}

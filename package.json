@@ -3,8 +3,18 @@
   "private": true,
   "scripts": {
     "test": "node tools/check.mjs",
+    "test:machine": "node --test \"tests/machine/*.test.mjs\"",
     "verify": "node tools/verify.mjs",
-    "verify:fast": "node tools/verify.mjs --fast"
+    "verify:fast": "node tools/verify.mjs --fast",
+    "llm-check": "node tools/llm-check.mjs",
+    "llm-check:exit": "node tools/exit-probe.mjs",
+    "cycle:dry": "node tools/run-cycle.mjs",
+    "verify:disputes": "node tools/verify-disputes.mjs",
+    "review": "node tools/review.mjs",
+    "release": "node tools/release.mjs",
+    "terms": "node tools/find-terms.mjs",
+    "misses": "node tools/obvious-misses.mjs",
+    "create-categories": "node tools/create-categories.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.10.2",

@@ -279,6 +279,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 - **States:** empty on paper; selected filled indigo with white letter; solved on the green wash; hinted on the amber wash; revealed or timed out on the red wash; skipped on the second paper impression in muted ink. Every state also changes the letter's colour, so hue is never the only signal. A pressed tile takes the indigo-soft wash, so the block responds before the answer does.
 - **Free skip:** an indigo corner fold plus a tiny bordered `skip` chip in the tile's bottom-right. The chip is a real button and keeps its own focus ring. A free-skip tile offers no clues, so its console shows `Skip free` only.
 - **Bonus:** a 2 px gold inset ring. A deep-cut answer floats a 1 px ink-boxed `deep cut` label over the tile; it never changes the tile colour, the cost or the share grid.
+- **Unpatched solve:** the green wash stays — the letter was still solved — and a 9 px amber `◆` in a 1 px amber box sits in the top-left corner, opposite the free-skip fold. It is a mark, not a fourth state colour: the glyph carries the meaning, and the share grid prints that letter as 🟧. The tile's label reads `accepted via an unpatched method`.
 - **Motion:** a 0.3 s pop on a correct answer, collapsed under `prefers-reduced-motion`.
 
 ### Answer console
@@ -287,6 +288,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 - **Hints:** `Nudge 0.5`, `Category 0.75`, `Reveal 1.0` are mono text links with a hairline underline and no boxes. `Finish` is the page's only filled button and sits hard right.
 - **Free-skip letters:** no hint links are offered at all — only `Skip free` / `Answer anyway` — and the inspector states in one static line that nothing common starts with that letter.
 - **Feedback:** one 9.5 px mono line in state colour; it collapses entirely when empty.
+- **Discovery stamp:** under the feedback, once per method and only the first time it works, a 2 px ink box in 7.5 px mono capitals: `Unpatched method found: First-Name Drop`. Same rubber stamp as the milestone — no fill, no colour, no rotation, no motion — and it leaves after a few seconds. Practice runs keep it silent unless `CONFIG.loopholes.stampInPractice` is on.
 - **Autocorrect:** one unambiguous near-spelling (same first letter, within the near-miss leash) is accepted as the real word, and the feedback names it — `Corrected to “grapes”. G locked.` A tie between two candidates, or a far miss, is rejected as usual. The `Dispute` link still appears under a genuine rejection.
 - **Keys:** ← → walk to the previous or next open letter, ↑ ↓ move a whole row, and typing with nothing selected picks that letter; solved letters are skipped rather than landed on.
 
@@ -294,12 +296,13 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 - **Structure:** centred, on paper, no card. Eyebrow, clean badge and rank stamp, a serif verdict, an italic summary, an optional one-line "so close" note in gold, a three-cell ruled scoreboard (cost, unaided letters, time), the emoji grid in mono, then a two-column stat list of dotted rows — with a `Deep cuts` row only when the run found an obscure answer.
 - **Rank stamp:** a mono uppercase word underlined by a 1.5 px ink rule beside the eyebrow — `Clean`, `Sharp`, `Steady`, `Scrappy` or `Survivor`. It is type, not a badge: no fill, no border box.
 - **Milestone stamp:** a 2 px ink box in mono capitals (`★ 7-day streak`) under the summary. A rubber stamp on the slip, not confetti: no fill, no colour, no rotation.
+- **By a thread badge:** beside the milestone stamp, the same box in amber: `By a thread · 3 unpatched`. It appears only when the run cost 1.0 or less and three or more letters were solved through an unpatched method; it is a fact about the run, not a rank, and it never changes the score.
 - **Tomorrow teaser:** a hairline-footed footnote at the bottom of the slip — `Tomorrow` in mono, the next category in serif, its italic subtitle under it.
 - **Challenge line:** a hairline-ruled mono line under the stat list, stating the friend's cost and time and whether this run beat it.
 - **Gold state:** a clean run swaps the eyebrow badge for `★ Clean run` in gold. No ring, no glow.
 - **Disputes:** when judging is on, a plain hairline `Review disputes` action sits beside `How to play`. It never changes the slip's numbers, and it is absent when judging is off or nothing was disputed.
 - **Custom runs:** the eyebrow reads `Custom result`, the stat list's mode line says `Custom · unranked`, and there is no tomorrow teaser and no challenge line. The share header reads `AtoZ (custom) - <category>` and carries no challenge address.
-- **Share:** separated by a 3 px double rule; a mono preview block on the second paper tone with a full-width primary copy button.
+- **Share:** separated by a 3 px double rule; a mono preview block on the second paper tone with a full-width primary copy button. The grid has five squares: 🟩 clean, 🟨 helped, 🟥 revealed or bailed, ⬜ free skip, 🟧 unpatched. A run with unpatched letters adds one final line, `Loopholes: N`; method names and answers never appear.
 
 ### Challenge banner
 - **Structure:** one ruled strip under the masthead on the second paper tone: an indigo mono `Challenge` label, the sentence in 9.5 px mono, and a `Dismiss` text link. Full width, no box, no icon, no colour beyond the label.
@@ -307,6 +310,7 @@ The only non-rectangular mark is the free-skip corner: a 9 px indigo triangle fo
 ### Your record (stats dialog)
 - **Structure:** the 512 px paper sheet, a mono lede, a dotted stat list (average cost, clean runs, best streak, nemesis letter), then the heat map.
 - **Heat map:** the same shared-hairline block as the letter grid — 26 cells in 6/7/9 columns, serif letter over a 7 px mono percentage. Missing data prints `–` on bare paper. Rate raises the penalty-red wash in four steps (12/22/34/46 %); at the deepest step the ink turns to paper so contrast holds. No gradient, no legend swatches — the caption carries the meaning.
+- **Methods Codex:** under the heat map, a hairline-topped `Methods Codex` block with `Found N / M` in mono on the right and the same shared-hairline grid (two columns, one on narrow phones). A found cell shows the method's display name in serif over its Codex line; an unfound cell shows `???` in mono over its riddle, so the rule can be guessed before it is found. Every cell is a real button: Enter or Space prints the name and line under the grid in `#codexDetail`, and the label reads the riddle out to a screen reader. The game never explains a method outside this panel.
 
 ### Custom category (practice picker)
 - **Structure:** a hairline-topped block at the foot of the practice list: a mono eyebrow, a 2 px underlined answer-style input, an ink `Play` button, then one 8 px mono line stating the terms — `Judged live. Unranked, no hints — any letter you leave costs 1.0.`

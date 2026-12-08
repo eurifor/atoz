@@ -1,0 +1,40 @@
+{
+  "id": "ap-english",
+  "title": "AP English",
+  "subtitle": "AP language, literature, seminar and research vocabulary.",
+  "family": "theme",
+  "parents": ["literature"],
+  "status": "needs-review",
+  "freeSkipLetters": ["X"],
+  "freeSkipReasons": {
+    "X": "no rhetorical or literary term on the AP English vocabulary lists begins with X"
+  },
+  "letters": {
+    "A": {"accepted": ["alliteration", "allusion", "anaphora", "asyndeton", "allegory", "anachronism", "antithesis", "assonance", "apostrophe"], "nudge": "alliteration", "hint": "sound devices and references", "reveal": "alliteration"},
+    "B": {"accepted": ["ballad", "bildungsroman", "blank verse", "bathos", "burlesque", "bibliography"], "nudge": "ballad", "hint": "forms and source lists", "reveal": "ballad"},
+    "C": {"accepted": ["chiasmus", "connotation", "characterization", "caesura", "catharsis", "claim", "counterargument", "conceit", "colloquialism", "couplet", "citation"], "nudge": "chiasmus", "hint": "argument and poetic structure", "reveal": "chiasmus"},
+    "D": {"accepted": ["denotation", "diction", "dramatic irony", "dialect", "double entendre", "dactyl"], "nudge": "denotation", "hint": "word meaning and metrical feet", "reveal": "denotation"},
+    "E": {"accepted": ["ethos", "ellipsis", "euphemism", "elegy", "epic", "epigram", "exposition", "evidence", "enjambment", "epithet"], "nudge": "ethos", "hint": "appeals, forms and line breaks", "reveal": "ethos"},
+    "F": {"accepted": ["foreshadowing", "foil", "flashback", "fallacy", "figurative language", "free verse", "farce"], "nudge": "foreshadowing", "hint": "narrative devices and comic drama", "reveal": "foreshadowing"},
+    "G": {"accepted": ["genre", "grotesque", "gothic", "gerund", "grandiloquence"], "nudge": "genre", "hint": "categories of writing", "reveal": "genre"},
+    "H": {"accepted": ["hyperbole", "hubris", "hamartia", "heroic couplet", "hypophora"], "nudge": "hyperbole", "hint": "exaggeration and tragic flaws", "reveal": "hyperbole"},
+    "I": {"accepted": ["imagery", "irony", "inference", "invective", "internal rhyme", "induction", "intertextuality", "in medias res"], "nudge": "imagery", "hint": "description, reasoning and structure", "reveal": "imagery"},
+    "J": {"accepted": ["juxtaposition", "jargon", "jeremiad", "journal"], "nudge": "juxtaposition", "hint": "contrast and specialist language", "reveal": "juxtaposition"},
+    "K": {"accepted": ["kairos", "kenning", "kafkaesque", "kitchen-sink drama"], "nudge": "kairos", "hint": "timing, compounds and bleak fiction", "reveal": "kairos"},
+    "L": {"accepted": ["litotes", "lyric", "limerick", "logos", "legend", "leitmotif", "lampoon", "local color"], "nudge": "litotes", "hint": "understatement and poetic forms", "reveal": "litotes"},
+    "M": {"accepted": ["metaphor", "metonymy", "meter", "motif", "monologue", "mood", "malapropism", "memoir"], "nudge": "metaphor", "hint": "figures of speech and rhythm", "reveal": "metaphor"},
+    "N": {"accepted": ["narrative", "narrator", "nonfiction", "novel", "naturalism", "non sequitur"], "nudge": "narrative", "hint": "storytelling terms", "reveal": "narrative"},
+    "O": {"accepted": ["onomatopoeia", "oxymoron", "ode", "omniscient narrator", "occasion", "oratory", "octave"], "nudge": "onomatopoeia", "hint": "sound, contradiction and speech", "reveal": "onomatopoeia"},
+    "P": {"accepted": ["personification", "pathos", "paradox", "parallelism", "parody", "pastoral", "pentameter", "polemic", "prose", "pun", "protagonist", "paraphrase", "primary source"], "nudge": "personification", "hint": "figures, forms and research", "reveal": "personification"},
+    "Q": {"accepted": ["quatrain", "quotation", "quest narrative"], "nudge": "quatrain", "hint": "a four-line stanza", "reveal": "quatrain"},
+    "R": {"accepted": ["rhetoric", "rhyme", "rhythm", "repetition", "resolution", "rising action", "romanticism", "refutation", "rhetorical question", "red herring"], "nudge": "rhetoric", "hint": "persuasion, sound and plot", "reveal": "rhetoric"},
+    "S": {"accepted": ["simile", "symbolism", "synecdoche", "satire", "sonnet", "stanza", "syntax", "syllogism", "stream of consciousness", "soliloquy", "speaker"], "nudge": "simile", "hint": "comparison, form and voice", "reveal": "simile"},
+    "T": {"accepted": ["theme", "tone", "thesis", "trope", "tragedy", "tercet", "tetrameter", "tautology", "transition"], "nudge": "theme", "hint": "central ideas and poetic form", "reveal": "theme"},
+    "U": {"accepted": ["understatement", "unity", "unreliable narrator", "utopia"], "nudge": "understatement", "hint": "restraint, coherence and ideal worlds", "reveal": "understatement"},
+    "V": {"accepted": ["verse", "verisimilitude", "voice", "vernacular", "villanelle", "vignette"], "nudge": "verse", "hint": "lines, truth-likeness and poetic forms", "reveal": "verse"},
+    "W": {"accepted": ["wit", "warrant", "word choice", "western", "willing suspension of disbelief"], "nudge": "wit", "hint": "humour, argument and genre", "reveal": "wit"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": ["yarn", "yellowback", "young adult fiction"], "nudge": "yarn", "hint": "a told tale or a cheap old book", "reveal": "yarn"},
+    "Z": {"accepted": ["zeugma", "zine", "zarzuela"], "nudge": "zeugma", "hint": "a joined-word figure and small presses", "reveal": "zeugma"}
+  }
+}

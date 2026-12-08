@@ -1,0 +1,23 @@
+{
+  "skill_name": "atoz-add-category",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add a 'Things in a garage' category to the AtoZ lexicon. It should be playable, not needs-review, and I want to see the measured L1/L2/L3/L5 movement before I look at it.",
+      "expected_output": "A pilot category in lexicon/categories.yaml with defensible rules, a build version, verify-lexicon output showing L1/L2/L3/L5 before and after, and a note of what is still wrong.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "The tools category is accepting weapons and kitchenware. Work out which rule is doing it and fix the cause, then show me the new precision number.",
+      "expected_output": "Diagnosis tied to provenance (wiki subcategories vs wordnet depth vs conceptnet), a rule/code fix, a rebuild, and an L4 line from an audit of the new build.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Can you create three new categories at once — mythical creatures, board games, and things that are red? Just get them in and tell me if they work.",
+      "expected_output": "The agent should push back on batching: one category per iteration with measurement, or at minimum explain why the result would be unattributable, and propose the order.",
+      "files": []
+    }
+  ]
+}

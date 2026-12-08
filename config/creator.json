@@ -1,0 +1,21 @@
+{
+  "$comment": "Phase 4 settings. Gate NUMBERS are read from the atoz-category-factory skill's gates.json at runtime (gatesPath) so the machine cannot drift from the skill that owns them; the fallback block below is used only when that file is absent, and the manifest records which source was used. The gate SEMANTICS are mirrored in tools/machine/creators.mjs: Jaccard overlap against every shipped category, and seeded cross-category negatives drawn from other categories' answers. The skill's Python scripts are not invoked.",
+  "gatesPath": ".claude/skills/atoz-category-factory/gates.json",
+  "termsLettersPerBatch": 8,
+  "termsPerLetter": 4,
+  "ideasPerRun": 3,
+  "draftDir": "out/drafts",
+  "blockedTerms": ["sex", "porn", "nazi"],
+  "fallbackGates": {
+    "minPlayableLetters": 22,
+    "maxFreeSkipLetters": 4,
+    "freeSkipMaxValidAnswers": 0,
+    "minTotalAccepted": 25,
+    "maxJaccard": 0.6,
+    "sampleSize": 50,
+    "minRejectionRate": 0.99,
+    "negativesSeed": 20240101,
+    "depthFor2Stars": 3,
+    "depthFor3Stars": 6
+  }
+}

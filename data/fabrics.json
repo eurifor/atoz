@@ -1,0 +1,41 @@
+{
+  "id": "fabrics",
+  "title": "Fabrics",
+  "subtitle": "Woven, knitted and felted materials, natural and synthetic.",
+  "family": "type",
+  "parents": [],
+  "status": "needs-review",
+  "freeSkipLetters": ["Q", "X"],
+  "freeSkipReasons": {
+    "Q": "no fabric name begins with Q; quilting is a technique and quilt is a made object",
+    "X": "no standard fabric name begins with X"
+  },
+  "letters": {
+    "A": {"accepted": ["acrylic", "alpaca", "angora", "aramid"], "nudge": "acrylic", "hint": "a synthetic wool substitute", "reveal": "acrylic"},
+    "B": {"accepted": ["bamboo", "burlap", "brocade", "batiste", "boucle"], "nudge": "bamboo", "hint": "a plant fibre", "reveal": "bamboo"},
+    "C": {"accepted": ["cotton", "cashmere", "canvas", "corduroy", "calico", "chintz"], "nudge": "cotton", "hint": "the most common plant fibre", "reveal": "cotton"},
+    "D": {"accepted": ["denim", "damask", "duck canvas", "dralon"], "nudge": "denim", "hint": "used for jeans", "reveal": "denim"},
+    "E": {"accepted": ["elastane", "ermine"], "nudge": "elastane", "hint": "the stretchy one", "reveal": "elastane"},
+    "F": {"accepted": ["flannel", "felt", "fleece", "flax", "fustian"], "nudge": "flannel", "hint": "a soft brushed cloth", "reveal": "flannel"},
+    "G": {"accepted": ["gingham", "gabardine", "georgette", "gauze"], "nudge": "gingham", "hint": "a checked cotton", "reveal": "gingham"},
+    "H": {"accepted": ["hemp", "hessian", "herringbone", "horsehair"], "nudge": "hemp", "hint": "a coarse plant fibre", "reveal": "hemp"},
+    "I": {"accepted": ["ikat", "interlock", "irish linen"], "nudge": "ikat", "hint": "a resist-dyed weave", "reveal": "ikat"},
+    "J": {"accepted": ["jute", "jersey", "jacquard"], "nudge": "jute", "hint": "a coarse sack fibre", "reveal": "jute"},
+    "K": {"accepted": ["kevlar", "khaki", "kid leather"], "nudge": "kevlar", "hint": "a high-strength synthetic", "reveal": "kevlar"},
+    "L": {"accepted": ["linen", "lace", "leather", "lycra", "lame", "llama"], "nudge": "linen", "hint": "woven from flax", "reveal": "linen"},
+    "M": {"accepted": ["muslin", "mohair", "moleskin", "modal", "merino"], "nudge": "muslin", "hint": "a thin plain weave", "reveal": "muslin"},
+    "N": {"accepted": ["nylon", "neoprene", "net", "nubuck"], "nudge": "nylon", "hint": "a synthetic polyamide", "reveal": "nylon"},
+    "O": {"accepted": ["organza", "oilcloth", "organdy", "ottoman"], "nudge": "organza", "hint": "a stiff sheer fabric", "reveal": "organza"},
+    "P": {"accepted": ["polyester", "poplin", "plush", "pique", "pashmina"], "nudge": "polyester", "hint": "the commonest synthetic", "reveal": "polyester"},
+    "Q": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "R": {"accepted": ["rayon", "ramie", "rep", "raw silk"], "nudge": "rayon", "hint": "a semi-synthetic fibre", "reveal": "rayon"},
+    "S": {"accepted": ["silk", "satin", "suede", "sateen", "seersucker"], "nudge": "silk", "hint": "spun by worms", "reveal": "silk"},
+    "T": {"accepted": ["tweed", "tulle", "tartan", "terry", "taffeta", "twill"], "nudge": "tweed", "hint": "a rough wool cloth", "reveal": "tweed"},
+    "U": {"accepted": ["ultrasuede"], "nudge": "ultrasuede", "hint": "a microfibre suede", "reveal": "ultrasuede"},
+    "V": {"accepted": ["velvet", "velour", "viscose", "voile", "vicuna"], "nudge": "velvet", "hint": "a soft piled fabric", "reveal": "velvet"},
+    "W": {"accepted": ["wool", "waxed cotton", "whipcord"], "nudge": "wool", "hint": "spun from fleece", "reveal": "wool"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": ["yak wool", "yarn"], "nudge": "yak wool", "hint": "a Himalayan fibre", "reveal": "yak wool"},
+    "Z": {"accepted": ["zibeline"], "nudge": "zibeline", "hint": "a long-haired wool cloth", "reveal": "zibeline"}
+  }
+}

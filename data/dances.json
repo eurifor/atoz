@@ -1,0 +1,41 @@
+{
+  "id": "dances",
+  "title": "Dances",
+  "subtitle": "Named dances, from ballroom and folk to street styles.",
+  "family": "theme",
+  "parents": [],
+  "status": "needs-review",
+  "freeSkipLetters": ["X", "Y"],
+  "freeSkipReasons": {
+    "X": "no English dance name begins with X; checked ballroom, Latin, folk and street lists",
+    "Y": "the only candidates are transliterations nobody would type (yé-yé is a genre, not a dance)"
+  },
+  "letters": {
+    "A": {"accepted": ["allemande", "apache", "argentine tango", "afro"], "nudge": "allemande", "hint": "a court dance", "reveal": "allemande"},
+    "B": {"accepted": ["ballet", "bachata", "bolero", "breakdance", "bhangra"], "nudge": "ballet", "hint": "danced on pointe", "reveal": "ballet"},
+    "C": {"accepted": ["cha-cha", "cumbia", "cancan", "conga", "clog dance"], "nudge": "cha-cha", "hint": "a Latin dance", "reveal": "cha-cha"},
+    "D": {"accepted": ["disco", "do-si-do", "dabke", "dervish dance"], "nudge": "disco", "hint": "a 1970s floor filler", "reveal": "disco"},
+    "E": {"accepted": ["ecossaise", "english waltz", "electro"], "nudge": "ecossaise", "hint": "a Scottish-derived country dance", "reveal": "ecossaise"},
+    "F": {"accepted": ["foxtrot", "flamenco", "fandango", "farandole", "forro"], "nudge": "foxtrot", "hint": "a ballroom dance", "reveal": "foxtrot"},
+    "G": {"accepted": ["galliard", "gavotte", "gigue", "go-go"], "nudge": "galliard", "hint": "a Renaissance dance", "reveal": "galliard"},
+    "H": {"accepted": ["hip-hop", "hula", "hornpipe", "habanera", "haka"], "nudge": "hip-hop", "hint": "a street dance", "reveal": "hip-hop"},
+    "I": {"accepted": ["irish step dance", "irish set dance"], "nudge": "irish step dance", "hint": "danced in hard shoes", "reveal": "irish step dance"},
+    "J": {"accepted": ["jive", "jitterbug", "jazz", "jig", "jota"], "nudge": "jive", "hint": "a swing dance", "reveal": "jive"},
+    "K": {"accepted": ["krump", "kathak", "kizomba", "kolo"], "nudge": "krump", "hint": "a street dance", "reveal": "krump"},
+    "L": {"accepted": ["lindy hop", "lambada", "limbo", "lezginka"], "nudge": "lindy hop", "hint": "a swing dance", "reveal": "lindy hop"},
+    "M": {"accepted": ["mambo", "merengue", "minuet", "mazurka", "moonwalk", "macarena"], "nudge": "mambo", "hint": "a Cuban dance", "reveal": "mambo"},
+    "N": {"accepted": ["nautch", "northern soul"], "nudge": "nautch", "hint": "a South Asian court dance", "reveal": "nautch"},
+    "O": {"accepted": ["oriental dance", "one-step"], "nudge": "oriental dance", "hint": "a belly dance", "reveal": "oriental dance"},
+    "P": {"accepted": ["polka", "pogo", "paso doble", "pachanga", "popping"], "nudge": "polka", "hint": "a Czech dance", "reveal": "polka"},
+    "Q": {"accepted": ["quadrille", "quickstep"], "nudge": "quadrille", "hint": "a square formation dance", "reveal": "quadrille"},
+    "R": {"accepted": ["rumba", "reel", "rock and roll", "ragga", "robot"], "nudge": "rumba", "hint": "a Cuban dance", "reveal": "rumba"},
+    "S": {"accepted": ["salsa", "samba", "swing", "square dance", "step"], "nudge": "salsa", "hint": "a Latin dance", "reveal": "salsa"},
+    "T": {"accepted": ["tango", "tarantella", "twist", "tap", "two-step", "twerk"], "nudge": "tango", "hint": "an Argentine dance", "reveal": "tango"},
+    "U": {"accepted": ["uprock"], "nudge": "uprock", "hint": "a breaking-style dance", "reveal": "uprock"},
+    "V": {"accepted": ["viennese waltz", "voguing", "volta"], "nudge": "viennese waltz", "hint": "a fast ballroom waltz", "reveal": "viennese waltz"},
+    "W": {"accepted": ["waltz", "war dance", "waacking", "west coast swing"], "nudge": "waltz", "hint": "a ballroom dance in three", "reveal": "waltz"},
+    "X": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Y": {"accepted": [], "nudge": null, "hint": null, "reveal": null},
+    "Z": {"accepted": ["zumba", "zapateado"], "nudge": "zumba", "hint": "a fitness dance class", "reveal": "zumba"}
+  }
+}

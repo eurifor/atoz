@@ -1,0 +1,245 @@
+{
+  "id": "fixtures-clean",
+  "title": "Fixture clean",
+  "subtitle": "Fixture category fixture clean.",
+  "family": "type",
+  "parents": [],
+  "status": "needs-review",
+  "freeSkipLetters": [],
+  "letters": {
+    "A": {
+      "accepted": [
+        "apple",
+        "ant"
+      ],
+      "nudge": "apple",
+      "hint": "a fixture word",
+      "reveal": "apple"
+    },
+    "B": {
+      "accepted": [
+        "ball",
+        "bat"
+      ],
+      "nudge": "ball",
+      "hint": "a fixture word",
+      "reveal": "ball"
+    },
+    "C": {
+      "accepted": [
+        "cat",
+        "car"
+      ],
+      "nudge": "cat",
+      "hint": "a fixture word",
+      "reveal": "cat"
+    },
+    "D": {
+      "accepted": [
+        "dog",
+        "drum"
+      ],
+      "nudge": "dog",
+      "hint": "a fixture word",
+      "reveal": "dog"
+    },
+    "E": {
+      "accepted": [
+        "egg",
+        "ear"
+      ],
+      "nudge": "egg",
+      "hint": "a fixture word",
+      "reveal": "egg"
+    },
+    "F": {
+      "accepted": [
+        "fish",
+        "fan"
+      ],
+      "nudge": "fish",
+      "hint": "a fixture word",
+      "reveal": "fish"
+    },
+    "G": {
+      "accepted": [
+        "goat",
+        "gate"
+      ],
+      "nudge": "goat",
+      "hint": "a fixture word",
+      "reveal": "goat"
+    },
+    "H": {
+      "accepted": [
+        "hat",
+        "hen"
+      ],
+      "nudge": "hat",
+      "hint": "a fixture word",
+      "reveal": "hat"
+    },
+    "I": {
+      "accepted": [
+        "ice",
+        "ink"
+      ],
+      "nudge": "ice",
+      "hint": "a fixture word",
+      "reveal": "ice"
+    },
+    "J": {
+      "accepted": [
+        "jam",
+        "jar"
+      ],
+      "nudge": "jam",
+      "hint": "a fixture word",
+      "reveal": "jam"
+    },
+    "K": {
+      "accepted": [
+        "key",
+        "kite"
+      ],
+      "nudge": "key",
+      "hint": "a fixture word",
+      "reveal": "key"
+    },
+    "L": {
+      "accepted": [
+        "lamp",
+        "lion"
+      ],
+      "nudge": "lamp",
+      "hint": "a fixture word",
+      "reveal": "lamp"
+    },
+    "M": {
+      "accepted": [
+        "map",
+        "moon"
+      ],
+      "nudge": "map",
+      "hint": "a fixture word",
+      "reveal": "map"
+    },
+    "N": {
+      "accepted": [
+        "nest",
+        "nail"
+      ],
+      "nudge": "nest",
+      "hint": "a fixture word",
+      "reveal": "nest"
+    },
+    "O": {
+      "accepted": [
+        "owl",
+        "oven"
+      ],
+      "nudge": "owl",
+      "hint": "a fixture word",
+      "reveal": "owl"
+    },
+    "P": {
+      "accepted": [
+        "pot",
+        "pen"
+      ],
+      "nudge": "pot",
+      "hint": "a fixture word",
+      "reveal": "pot"
+    },
+    "Q": {
+      "accepted": [
+        "queen",
+        "quilt"
+      ],
+      "nudge": "queen",
+      "hint": "a fixture word",
+      "reveal": "queen"
+    },
+    "R": {
+      "accepted": [
+        "ring",
+        "rope"
+      ],
+      "nudge": "ring",
+      "hint": "a fixture word",
+      "reveal": "ring"
+    },
+    "S": {
+      "accepted": [
+        "sun",
+        "sock"
+      ],
+      "nudge": "sun",
+      "hint": "a fixture word",
+      "reveal": "sun"
+    },
+    "T": {
+      "accepted": [
+        "tree",
+        "tent"
+      ],
+      "nudge": "tree",
+      "hint": "a fixture word",
+      "reveal": "tree"
+    },
+    "U": {
+      "accepted": [
+        "umbrella",
+        "urn"
+      ],
+      "nudge": "umbrella",
+      "hint": "a fixture word",
+      "reveal": "umbrella"
+    },
+    "V": {
+      "accepted": [
+        "van",
+        "vase"
+      ],
+      "nudge": "van",
+      "hint": "a fixture word",
+      "reveal": "van"
+    },
+    "W": {
+      "accepted": [
+        "wolf",
+        "wall"
+      ],
+      "nudge": "wolf",
+      "hint": "a fixture word",
+      "reveal": "wolf"
+    },
+    "X": {
+      "accepted": [
+        "xylophone",
+        "xenon"
+      ],
+      "nudge": "xylophone",
+      "hint": "a fixture word",
+      "reveal": "xylophone"
+    },
+    "Y": {
+      "accepted": [
+        "yarn",
+        "yak"
+      ],
+      "nudge": "yarn",
+      "hint": "a fixture word",
+      "reveal": "yarn"
+    },
+    "Z": {
+      "accepted": [
+        "zebra",
+        "zip"
+      ],
+      "nudge": "zebra",
+      "hint": "a fixture word",
+      "reveal": "zebra"
+    }
+  }
+}

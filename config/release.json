@@ -1,0 +1,14 @@
+{
+  "$comment": "Phase 3 release gates. A release is built from approved proposals only, and it is published only when every gate PASSes. UNVERIFIED is never treated as PASS: a gate that cannot be measured blocks publishing. Thresholds are policy, not tuning knobs for a failing release.",
+  "releasesDir": "out/releases",
+  "probesPath": "tests/probes.test.json",
+  "goalsPath": "goals.json",
+  "maxAdditionsPerCategory": 25,
+  "maxTotalAdditions": 200,
+  "auditSample": 30,
+  "minAuditPrecision": 0.9,
+  "maxFalseAcceptRate": 0.01,
+  "minHeldOutRecall": 95,
+  "maxShardKB": 300,
+  "maxTotalMB": 150
+}

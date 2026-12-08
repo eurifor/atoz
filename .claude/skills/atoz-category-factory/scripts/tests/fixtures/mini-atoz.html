@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<body>
+<script>
+// Minimal stand-in for atoz.html's PROMPTS block, kept in the test dir so the
+// parser is tested against both shapes: letter objects with `accepted: [...]`
+// (including an empty free-skip array, which used to terminate the parse) and
+// the compact `entry([...], "hint")` helper.
+const PROMPTS = [
+  {
+    id: "alpha",
+    title: "Alpha",
+    subtitle: "Fixture prompt.",
+    freeSkipLetters: ["Z"],
+    letters: {
+      A: { accepted: ["apple", "ant"], nudge: "ant", hint: "a fruit", reveal: "apple" },
+      B: { accepted: ["ball"], nudge: "ball", hint: "round", reveal: "ball" },
+      Z: { accepted: [], nudge: null, hint: null, reveal: null }
+    }
+  },
+  {
+    id: "beta",
+    title: "Beta",
+    subtitle: "Fixture prompt with the compact helper.",
+    freeSkipLetters: [],
+    letters: {
+      A: entry(["accordion", "alto"], "a fixture hint"),
+      B: entry(["banjo"], "another fixture hint")
+    }
+  }
+];
+</script>
+</body>
+</html>
