@@ -17,7 +17,7 @@
     "G": {"accepted": ["gambit", "grandmaster", "greek gift sacrifice", "grob", "good bishop", "g-file"], "nudge": "gambit", "hint": "an opening or a titled player", "reveal": "gambit"},
     "H": {"accepted": ["hanging piece", "half-open file", "hole", "hypermodern", "helpmate", "hippopotamus"], "nudge": "hanging piece", "hint": "a pawn-structure idea or a mating help", "reveal": "hanging piece"},
     "I": {"accepted": ["initiative", "international master", "isolated pawn", "indian defense", "italian game", "illegal move", "interference"], "nudge": "initiative", "hint": "a plan or a national school", "reveal": "initiative"},
-    "J": {"accepted": ["j'adoube", "janisch gambit", "judit polgar"], "nudge": "j'adoube", "hint": "a phrase said at the board", "reveal": "j'adoube"},
+    "J": {"accepted": ["j'adoube", "jaenisch gambit", "judit polgar"], "nudge": "j'adoube", "hint": "a phrase said at the board", "reveal": "j'adoube"},
     "K": {"accepted": ["king", "knight", "kingside", "king's gambit", "king's indian", "kibitz", "karpov", "kasparov", "knight fork", "k-file"], "nudge": "king", "hint": "the most important piece", "reveal": "king"},
     "L": {"accepted": ["legal move", "light-square bishop", "liquidation", "lucena position", "lolli attack", "long castle", "leaper", "lasker"], "nudge": "legal move", "hint": "an endgame position or a move law", "reveal": "legal move"},
     "M": {"accepted": ["mate", "middlegame", "minor piece", "morphy", "maroczy bind", "morra gambit", "mikhail tal", "match"], "nudge": "mate", "hint": "a result or a famous player", "reveal": "mate"},

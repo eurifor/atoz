@@ -253,85 +253,85 @@ zurna
 # 2026-12-08: names, loanwords and modern coinages used by the machine-authored
 # categories (chess, physics, mathematics, biology, the AP sets) and by borrowed dish,
 # instrument and art terms. Each token was read against the entry that uses it.
-adoube
-atp
+adoube            # j'adoube
+atp               # adenosine triphosphate
 bayes
 bildungsroman
 biodiversity
 bohr
-bongcloud
+bongcloud         # the Bongcloud Attack
 boxplot
 brushstroke
-dna
-e4
-elo
+dna               # deoxyribonucleic acid
+e4                # a chess square
+elo               # the Elo rating system, after Arpad Elo
 fibonacci
-gdp
-grob
+gdp               # gross domestic product
+grob              # Grob's Attack
 hooke
-hopital
-hypermodern
-janisch
+hopital           # L'Hopital's rule, ASCII for the French name
+hypermodern       # the hypermodern chess school
+jaenisch          # the Jaenisch (Schliemann) Gambit
 jansky
 josephson
 judit
-kann
+kann              # Caro-Kann, after Marcus Kann
 karpov
 kasparov
 kirchhoff
 kleptocracy
 lasker
-lolli
+lolli             # the Lolli Attack
 lopez
 lucena
-maroczy
-middlegame
+maroczy           # the Maroczy Bind
+middlegame        # the middle phase of a game
 mikhail
 morphy
 najdorf
-nimzo
+nimzo             # the Nimzo-Indian, short for Nimzowitsch
 outsourcing
 petrosian
 philidor
 pirc
 polgar
 pseudocode
-qanun
-queenside
-quena
+qanun             # a zither-like instrument
+queenside         # the queen's half of the board
+quena             # an Andean flute
 quicksort
-quijada
+quijada           # a jawbone percussion instrument
 riemann
-rna
-ruy
+rna               # ribonucleic acid
+ruy               # the Ruy Lopez, after Ruy Lopez
 slushie
 traxler
 trompowsky
-ukiyo
+ukiyo             # ukiyo-e, Japanese woodblock prints
 umbrellabird
-underpromotion
+underpromotion    # promoting to anything but a queen
 unzicker
-uscf
-vancura
+uscf              # United States Chess Federation
+vancura           # the Vancura position (Josef Vancura)
 venn
 vidmar
 winawer
 worldview
 xenocentrism
-xiaolongbao
+xiaolongbao       # a soup dumpling
 xie
 xiongnu
-xor
-xterra
-xuv
-yankauer
+xor               # exclusive or
+xterra            # the Nissan Xterra
+xuv               # crossover utility vehicle
+yankauer          # the Yankauer suction tip
 yates
-yuja
+yuja              # Korean citron, used in tea
 yusupov
-yuzen
+yuzen             # a Japanese resist-dyeing method
 zaitsev
 zeeman
-zellige
+zellige           # Moroccan tilework
 zeno
 zine
-zwischenzug
+zwischenzug       # an in-between move
